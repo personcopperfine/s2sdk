@@ -307,4 +307,70 @@ public:
 	int m_unk028;
 };
 
+// AMNOTE: Receives the drags of a tool's gizmo
+abstract_class IGizmoListener
+{
+public:
+	// AMNOTE: A drag of the gizmo begins. The selection tool reads nFlags for the kind of the drag: 0x10 a scale, 0x40 a
+	// rotation, else a translation
+	virtual void unk001( uint32 nFlags ) = 0;
+	// AMNOTE: The drag moved; pTransform is the gizmo's transform since the drag began
+	virtual void unk002( void *pTransform ) = 0;
+	// AMNOTE: The drag ended
+	virtual void unk003( void *pTransform ) = 0;
+	// AMNOTE: unk004 to unk008 are empty unless a tool overrides them, and no tool reads an argument in unk004, unk005,
+	// unk007 or unk008. The selection tool leaves a copy of the selection behind in unk004 and resets its pivot in unk005
+	virtual void unk004() {}
+	virtual void unk005() {}
+	// AMNOTE: The selection tool sets its click state to 4 unless nUnk is -1, and unk007 sets the state back to idle
+	virtual void unk006( int nUnk ) {}
+	virtual void unk007() {}
+	virtual void unk008() {}
+};
+
+// AMNOTE: The snapping a tool gives its gizmo
+abstract_class IGizmoSnapRules
+{
+public:
+	// AMNOTE: The grid spacing
+	virtual float unk001() = 0;
+	// AMNOTE: Grid snapping is on
+	virtual bool unk002() = 0;
+	// AMNOTE: Rotation snapping is on
+	virtual bool unk003() = 0;
+	// AMNOTE: Returns flSize raised to the smallest size the gizmo may scale to
+	virtual float unk004( float flSize ) = 0;
+	// AMNOTE: Snaps the position at pPosition in place; the tools also snap to the geometry under the cursor and read
+	// pUnk for it
+	virtual int unk005( Vector *pPosition, void *pUnk ) = 0;
+	// AMNOTE: Writes vecPosition snapped to the grid to pResult
+	virtual void unk006( Vector *pResult, const Vector &vecPosition ) = 0;
+	// AMNOTE: Returns flAngle snapped to the rotation step
+	virtual float unk007( float flAngle ) = 0;
+};
+
+// AMNOTE: Incomplete class, only the gizmo helper and its visibility are known. A tool that edits through a transform
+// gizmo: it creates the gizmo helper with itself as the listener and the snap rules, and implements the snap rules from
+// the document's grid settings. The numbering takes T as a class that derives CBaseTool
+template < class T >
+class CGizmoBasedTool : public T, public IGizmoListener, public IGizmoSnapRules
+{
+public:
+	virtual void unk011( CHammerEditorSession *pSession ) override;
+	virtual void unk012( CHammerEditorSession *pSession ) override;
+	virtual void unk0113() override;
+	virtual void unk0115() override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0140() override;
+	virtual void unk0148( bool bVisible ) override;
+	virtual void *unk0149() override { return m_unk031; }
+	virtual void *unk0150() override;
+
+public:
+	// AMNOTE: The gizmo helper, created by unk011 and returned by unk0149
+	void *m_unk031;
+	// AMNOTE: The gizmo is shown; set by unk0148
+	bool m_unk032;
+};
+
 #endif // BASETOOL_H
