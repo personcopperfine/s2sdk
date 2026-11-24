@@ -75,8 +75,8 @@ public:
 	// AMNOTE: The selection bounds are shown, returned by unk141; ToggleShowBounds flips it and the panel's "Display
 	// Selection Bounds" check box shows it
 	bool m_unk052;
-	// AMNOTE: The vertex under the pointer, a CMeshVertex: the mesh at +0 (NULL without one) and the vertex handle at +8
-	uint64 m_unk053[3];
+	// AMNOTE: The vertex under the pointer
+	CMeshVertex m_unk053;
 	// AMNOTE: The document's vertex selection set
 	CPolyVertexSelectionSet *m_unk054;
 	// AMNOTE: The panel, a CQToolVertexSelectionUI

@@ -75,8 +75,8 @@ public:
 	// AMNOTE: The selection bounds are shown, returned by unk141; ToggleShowBounds flips it and the panel's "Display
 	// Selection Bounds" check box shows it
 	bool m_unk052;
-	// AMNOTE: The edge under the pointer, a CMeshEdge: the mesh at +0 (NULL without one) and the edge handle at +8
-	uint64 m_unk053[3];
+	// AMNOTE: The edge under the pointer
+	CMeshEdge m_unk053;
 	// AMNOTE: How ExtrudeAlongEdges places the profile, the panel's "Profile Origin:": 0 "Absolute", 1 "Object Local"
 	int m_unk054;
 	// AMNOTE: ExtrudeAlongEdges deletes the profile meshes, the panel's "Delete Profile Object" check box
