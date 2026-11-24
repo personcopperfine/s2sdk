@@ -18,6 +18,7 @@
 #include "mathlib/vector2d.h"
 #include "color.h"
 #include "tier0/utlstring.h"
+#include "tier0/utlvector.h"
 #include "tier0/platform.h"
 
 class CBaseToolPlane;
@@ -188,15 +189,22 @@ public:
 public:
 	// AMNOTE: The document's active selection set, fetched when the tool becomes active
 	void *m_unk021;
+	// AMNOTE: The first object under the cursor is selected
 	bool m_unk022;
 	// AMNOTE: The click state: 0 idle, 1 held, 2 box or lasso drag
 	int m_unk023;
 	// AMNOTE: Plat_MSTime() + 500 when the click is held
 	int m_unk024;
-	uint8 m_unk025[596];
-	// AMNOTE: The lasso is being moved, from the cursor position m_unk027
-	bool m_unk026;
-	Vector2D m_unk027;
+	// AMNOTE: The selected objects under the cursor, filled by unk0136 while m_unk023 is 0
+	CUtlVector<CMapNode *> m_unk025;
+	// AMNOTE: A CSelectionBoundsRenderable, which draws the selection bounds and their dimensions: its document session
+	// at +0x8, its selection set at +0x10, 2 or 3 at +0x18 (3 when the selection dimensions are shown)
+	uint8 m_unk026[392];
+	// AMNOTE: The lasso: its points and its mode
+	uint8 m_unk027[176];
+	// AMNOTE: The lasso is being moved, from the cursor position m_unk029
+	bool m_unk028;
+	Vector2D m_unk029;
 };
 
 // AMNOTE: The undoable state of a CBaseToolPlane: the plane's three points
