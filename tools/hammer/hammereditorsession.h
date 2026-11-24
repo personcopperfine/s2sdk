@@ -80,7 +80,23 @@ public:
 	uint8 m_unk001[8];
 	CMapDoc m_Doc;
 	CHammerEditorSession *m_pOwner;
-	uint8 m_unk101[568];
+	uint8 m_unk101[152];
+	// AMNOTE: The work plane m_unk106 equals the default one m_unk107; updated by each change of the work plane
+	bool m_unk102;
+	// AMNOTE: The next and the previous link of the session in the list of the workplane marker m_unk104, whose list head
+	// is a member of the marker; m_unk105 points to m_unk103
+	void *m_unk103[2];
+	// AMNOTE: The CMapWorkplaneMarker the work plane is attached to, NULL without one; the marker is told when it is
+	// attached and detached
+	CMapNode *m_unk104;
+	void *m_unk105;
+	// AMNOTE: The work plane, the plane the tools build on
+	WorkPlaneUnk_t m_unk106;
+	// AMNOTE: The default work plane, the world origin with the x and y axes; resetting the work plane copies it
+	WorkPlaneUnk_t m_unk107;
+	// AMNOTE: Byte 0 is set while a cut, a copy, a paste or a gizmo transform of the selection tool runs, and restored
+	// after it
+	uint8 m_unk108[16];
 };
 
 class CHammerEditorSession : public CBaseEditorSession, public IBindTarget, public IToolsResourceListener, public IBindableCommandListener, public IAssetFileListener
