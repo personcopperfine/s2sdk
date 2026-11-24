@@ -47,11 +47,14 @@ public:
 		REMOVE_FROM_SELECTION_NEWEST,
 	};
 
-	// AMNOTE: The distance a merge of the vertex tool takes; with MERGE_RANGE_UNK1 it is the document's grid size
+	// AMNOTE: The distance a merge of the vertex tool takes, the vertex panel's "Range:" combo box
 	enum MergeRange_t
 	{
+		// AMNOTE: "Infinite": no distance limit, the merge passes -1
 		MERGE_RANGE_UNK0 = 0,
+		// AMNOTE: "Grid": the document's grid size
 		MERGE_RANGE_UNK1,
+		// AMNOTE: "Fixed": the vertex tool's own distance
 		MERGE_RANGE_UNK2,
 	};
 
