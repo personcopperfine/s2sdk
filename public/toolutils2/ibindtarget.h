@@ -165,4 +165,23 @@ public:
 	int m_unk001;
 };
 
+// AMNOTE: A bind target that forwards to another one: the menus and toolbars of an editor run their commands on it,
+// and it is pointed at the target that is live at the time (the active session, the active tool)
+class CBindTargetProxy : public IBindTarget
+{
+public:
+	virtual ~CBindTargetProxy() {}
+	virtual void unk101() override { if ( m_unk011 ) m_unk011->unk101(); }
+	virtual int unk104() override { return m_unk011 ? m_unk011->unk104() : 0; }
+	virtual CBaseBindTargetDescriptor *unk105() override { return m_unk011 ? m_unk011->unk105() : NULL; }
+	virtual IBindTarget *unk106() override { return m_unk011; }
+	virtual IBindTarget *unk107() override { return m_unk011; }
+	virtual int unk108() override { return m_unk011 ? m_unk011->unk108() : -1; }
+
+public:
+	// AMNOTE: The target it forwards to, NULL for none. Pointing it at another target first ends every active command of
+	// the previous one with BINDABLE_COMMAND_STAGE_UNK6
+	IBindTarget *m_unk011;
+};
+
 #endif // IBINDTARGET_H
