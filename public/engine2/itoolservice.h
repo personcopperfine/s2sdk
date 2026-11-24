@@ -22,7 +22,6 @@
 #include "tier0/utlvector.h"
 
 class CNavData;
-class INavListener;
 class IToolGameSimulationAPI;
 class IToolClientSimulationAPI;
 class CEntityClass;
@@ -33,6 +32,13 @@ class CSceneLightObject;
 class CSceneBarnLightObject;
 struct LightDesc_t;
 struct matrix3x4_t;
+
+// AMNOTE: A listener RegisterNavListener adds. The one known body reads no argument, so the arguments are not known
+abstract_class INavListener
+{
+public:
+	virtual void unk001() = 0;
+};
 
 // AMNOTE: Placeholder for the weak resource handle IToolService::unk302 returns by value; it must stay trivially copyable
 struct ToolServiceUnk8_t
