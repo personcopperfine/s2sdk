@@ -149,19 +149,26 @@ abstract_class IBindTarget
 {
 public:
 	virtual ~IBindTarget() = 0;
+	// AMNOTE: Called on the bind targets the input bind manager knows when the pointer moved
 	virtual void unk101() {}
+	// AMNOTE: unk102 and unk103 are called on the bind targets the input bind manager knows when its mouse capture begins
+	// and when it ends
 	virtual void unk102() {}
 	virtual void unk103() {}
+	// AMNOTE: The bits a command's context mask is tested against, see CBaseBindableCommand::m_unk004
 	virtual int unk104() { return 0; }
 	// AMNOTE: Returns the class's static descriptor of its bindable commands
 	virtual CBaseBindTargetDescriptor *unk105() = 0;
 	virtual IBindTarget *unk106() { return this; }
+	// AMNOTE: The target the command handlers run on and the input bind manager compares; CBindTargetProxy returns the
+	// one it forwards to
 	virtual IBindTarget *unk107() { return this; }
-	// AMNOTE: Returns m_unk001, computed on the first call
+	// AMNOTE: Returns m_unk001, drawn from the input bind manager's counter on the first call
 	virtual int unk108();
 
 public:
-	// AMNOTE: -1 until unk108 computes it
+	// AMNOTE: A number unique to the target, -1 until unk108 draws it; the command history keeps it to find the target
+	// again
 	int m_unk001;
 };
 
