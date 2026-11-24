@@ -15,6 +15,8 @@
 #include "toolutils2/ibindtarget.h"
 #include "toolutils2/itoolsresourcelistener.h"
 #include "mapdoclib/mapdoc.h"
+#include "mathlib/vector.h"
+#include "mathlib/vmatrix.h"
 #include "hammer/toolmanager.h"
 #include "tier0/utlstring.h"
 #include "tier0/platform.h"
@@ -47,6 +49,25 @@ public:
 	virtual void unk002() = 0;
 	virtual bool unk003() = 0;
 	virtual void unk004() = 0;
+};
+
+// AMNOTE: Placeholder name; a work plane, the plane the tools draw on, with the transform between its frame and the world
+struct WorkPlaneUnk_t
+{
+	// AMNOTE: The origin
+	Vector m_unk001;
+	// AMNOTE: m_unk002 and m_unk003 are the plane's two axes
+	Vector m_unk002;
+	Vector m_unk003;
+	// AMNOTE: The transform from the plane's frame to the world: the two axes and the normal, with the origin as the
+	// translation
+	VMatrix m_unk004;
+	// AMNOTE: The inverse of m_unk004
+	VMatrix m_unk005;
+	// AMNOTE: The normal, the cross product of the two axes
+	Vector m_unk006;
+	// AMNOTE: The plane distance, the origin projected onto the normal
+	float m_unk007;
 };
 
 // AMNOTE: Owns the map document of a CHammerEditorSession
