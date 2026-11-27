@@ -125,11 +125,16 @@ public:
 	uint8 m_unk303[1344];
 	// AMNOTE: Set by each change of the nav display and of the prefab visibility
 	bool m_unk304;
-	uint8 m_unk305[11];
-	// AMNOTE: Counts the open changes of the instance target; the document posts EventInstanceTargetChanged when it
-	// returns to 0
-	int m_unk306;
-	uint8 m_unk307[24];
+	uint8 m_unk305[3];
+	// AMNOTE: The flags the document was created with; 2 suppresses the update notifications of the nodes
+	uint32 m_unk306;
+	uint8 m_unk307[4];
+	// AMNOTE: Above 0 while the updates are suppressed. A node refresh and an EventInstanceTargetChanged that come up
+	// meanwhile are noted in m_unk309 and m_unk3010 and done when the count returns to 0
+	int m_unk308;
+	bool m_unk309;
+	bool m_unk3010;
+	uint8 m_unk3011[22];
 	// AMNOTE: The map file's path
 	CUtlString m_Path;
 	uint8 m_unk401[56];
