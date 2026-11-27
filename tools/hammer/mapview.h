@@ -21,6 +21,7 @@
 #include "tier0/platform.h"
 
 class CMapViewMgr;
+class CRtxSampledRenderer;
 class IViewAttachTarget;
 class QWidget;
 
@@ -47,7 +48,7 @@ public:
 	virtual void unk009() = 0;
 };
 
-// AMNOTE: Incomplete class, only the managers, the window, the type, the attachment and the camera are known.
+// AMNOTE: Incomplete class, only the managers, the window, the type, the attachment, the display toggles, the context menu request, the camera and the raytracer are known.
 // One class for the 2D and the 3D views; its virtuals are its three bases'
 class CMapView : public IToolRenderableViewHost, public IBindTarget, public IBindableCameraScene
 {
@@ -64,7 +65,10 @@ public:
 	// AMNOTE: -1 until set; 0 top, 1 front, 2 side, 3 3D, 4 the engine's view
 	int m_nViewType;
 	int m_nRenderMode;
-	uint8 m_unk211[12];
+	uint8 m_unk211[4];
+	// AMNOTE: The path trace mode of render mode 9: 0 path tracing, 1 visualization, 2 preview lighting
+	int m_unk212;
+	uint8 m_unk213[4];
 	// AMNOTE: The object the view's camera follows, NULL while the view is attached to a target (m_unk311)
 	CMapNode *m_pAttachedObject;
 	// AMNOTE: The object whose view attach helper the view is attached to; 2D views are never attached
@@ -73,10 +77,59 @@ public:
 	bool m_unk313;
 	// AMNOTE: Follow hierarchy
 	bool m_unk314;
-	uint8 m_unk315[1106];
+	uint8 m_unk315[14];
+	// AMNOTE: The pane's display toggles, each flipped by a PaneContainer command. The wireframe overlay cycles 0, 1, 2
+	int m_unk316;
+	// AMNOTE: SSAO
+	bool m_unk317;
+	// AMNOTE: Lighting only
+	bool m_unk318;
+	// AMNOTE: Fog of war preview
+	bool m_unk319;
+	// AMNOTE: Water flow map preview
+	bool m_unk3110;
+	// AMNOTE: Fog flow map preview
+	bool m_unk3111;
+	// AMNOTE: Worklight
+	bool m_unk3112;
+	// AMNOTE: Resolution gate
+	bool m_unk3113;
+	// AMNOTE: Grid of thirds
+	bool m_unk3114;
+	// AMNOTE: Shadows
+	bool m_unk3115;
+	// AMNOTE: Particles
+	bool m_unk3116;
+	// AMNOTE: Fog
+	bool m_unk3117;
+	// AMNOTE: Skybox
+	bool m_unk3118;
+	// AMNOTE: 3D skybox
+	bool m_unk3119;
+	// AMNOTE: Reflections
+	bool m_unk3120;
+	// AMNOTE: Highlight deprecated
+	bool m_unk3121;
+	uint8 m_unk3122[2];
+	// AMNOTE: Mesh edges
+	bool m_unk3123;
+	// AMNOTE: Hair
+	bool m_unk3124;
+	// AMNOTE: Shadow atlas
+	bool m_unk3125;
+	// AMNOTE: Cached fog atlas
+	bool m_unk3126;
+	// AMNOTE: A RenderDoc capture was asked for; cleared after the view's next render
+	bool m_unk3127;
+	// AMNOTE: A context menu was asked for; the frame that renders the view clears it and has the window build the menu
+	bool m_unk3128;
+	uint8 m_unk3129[1065];
 	CBindableCamera m_Camera;
 	CFrustum m_unk411;
-	uint8 m_unk412[1024];
+	uint8 m_unk412[1008];
+	// AMNOTE: The path tracer of render mode 9, created by the first raytraced mode and kept until the view is destroyed; NULL before
+	CRtxSampledRenderer *m_unk413;
+	uint8 m_unk414[8];
 };
 
 #endif // MAPVIEW_H
