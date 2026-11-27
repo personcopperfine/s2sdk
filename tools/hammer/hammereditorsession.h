@@ -27,7 +27,8 @@ class CHammerEditorSession;
 class IHammerCommand;
 class QWidget;
 
-// AMNOTE: Name not known. Hammer's editor settings, one global object
+// AMNOTE: Name not known. Hammer's editor settings, one global object; the members with a name carry the name of their
+// key in the settings file
 struct HammerEditorSettings_t
 {
 	uint8 m_unk001[45];
@@ -35,7 +36,32 @@ struct HammerEditorSettings_t
 	bool m_bShowVisContributorsOnly;
 	bool m_bShowAcousticGeometryOnly;
 	bool m_bShowToolsMaterials;
-	uint8 m_unk002[3559];
+	bool m_bShowCollisionModels;
+	uint8 m_unk002[6];
+	// AMNOTE: The space of the transform gizmo, 0 or 1; the pivot picker's key switches it
+	int m_unk003;
+	uint8 m_unk004[8];
+	// AMNOTE: Show the light overlap
+	bool m_unk005;
+	bool m_bShowWaterPlanes;
+	// AMNOTE: Show the overlay shapes
+	bool m_unk006;
+	uint8 m_unk007[1];
+	bool m_bLockWorkplane;
+	uint8 m_unk008[31];
+	bool m_bSnappingEnabled;
+	bool m_bGridSnappingEnabled;
+	bool m_bVertexSnappingEnabled;
+	bool m_bRotationSnappingEnabled;
+	float m_flGridSpacing;
+	float m_flRotationSnapAngle;
+	uint8 m_unk009[32];
+	bool m_bShowEntityNames;
+	bool m_bShowMeshTiles;
+	bool m_bShowGrid2D;
+	uint8 m_unk0010[109];
+	bool m_bShowGrid3D;
+	uint8 m_unk0011[3347];
 };
 
 abstract_class IBindableCommandListener

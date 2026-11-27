@@ -117,10 +117,39 @@ public:
 	uint8 m_unk201[88];
 	bool m_bActive;
 	CSelection *m_pSelection;
-	uint8 m_unk301[1400];
+	// AMNOTE: The document's mesh context, a CMapMeshContext, which the mesh operations of the tools take; it holds only
+	// the document
+	void *m_unk301;
+	// AMNOTE: A second object of the same layout, which the face texturing operations take
+	void *m_unk302;
+	uint8 m_unk303[1344];
+	// AMNOTE: Set by each change of the nav display and of the prefab visibility
+	bool m_unk304;
+	uint8 m_unk305[11];
+	// AMNOTE: Counts the open changes of the instance target; the document posts EventInstanceTargetChanged when it
+	// returns to 0
+	int m_unk306;
+	uint8 m_unk307[24];
 	// AMNOTE: The map file's path
 	CUtlString m_Path;
-	uint8 m_unk401[1576];
+	uint8 m_unk401[56];
+	// AMNOTE: The cordon manager, a CCordonMgr: the document at +0x30, the count of the cordons at +0x38 and their array
+	// at +0x40
+	uint8 m_unk402[80];
+	uint8 m_unk403[811];
+	// AMNOTE: The nav mesh is always visible
+	bool m_unk404;
+	// AMNOTE: The nav markup is visible, true at first
+	bool m_unk405;
+	// AMNOTE: The lighting preview is locked
+	bool m_unk406;
+	uint8 m_unk407[106];
+	// AMNOTE: The contents of the prefabs are visible, true at first
+	bool m_unk408;
+	uint8 m_unk409[503];
+	// AMNOTE: The physics simulation of the physics tool, NULL while the tool has none
+	void *m_unk4010;
+	uint8 m_unk4011[8];
 };
 
 #endif // MAPDOC_H
