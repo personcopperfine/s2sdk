@@ -21,6 +21,7 @@
 class CMapDocExternalToolReference;
 class CQEntityReportDlgUI;
 class CQHammerMainWnd;
+class QWidget;
 
 abstract_class IEntityReportListener
 {
@@ -39,7 +40,7 @@ public:
 	virtual void unk002( IMapFileReference *pReference ) = 0;
 };
 
-// AMNOTE: Incomplete class, only the main window, the session lists, the dialogs and the external documents are known
+// AMNOTE: Incomplete class, only the main window, the session lists, the dialogs, the import and export directories, the undo switch and the external documents are known
 class CHammerApp : public CBaseEditorSharedWindowApp, public IAssetMenuCustomCommandContext, public IEntityReportListener, public IMapDocExternalToolReferenceProvider
 {
 public:
@@ -50,19 +51,24 @@ public:
 	uint64 m_unk121[3];
 	// AMNOTE: The sessions whose document changed this frame
 	CUtlVector< CHammerEditorSession * > m_unk122;
+	// AMNOTE: The directory of the last imported file
 	CUtlString m_unk123;
+	// AMNOTE: The directory of the last exported file
 	CUtlString m_unk124;
-	uint64 m_unk125;
+	// AMNOTE: The map manifest window (CQMapManifestWidget), NULL until it is first shown
+	QWidget *m_unk125;
 	// AMNOTE: The two entity report dialogs, NULL while closed
 	CQEntityReportDlgUI *m_unk126;
 	CQEntityReportDlgUI *m_unk127;
-	uint8 m_unk128[56];
+	uint8 m_unk128[48];
+	// AMNOTE: Undo and redo are disabled; the toggle passes it to the active document's histories
+	bool m_unk129;
 	// AMNOTE: A KeyValues3 table, the "Editor Session Layouts" block of the tool settings
-	uint64 m_unk129[2];
+	uint64 m_unk1210[2];
 	// AMNOTE: The sessions in the order they were last active, the newest last
-	CUtlVector< CBaseEditorSession * > m_unk1210;
+	CUtlVector< CBaseEditorSession * > m_unk1211;
 	// AMNOTE: The documents unk001 of IMapDocExternalToolReferenceProvider created
-	CUtlVector< CMapDocExternalToolReference * > m_unk1211;
+	CUtlVector< CMapDocExternalToolReference * > m_unk1212;
 };
 
 #endif // HAMMERAPP_H
