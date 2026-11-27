@@ -19,10 +19,13 @@
 #include "mathlib/vmatrix.h"
 #include "hammer/toolmanager.h"
 #include "tier0/utlstring.h"
+#include "tier0/utlvector.h"
 #include "tier0/platform.h"
 
 class CMapViewMgr;
 class CHammerEditorSession;
+class IHammerCommand;
+class QWidget;
 
 // AMNOTE: Name not known. Hammer's editor settings, one global object
 struct HammerEditorSettings_t
@@ -106,12 +109,45 @@ public:
 	virtual const CUtlString &GetMapFilePath() = 0;
 
 public:
-	uint8 m_unk011[160];
+	uint8 m_unk011[136];
+	// AMNOTE: A CUtlVector of the session's pane layouts
+	uint64 m_unk012[3];
 	CToolManager *m_pToolManager;
 	uint8 m_unk111[8];
 	CMapViewMgr *m_pViewMgr;
 	CMapDocSession *m_pDocSession;
-	uint8 m_unk211[296];
+	CBindTargetProxy m_unk211;
+	uint8 m_unk212[16];
+	// AMNOTE: Set while RepeatCommand runs a command of m_unk214 again, so that the run adds no entry
+	bool m_unk213;
+	// AMNOTE: The command history, at most 100 entries, the newest last; RepeatCommand runs the last one again
+	CUtlVector< IHammerCommand * > m_unk214;
+	// AMNOTE: The pivot picker's key is held
+	bool m_unk215;
+	uint8 m_unk216[3];
+	// AMNOTE: m_unk217 is the mesh component select mode and m_unk218 the object select mode that the select mode cycles
+	// return to, 3 and 2 at first
+	int m_unk217;
+	int m_unk218;
+	uint8 m_unk219[36];
+	// AMNOTE: A CQSessionOptionsMenuObject, a QObject that points back to the session
+	void *m_unk2110;
+	uint8 m_unk2111[32];
+	// AMNOTE: The directory ImportPrefab opened last
+	CUtlString m_unk2112;
+	// AMNOTE: The state of the manipulation mode keys: 0 none, 1 pressed, 2 held with the temporary tool active
+	int m_unk2113;
+	uint8 m_unk2114[24];
+	// AMNOTE: The Remap Vertex Data dialog, a CQRemapVertexDataDialog, NULL until it is first shown
+	QWidget *m_unk2115;
+	// AMNOTE: A CUtlVector of the maps that wait for a vertex data remap
+	uint64 m_unk2116[3];
+	uint8 m_unk2117[24];
+	// AMNOTE: The state of the link with the engine; LoadMapInEngine tests it for 2
+	int m_unk2118;
+	uint8 m_unk2119[24];
+	// AMNOTE: The map's asset; LoadVisClusters takes the compiled map's path from it
+	void *m_unk2120;
 };
 
 #endif // HAMMEREDITORSESSION_H
