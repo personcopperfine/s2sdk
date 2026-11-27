@@ -11,6 +11,7 @@
 #endif
 
 #include "hammer/basetool.h"
+#include "hammer/toolblock.h"
 #include "engine2/itoolservice.h"
 #include "mapdoclib/mapentity.h"
 #include "mapdoclib/mapnode.h"
@@ -18,17 +19,6 @@
 #include "mathlib/vmatrix.h"
 #include "tier0/utlstring.h"
 #include "tier0/platform.h"
-
-// AMNOTE: A listener of a CToolBlock (its m_unk0414), told of the block tool's box and of the meshes it builds
-abstract_class IToolBlockListener
-{
-public:
-	// AMNOTE: The box changed: vecMins and vecMaxs are the box in the frame of the plane it is drawn on, matPlane that
-	// plane's transform to the world
-	virtual void unk001( const Vector &vecMins, const Vector &vecMaxs, const VMatrix &matPlane ) = 0;
-	// AMNOTE: The tool built pNode from the box
-	virtual void unk002( CMapNode *pNode ) = 0;
-};
 
 // AMNOTE: The nav mesh tool, the selection tool of the Nav select mode. Its panel, a CQToolNavMeshPolyclipUI, holds the
 // generation parameters; its commands generate the nav mesh from the map or load the compiled one into the map's

@@ -15,11 +15,24 @@
 #include "toolutils2/undohistory.h"
 #include "mathlib/aabb.h"
 #include "mathlib/vector.h"
+#include "mathlib/vmatrix.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
 #include "tier0/platform.h"
 
 class CToolBlock;
+class CMapNode;
+
+// AMNOTE: A listener of a CToolBlock (its m_unk0414), told of the block tool's box and of the meshes it builds
+abstract_class IToolBlockListener
+{
+public:
+	// AMNOTE: The box changed: vecMins and vecMaxs are the box in the frame of the plane it is drawn on, matPlane that
+	// plane's transform to the world
+	virtual void unk001( const Vector &vecMins, const Vector &vecMaxs, const VMatrix &matPlane ) = 0;
+	// AMNOTE: The tool built pNode from the box
+	virtual void unk002( CMapNode *pNode ) = 0;
+};
 
 // AMNOTE: The undoable state of a CToolBlock: the box and the plane it was drawn on
 class CToolBlockState : public IUndoable
@@ -119,8 +132,8 @@ public:
 	// AMNOTE: The material the mesh is built with instead of the session's current one when it is set; cleared when the
 	// tool stops being the active one
 	CUtlString m_unk0413;
-	// AMNOTE: Objects that are told of each mesh the tool builds
-	CUtlVector< void * > m_unk0414;
+	// AMNOTE: The listeners, told of the box and of each mesh the tool builds
+	CUtlVector< IToolBlockListener * > m_unk0414;
 };
 
 #endif // TOOLBLOCK_H
