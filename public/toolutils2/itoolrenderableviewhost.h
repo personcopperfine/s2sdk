@@ -13,10 +13,24 @@
 #include "mathlib/camera.h"
 #include "tier0/platform.h"
 
-// AMNOTE: Placeholder name; the camera of a view. Starts with 80 bytes of its own (among them the viewport width and height, both int)
+// AMNOTE: Placeholder name; the camera of a view. Its position is the one of m_Frustum; changing an angle, the base
+// orientation, the viewport size or the zoom recomputes m_Frustum
 struct ToolCameraUnk_t
 {
-	uint8 m_unk001[80];
+	// AMNOTE: The yaw in degrees, kept in [0, 360)
+	float m_unk001;
+	// AMNOTE: The pitch in degrees, clamped to [-90, 90]
+	float m_unk002;
+	// AMNOTE: The roll in degrees, kept in [0, 360)
+	float m_unk003;
+	// AMNOTE: The orientation the angles are applied in, identity by default; the frustum's angles are this matrix
+	// times the rotation of m_unk001 to m_unk003
+	matrix3x4_t m_unk004;
+	// AMNOTE: The viewport width and height in pixels
+	float m_unk005;
+	float m_unk006;
+	// AMNOTE: The zoom of an orthographic camera, 1 by default: its frustum is the viewport size divided by it
+	float m_unk007;
 	CFrustum m_Frustum;
 };
 
