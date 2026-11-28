@@ -32,37 +32,147 @@ class QWidget;
 // key in the settings file
 struct HammerEditorSettings_t
 {
-	uint8 m_unk001[45];
+	uint8 m_unk001[12];
+	bool m_bLoadDefaultPositions;
+	bool m_bIndependentWindows;
+	bool m_bStretchArches;
+	bool m_bVisibleMapErrors;
+	bool m_bCheckErrorsInActiveWorldOnly;
+	bool m_bShowDetailObjects;
+	bool m_bShowNoDrawBrushes;
+	bool m_bShowHiddentTargetConnections;
+	bool m_bShowHiddenTargetsAsBroken;
+	bool m_bUseRadiusCulling;
+	bool m_bSaveChangesWhenBuildingTheMap;
+	bool m_bRenderUnlitMapsAsFullbright;
+	bool m_bShowSelectionModeChangeNotificationIcons;
+	bool m_bShowToolChangeNotificationIcons;
+	bool m_bPauseGameOnActivate;
+	uint8 m_unk002[2];
+	bool m_bViewFocusStealing;
+	bool m_bMoveSelectedEnabled;
+	bool m_bPreviewMotionExtraction;
+	bool m_bShowSelectionSetCounts;
+	uint8 m_unk003[3];
+	int m_nViewportFontSize;
+	float m_flVertexSnapRadius;
+	bool m_bForceStaticPropsForModelDrags;
 	bool m_bShowGameObjectsOnly;
 	bool m_bShowVisContributorsOnly;
 	bool m_bShowAcousticGeometryOnly;
 	bool m_bShowToolsMaterials;
 	bool m_bShowCollisionModels;
-	uint8 m_unk002[6];
+	bool m_bShowCollisionModelEnclosedMeshDebug;
+	// AMNOTE: Show the mesh subdivision
+	bool m_unk004;
+	bool m_bScaleLockingTextures;
+	bool m_bLockingTextures;
+	bool m_bComponentLockingTextures;
+	bool m_bShowHelpers;
 	// AMNOTE: The space of the transform gizmo, 0 or 1; the pivot picker's key switches it
-	int m_unk003;
-	uint8 m_unk004[8];
+	int m_unk005;
+	bool m_bLassoSelectThrough;
+	bool m_bLassoSelectIntersecting;
+	bool m_bSelectBackfacing;
+	// AMNOTE: Show the grid nav preview
+	bool m_unk006;
+	// AMNOTE: Force all lights on
+	bool m_unk007;
+	bool m_bShowGrass;
+	// AMNOTE: Show the particles
+	bool m_unk008;
+	// AMNOTE: Show the LPV sample grid
+	bool m_unk009;
 	// AMNOTE: Show the light overlap
-	bool m_unk005;
+	bool m_unk0010;
 	bool m_bShowWaterPlanes;
 	// AMNOTE: Show the overlay shapes
-	bool m_unk006;
-	uint8 m_unk007[1];
+	bool m_unk0011;
+	uint8 m_unk0012[1];
 	bool m_bLockWorkplane;
-	uint8 m_unk008[31];
+	// AMNOTE: The transform pins are enabled
+	bool m_unk0013;
+	uint8 m_unk0014[30];
 	bool m_bSnappingEnabled;
 	bool m_bGridSnappingEnabled;
 	bool m_bVertexSnappingEnabled;
 	bool m_bRotationSnappingEnabled;
 	float m_flGridSpacing;
 	float m_flRotationSnapAngle;
-	uint8 m_unk009[32];
+	// AMNOTE: The UV set the UV tools edit; its command cycles it through UV1, UV2 and all
+	int m_unk0015;
+	bool m_bCrosshairs;
+	bool m_bGroupCarve;
+	bool m_bScrollbars;
+	bool m_bRotateConstrain;
+	bool m_bDrawVertices;
+	bool m_bDrawModels;
+	bool m_bWhiteOnBlack;
+	bool m_bGridHigh1024;
+	bool m_bGridHigh10;
+	bool m_bHideSmallGrid;
+	bool m_bNudge;
+	bool m_bOrientPrimitives;
+	bool m_bKeepclonegroup;
+	bool m_bGridhigh64;
+	bool m_bCenteroncamera;
+	bool m_bUsegroupcolors;
+	bool m_bGridDots;
+	uint8 m_unk0016[3];
+	int m_nGridIntensity;
+	int m_nGridHighSpec;
 	bool m_bShowEntityNames;
 	bool m_bShowMeshTiles;
 	bool m_bShowGrid2D;
-	uint8 m_unk0010[109];
+	uint8 m_unk0017[1];
+	bool m_bHardware;
+	bool m_bReverseY;
+	uint8 m_unk0018[2];
+	float m_flPanSpeed;
+	float m_flRotationScale;
+	int m_nBackPlane;
+	float m_flNearPlane;
+	float m_flShadowFarPlane;
+	bool m_bMouseWheelControlsFarPlane;
+	uint8 m_unk0019[3];
+	int m_nModelDistance;
+	int m_nDetailDistance;
+	int m_nForwardSpeedMax;
+	int m_nTimeToMaxSpeed;
+	bool m_bFilterTextures;
+	bool m_bPreviewModelFade;
+	uint8 m_unk0020[2];
+	float m_flFOV;
+	uint8 m_unk0021[12];
+	int m_nZoomSensitivityMouseMove;
+	int m_nZoomSensitivityMouseWheel;
+	int m_nCameraTargetDistance;
+	// AMNOTE: The key GridIntensity of the 3D views; m_nGridIntensity is the 2D views' key
+	int m_nGridIntensity3D;
+	bool m_bDrawSelectionOverlay;
+	bool m_bDrawInstanceOverlay;
+	bool m_bShowDisplacementMapping;
+	bool m_bEnableSSAO;
+	// AMNOTE: The key ShowMeshTiles of the 3D views; m_bShowMeshTiles is the 2D views' key
+	bool m_bShowMeshTiles3D;
+	uint8 m_unk0022[3];
+	int m_nTonemapMode;
+	float m_flTonemapScaleOverride;
+	bool m_bPostProcessingEnabled;
+	bool m_bFogEnabled;
+	uint8 m_unk0023[2];
+	float m_flSelectionOverlayAlpha2;
+	bool m_bShowSelectionOutline;
+	bool m_bSelectionOutlineDepth2;
+	bool m_bHighlightDeprecated;
+	// AMNOTE: Show the far Z of the fog entities
+	bool m_unk0024;
 	bool m_bShowGrid3D;
-	uint8 m_unk0011[3347];
+	bool m_bDrawMeshEdges;
+	uint8 m_unk0025[2];
+	float m_flToolsVisSSAORadiusScale;
+	float m_flToolsVisSSAOPowerScale;
+	uint8 m_unk0026[3336];
 };
 
 abstract_class IBindableCommandListener

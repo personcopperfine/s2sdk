@@ -62,6 +62,7 @@ public:
 	CMapDocHistory *m_pUndoHistory;
 	// AMNOTE: The partner of m_pUndoHistory
 	CMapDocHistory *m_pRedoHistory;
+	// AMNOTE: The selection set root: the root element, then the handle of the active selection set
 	uint8 m_unk211[16];
 };
 
@@ -148,13 +149,16 @@ public:
 	bool m_unk405;
 	// AMNOTE: The lighting preview is locked
 	bool m_unk406;
-	uint8 m_unk407[106];
-	// AMNOTE: The contents of the prefabs are visible, true at first
+	uint8 m_unk407[1];
+	// AMNOTE: All selection sets are shown; the selection set editor's "Show All" inverts it
 	bool m_unk408;
-	uint8 m_unk409[503];
+	uint8 m_unk409[104];
+	// AMNOTE: The contents of the prefabs are visible, true at first
+	bool m_unk4010;
+	uint8 m_unk4011[503];
 	// AMNOTE: The physics simulation of the physics tool, NULL while the tool has none
-	void *m_unk4010;
-	uint8 m_unk4011[8];
+	void *m_unk4012;
+	uint8 m_unk4013[8];
 };
 
 #endif // MAPDOC_H

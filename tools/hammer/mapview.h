@@ -126,10 +126,13 @@ public:
 	uint8 m_unk3129[1065];
 	CBindableCamera m_Camera;
 	CFrustum m_unk411;
-	uint8 m_unk412[1008];
+	uint8 m_unk412[248];
+	// AMNOTE: An object of the view; while the byte at its +0xE8 is set the session's manipulation mode keys do nothing
+	void *m_unk413;
+	uint8 m_unk414[752];
 	// AMNOTE: The path tracer of render mode 9, created by the first raytraced mode and kept until the view is destroyed; NULL before
-	CRtxSampledRenderer *m_unk413;
-	uint8 m_unk414[8];
+	CRtxSampledRenderer *m_unk415;
+	uint8 m_unk416[8];
 };
 
 #endif // MAPVIEW_H

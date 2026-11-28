@@ -427,7 +427,10 @@ public:
 	uint8 m_unk231[8];
 	// AMNOTE: The datamodel attribute of m_Children
 	CDmAttribute *m_unk232;
-	uint8 m_unk233[632];
+	uint8 m_unk233[536];
+	// AMNOTE: The node's pose data, created when it is first needed; NULL before
+	void *m_unk234;
+	uint8 m_unk235[88];
 };
 
 #endif // MAPNODE_H

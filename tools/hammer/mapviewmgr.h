@@ -41,7 +41,8 @@ public:
 	uint8 m_unk101[16];
 	// AMNOTE: The view that holds the mouse capture, NULL when none does
 	CMapView *m_unk102;
-	uint8 m_unk103[24];
+	// AMNOTE: A second list of views; a command that needs a view takes its first one when no view is active
+	CUtlVector< CMapView * > m_unk103;
 	CUtlVector< CMapView * > m_Views;
 	uint8 m_unk201[216];
 	// AMNOTE: Returned by the views' IToolRenderableViewHost::unk1010
