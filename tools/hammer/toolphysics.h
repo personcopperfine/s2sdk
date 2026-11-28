@@ -75,8 +75,8 @@ public:
 	// when it began. The class also has its own unk005, which resets the pivot of m_unk0315; it is not declared, since a
 	// declaration would also override IHitTestable::unk005
 	virtual void unk001( uint32 nFlags ) override;
-	virtual void unk002( void *pTransform ) override;
-	virtual void unk003( void *pTransform ) override;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) override;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) override;
 
 	// IGizmoSnapRules
 	// AMNOTE: The path tool's functions

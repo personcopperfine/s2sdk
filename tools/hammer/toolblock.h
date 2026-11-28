@@ -101,8 +101,8 @@ public:
 	// AMNOTE: Opens the undo operation of a resize, records m_unk0412 into it and copies the box to m_unk042
 	virtual void unk001( uint32 nFlags ) override;
 	// AMNOTE: Sets the box to m_unk042 moved by pTransform, and updates the preview
-	virtual void unk002( void *pTransform ) override;
-	virtual void unk003( void *pTransform ) override;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) override;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) override;
 
 public:
 	// AMNOTE: CToolEventMapRegistrationHelper< CToolBlock >, the tool's event bindings

@@ -25,6 +25,7 @@ class CBaseToolPlane;
 class CBaseToolSlider;
 class CHammerEditorSession;
 class CMapView;
+struct GizmoTransformUnk_t;
 class QCursor;
 class QWidget;
 
@@ -323,9 +324,9 @@ public:
 	// rotation, else a translation
 	virtual void unk001( uint32 nFlags ) = 0;
 	// AMNOTE: The drag moved; pTransform is the gizmo's transform since the drag began
-	virtual void unk002( void *pTransform ) = 0;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) = 0;
 	// AMNOTE: The drag ended
-	virtual void unk003( void *pTransform ) = 0;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) = 0;
 	// AMNOTE: unk004 to unk008 are empty unless a tool overrides them, and no tool reads an argument in unk004, unk005,
 	// unk007 or unk008. The selection tool leaves a copy of the selection behind in unk004 and resets its pivot in unk005
 	virtual void unk004() {}

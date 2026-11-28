@@ -23,6 +23,7 @@
 #include "tier0/platform.h"
 
 class CMapViewMgr;
+class CManipulatorManager;
 class CHammerEditorSession;
 class IHammerCommand;
 class QWidget;
@@ -139,7 +140,8 @@ public:
 	// AMNOTE: A CUtlVector of the session's pane layouts
 	uint64 m_unk012[3];
 	CToolManager *m_pToolManager;
-	uint8 m_unk111[8];
+	// AMNOTE: The session's manipulators and the current one
+	CManipulatorManager *m_unk111;
 	CMapViewMgr *m_pViewMgr;
 	CMapDocSession *m_pDocSession;
 	CBindTargetProxy m_unk211;

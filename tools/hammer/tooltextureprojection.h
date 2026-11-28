@@ -67,9 +67,9 @@ public:
 	// AMNOTE: Copies the frame m_unk046 to m_unk048; nFlags is not read
 	virtual void unk001( uint32 nFlags ) override;
 	// AMNOTE: Sets the frame to pTransform times m_unk048 and projects again, without recording
-	virtual void unk002( void *pTransform ) override;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) override;
 	// AMNOTE: Puts the gizmo on the frame again and projects again, without recording
-	virtual void unk003( void *pTransform ) override;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) override;
 
 	// IGizmoSnapRules
 	// AMNOTE: Returns unk0146

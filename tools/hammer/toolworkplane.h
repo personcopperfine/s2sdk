@@ -46,10 +46,10 @@ public:
 	// AMNOTE: Copies the work plane to m_unk043; nFlags is not read
 	virtual void unk001( uint32 nFlags ) override;
 	// AMNOTE: Sets the work plane to m_unk043 moved by pTransform, as a drag step
-	virtual void unk002( void *pTransform ) override;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) override;
 	// AMNOTE: Sets the work plane to m_unk043 moved by pTransform even when it did not change, and puts the gizmo on it
 	// again in its mode
-	virtual void unk003( void *pTransform ) override;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) override;
 
 	// IGizmoSnapRules
 	// AMNOTE: Return unk0146, and unk003 that and the rotation snap option

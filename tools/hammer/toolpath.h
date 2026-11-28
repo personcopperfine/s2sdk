@@ -74,8 +74,8 @@ public:
 	// "Move Pin" and records no node, and its end hides the gizmo. The class also has its own unk005, which resets the
 	// set's pivot; it is not declared, since a declaration would also override IHitTestable::unk005
 	virtual void unk001( uint32 nFlags ) override;
-	virtual void unk002( void *pTransform ) override;
-	virtual void unk003( void *pTransform ) override;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) override;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) override;
 
 	// IGizmoSnapRules
 	virtual float unk001() override;

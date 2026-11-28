@@ -160,10 +160,10 @@ public:
 	virtual void unk001( uint32 nFlags ) override;
 	// AMNOTE: Restores m_unk0322, clones the selection on the first update of a clone drag, and applies pTransform to the
 	// selection
-	virtual void unk002( void *pTransform ) override;
+	virtual void unk002( GizmoTransformUnk_t *pTransform ) override;
 	// AMNOTE: Ends the drag and, outside the manipulation mode 4, adds a CObjectSelectionGizmoCommand to the session's
 	// command history; a clone drag that ended over m_unk0320 makes it the parent of the selection
-	virtual void unk003( void *pTransform ) override;
+	virtual void unk003( GizmoTransformUnk_t *pTransform ) override;
 	// AMNOTE: Sets CBaseSelectionTool::m_unk023 to 4 unless nUnk is -1
 	virtual void unk006( int nUnk ) override;
 	// AMNOTE: Sets CBaseSelectionTool::m_unk023 back to 0
