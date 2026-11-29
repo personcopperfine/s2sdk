@@ -61,7 +61,7 @@ public:
 	CQEntityReportDlgUI *m_unk126;
 	CQEntityReportDlgUI *m_unk127;
 	uint8 m_unk128[48];
-	// AMNOTE: Undo and redo are disabled; the toggle passes it to the active document's histories
+	// AMNOTE: Undo and redo are enabled; the toggle flips it and passes it to the active document's histories
 	bool m_unk129;
 	// AMNOTE: A KeyValues3 table, the "Editor Session Layouts" block of the tool settings
 	uint64 m_unk1210[2];
