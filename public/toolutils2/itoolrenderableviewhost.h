@@ -11,12 +11,29 @@
 #endif
 
 #include "mathlib/camera.h"
+#include "tier0/utlvector.h"
 #include "tier0/platform.h"
 
-// AMNOTE: Placeholder name; the camera of a view. Starts with 80 bytes of its own (among them the viewport width and height, both int)
+struct PickContextHitUnk_t;
+
+// AMNOTE: Placeholder name; the camera of a view. Its position is the one of m_Frustum; changing an angle, the base
+// orientation, the viewport size or the zoom recomputes m_Frustum
 struct ToolCameraUnk_t
 {
-	uint8 m_unk001[80];
+	// AMNOTE: The yaw in degrees, kept in [0, 360)
+	float m_unk001;
+	// AMNOTE: The pitch in degrees, clamped to [-90, 90]
+	float m_unk002;
+	// AMNOTE: The roll in degrees, kept in [0, 360)
+	float m_unk003;
+	// AMNOTE: The orientation the angles are applied in, identity by default; the frustum's angles are this matrix
+	// times the rotation of m_unk001 to m_unk003
+	matrix3x4_t m_unk004;
+	// AMNOTE: The viewport width and height in pixels
+	float m_unk005;
+	float m_unk006;
+	// AMNOTE: The zoom of an orthographic camera, 1 by default: its frustum is the viewport size divided by it
+	float m_unk007;
 	CFrustum m_Frustum;
 };
 
@@ -46,10 +63,10 @@ public:
 	virtual ToolRenderableViewHostUnk8_t unk104() = 0;
 	virtual void unk105( void *, void * ) = 0;
 	virtual void unk106( void *, void * ) = 0;
-	// AMNOTE: Picks under pPos into pHits, a CUtlVector of 208-byte hits; returns the hit count
-	virtual int unk107( float *pPos, int *pHits, int nUnk, int nUnk2, int *pUnk ) { return 0; }
-	// AMNOTE: unk107 with the same arguments, copies the first hit (208 bytes) to pHit; returns the hit count
-	virtual int unk108( float *pPos, void *pHit, int nUnk, int nUnk2, int *pUnk ) { return 0; }
+	// AMNOTE: Picks under pPos into pHits, sorted, the first hit first; returns the hit count
+	virtual int unk107( float *pPos, CUtlVector< PickContextHitUnk_t > *pHits, int nUnk, int nUnk2, int *pUnk ) { return 0; }
+	// AMNOTE: unk107 with the same arguments, copies the first hit to pHit; returns the hit count
+	virtual int unk108( float *pPos, PickContextHitUnk_t *pHit, int nUnk, int nUnk2, int *pUnk ) { return 0; }
 	// AMNOTE: nTag is an 8-character tag ("tagvis", "viewport")
 	virtual bool unk109( uint64 nTag, void *pOut ) { return false; }
 	virtual int unk1010() { return 0; }

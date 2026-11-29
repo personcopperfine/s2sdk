@@ -17,7 +17,10 @@
 abstract_class IBindableCameraScene
 {
 public:
-	virtual void unk001() = 0;
+	// AMNOTE: The camera changed: nUnk is 1 when a perspective camera moved or turned, 2 when an orthographic camera
+	// moved in its view plane, 3 when an orthographic camera's zoom changed. A map view runs unk003; it and the tool scene
+	// widgets ignore nUnk
+	virtual void unk001( int nUnk ) = 0;
 	virtual void unk002() {}
 	virtual void unk003() {}
 	virtual void unk004( float flUnk ) {}
