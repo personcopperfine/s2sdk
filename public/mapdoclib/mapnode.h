@@ -122,7 +122,9 @@ public:
 	virtual void unk006() = 0;
 	// AMNOTE: True when it wrote its value to pUnk
 	virtual bool unk007( int *pUnk ) = 0;
-	virtual void *unk008() = 0;
+	// AMNOTE: The value a map view's pick sorts the object's hits by, higher first; 0 in every class but
+	// CMapPrefabVariableLocator, which answers 0 or 10
+	virtual int unk008() = 0;
 };
 
 // A helper the editor's manipulators act on
