@@ -41,7 +41,7 @@ public:
 	virtual void unk0127() override;
 	// AMNOTE: Hit-tests pView under its own pointer, not pHits; when the node changes it is stored in m_unk025, the
 	// class and name of a CMapEntityIONode go to the status line, and the views redraw
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: The pick cursor, or its add or remove variant while m_unk021 is set and that modifier is held
 	virtual QCursor *unk0143( CMapView *pView ) override;
 

@@ -82,7 +82,7 @@ public:
 	// AMNOTE: Hides the brush
 	virtual void unk0115() override;
 	// AMNOTE: Moves the brush to the first hit under vecPos
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 
 public:
 	// AMNOTE: CToolEventMapRegistrationHelper< CToolTerrain >, the tool's event bindings

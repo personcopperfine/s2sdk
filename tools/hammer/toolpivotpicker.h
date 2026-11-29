@@ -29,7 +29,7 @@ public:
 	virtual void unk0115() override;
 	// AMNOTE: Only in the active view: the first hit's position, or the cursor ray on the plane through m_unk021 facing
 	// the camera, goes through the grid snap and becomes m_unk021
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: The document's grid snap, inverted while the ToggleSnapping modifier is held
 	virtual bool unk0146() override;
 	virtual bool unk0147() override { return true; }

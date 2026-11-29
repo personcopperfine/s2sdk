@@ -133,7 +133,7 @@ public:
 	// AMNOTE: Returns m_unk034
 	virtual bool unk0131() override;
 	// AMNOTE: Also makes the first CMapNode of pHits the hovered object, m_unk0319
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	virtual void unk0140() override;
 	// AMNOTE: Rebuilds the gizmo
 	virtual void unk0141( int nSpace ) override;

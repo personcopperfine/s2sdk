@@ -55,7 +55,7 @@ public:
 	// AMNOTE: The base's body; unless a body is grabbed, also takes the first object under vecPos that can be simulated
 	// as the hovered object and, when it is not a pin, traces the ray under vecPos through the physics world for the body
 	// of that object that it hits (m_unk036 to m_unk0310)
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: Ignores pView: Qt::ClosedHandCursor while a body is grabbed, Qt::CrossCursor while a pin is placed, the tool
 	// manager's cursor for the held selection modifiers, Qt::OpenHandCursor over a selected body, else Qt::ArrowCursor
 	virtual QCursor *unk0143( CMapView *pView ) override;

@@ -83,7 +83,7 @@ public:
 	virtual void unk0115() override;
 	// AMNOTE: Builds the mesh when the tool holds a box
 	virtual void unk0126() override;
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	virtual QCursor *unk0143( CMapView *pView ) override;
 	// AMNOTE: The document's grid snap state, inverted while the snapping toggle modifier is held
 	virtual bool unk0146() override;

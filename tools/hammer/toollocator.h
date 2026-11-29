@@ -49,7 +49,7 @@ public:
 	// AMNOTE: Writes 0xFF20E080 to pColor and returns true
 	virtual bool unk0130( Color *pColor ) override;
 	// AMNOTE: Fills the hover from pHits
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: The document's grid snap state, inverted while the snapping toggle modifier is held
 	virtual bool unk0146() override;
 

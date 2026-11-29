@@ -71,7 +71,7 @@ public:
 	// AMNOTE: Cuts the pending path, if there is one, and switches to the tool manager's return tool
 	virtual void unk0126() override;
 	// AMNOTE: Computes the cut candidate under the pointer into m_unk024 (and m_unk025 for a loop) and highlights its mesh
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: The document's grid snap state, inverted while the snapping toggle modifier is held
 	virtual bool unk0146() override;
 

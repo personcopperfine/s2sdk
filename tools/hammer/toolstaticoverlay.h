@@ -46,7 +46,7 @@ public:
 	virtual void unk0115() override;
 	// AMNOTE: Calls unk0139; with m_unk0228 0 traces the surface under vecPos into m_unk022, m_unk023 and m_unk0213 and
 	// moves the preview there, with another mode takes the overlay under vecPos (m_unk0225)
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: Calls slot 1 of the IBindTarget of the session's first active view
 	virtual void unk0140() override;
 	// AMNOTE: Ignores pView: Qt::CrossCursor

@@ -100,7 +100,7 @@ public:
 	virtual bool unk0134( void *pUnk, void *pUnk2, const Vector2D &vecPos ) { return false; }
 	virtual bool unk0135( void *pUnk, void *pUnk2, const Vector2D &vecPos ) { return false; }
 	// AMNOTE: The mouse moved to vecPos in pView; pHits is the view's CUtlVector of hit records under the cursor
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) {}
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) {}
 	// AMNOTE: The mouse entered pView
 	virtual void unk0137( CMapView *pView, const Vector2D &vecPos ) {}
 	// AMNOTE: The mouse left pView
@@ -369,7 +369,7 @@ public:
 	virtual void unk012( CHammerEditorSession *pSession ) override;
 	virtual void unk0113() override;
 	virtual void unk0115() override;
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	virtual void unk0140() override;
 	virtual void unk0148( bool bVisible ) override;
 	virtual void *unk0149() override { return m_unk031; }

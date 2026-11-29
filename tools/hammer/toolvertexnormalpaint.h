@@ -59,7 +59,7 @@ public:
 	virtual void unk0113() override;
 	virtual void unk0115() override;
 	// AMNOTE: Places the brush at the first hit (or where the cursor ray crosses the brush plane) and paints there
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 
 	// IToolRenderCallbacks
 	// AMNOTE: Draws the brush, the preview and the debug triangles

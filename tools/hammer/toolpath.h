@@ -59,7 +59,7 @@ public:
 	// AMNOTE: Forgets the current path, so the next click starts a new one
 	virtual void unk0126() override;
 	// AMNOTE: The base's body
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: The cross cursor
 	virtual QCursor *unk0143( CMapView *pView ) override;
 	virtual void *unk0149() override;

@@ -111,7 +111,7 @@ public:
 	// AMNOTE: Frees the filter set and clears the three face handles
 	virtual void unk0115() override;
 	// AMNOTE: In a 3D view, while no stroke and no radius drag runs, moves the brush to the surface under vecPos
-	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, void *pHits ) override;
+	virtual void unk0136( CMapView *pView, const Vector2D &vecPos, CUtlVector< PickContextHitUnk_t > *pHits ) override;
 	// AMNOTE: One of the fourteen cursors, by the op of the running stroke or the op the mode and the modifiers give
 	virtual QCursor *unk0143( CMapView *pView ) override;
 
