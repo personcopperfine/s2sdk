@@ -62,6 +62,7 @@ public:
 	CMapDocHistory *m_pUndoHistory;
 	// AMNOTE: The partner of m_pUndoHistory
 	CMapDocHistory *m_pRedoHistory;
+	// AMNOTE: The selection set root: the root element, then the handle of the active selection set
 	uint8 m_unk211[16];
 };
 
@@ -117,10 +118,48 @@ public:
 	uint8 m_unk201[88];
 	bool m_bActive;
 	CSelection *m_pSelection;
-	uint8 m_unk301[1400];
+	// AMNOTE: The document's mesh context, a CMapMeshContext, which the mesh operations of the tools take; it holds only
+	// the document
+	void *m_unk301;
+	// AMNOTE: A second object of the same layout, which the face texturing operations take
+	void *m_unk302;
+	uint8 m_unk303[1344];
+	// AMNOTE: The visibility of the world's nodes has to be applied again: set by each change of the nav display, of the
+	// prefab visibility and of the selection sets' force-all-visible; the per-frame update applies it and clears it
+	bool m_unk304;
+	uint8 m_unk305[3];
+	// AMNOTE: The flags the document was created with; 2 suppresses the update notifications of the nodes
+	uint32 m_unk306;
+	uint8 m_unk307[4];
+	// AMNOTE: Above 0 while the updates are suppressed. A node refresh and an EventInstanceTargetChanged that come up
+	// meanwhile are noted in m_unk309 and m_unk3010 and done when the count returns to 0
+	int m_unk308;
+	bool m_unk309;
+	bool m_unk3010;
+	uint8 m_unk3011[22];
 	// AMNOTE: The map file's path
 	CUtlString m_Path;
-	uint8 m_unk401[1576];
+	uint8 m_unk401[56];
+	// AMNOTE: The cordon manager, a CCordonMgr: the document at +0x30, the count of the cordons at +0x38 and their array
+	// at +0x40
+	uint8 m_unk402[80];
+	uint8 m_unk403[811];
+	// AMNOTE: The nav mesh is always visible
+	bool m_unk404;
+	// AMNOTE: The nav markup is visible, true at first
+	bool m_unk405;
+	// AMNOTE: The lighting preview is locked
+	bool m_unk406;
+	uint8 m_unk407[1];
+	// AMNOTE: All selection sets are shown; the selection set editor's "Show All" inverts it
+	bool m_unk408;
+	uint8 m_unk409[104];
+	// AMNOTE: The contents of the prefabs are visible, true at first
+	bool m_unk4010;
+	uint8 m_unk4011[503];
+	// AMNOTE: The physics simulation of the physics tool, NULL while the tool has none
+	void *m_unk4012;
+	uint8 m_unk4013[8];
 };
 
 #endif // MAPDOC_H

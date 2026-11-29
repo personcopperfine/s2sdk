@@ -41,7 +41,9 @@ public:
 	uint8 m_unk101[16];
 	// AMNOTE: The view that holds the mouse capture, NULL when none does
 	CMapView *m_unk102;
-	uint8 m_unk103[24];
+	// AMNOTE: A second list of views; CreateSavedCamera and the screenshot dialog take its first one, and the bounds of a
+	// new cordon come from its first 2D view
+	CUtlVector< CMapView * > m_unk103;
 	CUtlVector< CMapView * > m_Views;
 	uint8 m_unk201[216];
 	// AMNOTE: Returned by the views' IToolRenderableViewHost::unk1010

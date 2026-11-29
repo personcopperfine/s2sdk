@@ -194,25 +194,37 @@ public:
 	virtual void unk0184( CDmElement *pElement ) = 0;
 };
 
-// AMNOTE: Incomplete class, only the size is known. A vertex of a mesh node, the item of CPolyVertexSelectionSet
+// AMNOTE: A vertex of a mesh node, the item of CPolyVertexSelectionSet
 class CMeshVertex
 {
 public:
-	uint8 m_unk001[24];
+	// AMNOTE: The mesh, NULL for none
+	void *m_unk001;
+	// AMNOTE: The vertex of the mesh, 0x3FFFFF for none
+	int m_unk002;
+	uint64 m_unk003;
 };
 
-// AMNOTE: Incomplete class, only the size is known. An edge of a mesh node, the item of CPolyEdgeSelectionSet
+// AMNOTE: An edge of a mesh node, the item of CPolyEdgeSelectionSet
 class CMeshEdge
 {
 public:
-	uint8 m_unk001[24];
+	// AMNOTE: The mesh, NULL for none
+	void *m_unk001;
+	// AMNOTE: The edge of the mesh, 0x3FFFFF for none
+	int m_unk002;
+	uint64 m_unk003;
 };
 
-// AMNOTE: Incomplete class, only the size is known. A face of a mesh node, the item of CPolyFaceSelectionSet
+// AMNOTE: A face of a mesh node, the item of CPolyFaceSelectionSet
 class CMeshFace
 {
 public:
-	uint8 m_unk001[24];
+	// AMNOTE: The mesh, NULL for none
+	void *m_unk001;
+	// AMNOTE: The face of the mesh, 0x3FFFFF for none
+	int m_unk002;
+	uint64 m_unk003;
 };
 
 // AMNOTE: Incomplete class, only the size is known. A tile of a tile grid node, the item of CDotaTileSelectionSet
