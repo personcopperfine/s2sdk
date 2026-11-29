@@ -35,7 +35,9 @@ public:
 	uint8 m_unk041[14088];
 };
 
-class CMapMesh : public CMapMeshBase, public IHammerMeshChangeListener
+// AMNOTE: Aligned to 16 bytes: an object takes 0x3C40 bytes while the members end at +0x3C38, which is where a
+// derived class places its next base (CMapStaticOverlay)
+class ALIGN16 CMapMesh : public CMapMeshBase, public IHammerMeshChangeListener
 {
 public:
 	virtual void unk051( void *, bool, void *, void *, void *, void *, void * ) = 0;
@@ -46,7 +48,7 @@ public:
 	virtual void unk056() = 0;
 
 public:
-	uint8 m_unk051[152];
-};
+	uint8 m_unk051[144];
+} ALIGN16_POST;
 
 #endif // MAPMESH_H
