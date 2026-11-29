@@ -124,7 +124,8 @@ public:
 	// AMNOTE: A second object of the same layout, which the face texturing operations take
 	void *m_unk302;
 	uint8 m_unk303[1344];
-	// AMNOTE: Set by each change of the nav display and of the prefab visibility
+	// AMNOTE: The visibility of the world's nodes has to be applied again: set by each change of the nav display, of the
+	// prefab visibility and of the selection sets' force-all-visible; the per-frame update applies it and clears it
 	bool m_unk304;
 	uint8 m_unk305[3];
 	// AMNOTE: The flags the document was created with; 2 suppresses the update notifications of the nodes

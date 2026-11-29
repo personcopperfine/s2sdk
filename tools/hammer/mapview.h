@@ -20,6 +20,7 @@
 #include "mathlib/vector2d.h"
 #include "tier0/platform.h"
 
+class CMapViewDropTarget;
 class CMapViewMgr;
 class CRtxSampledRenderer;
 class IViewAttachTarget;
@@ -127,8 +128,9 @@ public:
 	CBindableCamera m_Camera;
 	CFrustum m_unk411;
 	uint8 m_unk412[248];
-	// AMNOTE: An object of the view; while the byte at its +0xE8 is set the session's manipulation mode keys do nothing
-	void *m_unk413;
+	// AMNOTE: The view's drop target; while the byte at its +0xE8 is set (a drag and drop is in progress) the session's
+	// manipulation mode keys do nothing
+	CMapViewDropTarget *m_unk413;
 	uint8 m_unk414[752];
 	// AMNOTE: The path tracer of render mode 9, created by the first raytraced mode and kept until the view is destroyed; NULL before
 	CRtxSampledRenderer *m_unk415;

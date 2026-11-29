@@ -88,7 +88,8 @@ struct HammerEditorSettings_t
 	bool m_bShowWaterPlanes;
 	// AMNOTE: Show the overlay shapes
 	bool m_unk0011;
-	uint8 m_unk0012[1];
+	// AMNOTE: Read by its own getter; loading the settings sets it to true
+	bool m_unk0012;
 	bool m_bLockWorkplane;
 	// AMNOTE: The transform pins are enabled
 	bool m_unk0013;
@@ -258,7 +259,8 @@ public:
 	uint8 m_unk212[16];
 	// AMNOTE: Set while RepeatCommand runs a command of m_unk214 again, so that the run adds no entry
 	bool m_unk213;
-	// AMNOTE: The command history, at most 100 entries, the newest last; RepeatCommand runs the last one again
+	// AMNOTE: The command history, at most 100 entries, the newest last; RepeatCommand runs again the newest one whose
+	// slot 3 answers false
 	CUtlVector< IHammerCommand * > m_unk214;
 	// AMNOTE: The pivot picker's key is held
 	bool m_unk215;
@@ -281,7 +283,8 @@ public:
 	// AMNOTE: A CUtlVector of the maps that wait for a vertex data remap
 	uint64 m_unk2116[3];
 	uint8 m_unk2117[24];
-	// AMNOTE: The state of the link with the engine; LoadMapInEngine tests it for 2
+	// AMNOTE: The map load state: 0 no map, 1 a load is pending, 2 this map is loaded in the engine, 3 another map is
+	// loaded; LoadMapInEngine tests it for 2
 	int m_unk2118;
 	uint8 m_unk2119[24];
 	// AMNOTE: The map's asset; LoadVisClusters takes the compiled map's path from it

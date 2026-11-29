@@ -41,7 +41,8 @@ public:
 	uint8 m_unk101[16];
 	// AMNOTE: The view that holds the mouse capture, NULL when none does
 	CMapView *m_unk102;
-	// AMNOTE: A second list of views; a command that needs a view takes its first one when no view is active
+	// AMNOTE: A second list of views; CreateSavedCamera and the screenshot dialog take its first one, and the bounds of a
+	// new cordon come from its first 2D view
 	CUtlVector< CMapView * > m_unk103;
 	CUtlVector< CMapView * > m_Views;
 	uint8 m_unk201[216];
