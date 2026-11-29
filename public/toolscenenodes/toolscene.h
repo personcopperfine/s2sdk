@@ -80,10 +80,17 @@ struct ToolSceneTraceHitUnk_t
 	float m_unk001;
 	// AMNOTE: The position of the hit
 	Vector m_unk002;
+	// AMNOTE: The surface normal at the hit
 	Vector m_unk003;
 	// AMNOTE: The node that was hit
 	CToolSceneNode *m_unk004;
-	uint8 m_unk005[36];
+	// AMNOTE: m_unk005, m_unk007 and m_unk009 are what Hammer's tool scene view copies to a pick hit's
+	// PickContextHitUnk_t::m_unk002 (the part of the object), m_unk001 (the object) and m_unk003 (the rank)
+	uint64 m_unk005;
+	uint8 m_unk006[8];
+	void *m_unk007;
+	uint8 m_unk008[8];
+	int m_unk009;
 };
 
 // A node that adds its own hits when the tool scene traces a ray
