@@ -27,6 +27,7 @@
 class CBaseHelper;
 class CMapNode;
 class CToolRenderContext;
+class IHitTestable;
 class IToolRenderableViewHost;
 class ITransformationBaseline;
 
@@ -64,10 +65,33 @@ struct ALIGN16 PickContextRayUnk_t
 	uint8 m_unk001[80];
 } ALIGN16_POST;
 
-// AMNOTE: Placeholder name; a hit a hit test adds to PickContextUnk_t, 208 bytes
+// AMNOTE: Placeholder name; a hit a hit test adds to PickContextUnk_t. A map view's pick sorts them by the object's
+// IHitTestable::unk008 (higher first), then m_unk003 (lower first), then m_unk004 (nearer first), and hands them to
+// its caller in this form; a tool scene view converts its ToolSceneTraceHitUnk_t hits to it
 struct PickContextHitUnk_t
 {
-	uint64 m_unk001[26];
+	// AMNOTE: The object that was hit: a node's or a helper's IHitTestable, the one that added the hit
+	IHitTestable *m_unk001;
+	// AMNOTE: Which part of the object was hit, 0 when the object has no parts: a mesh's face handle in the low
+	// 32 bits, a helper's handle number, an index into the object's own list
+	uint64 m_unk002;
+	// AMNOTE: The hit's rank, 0 by default and lower first; a helper's handles add their hits with -5000, which the
+	// pick keeps even nearer than the camera's near plane
+	int m_unk003;
+	// AMNOTE: The distance along the pick ray from its start, in units of the ray's length
+	float m_unk004;
+	// AMNOTE: The hit position in world space
+	Vector m_unk005;
+	// AMNOTE: The surface normal at the hit, normalised when the hit is added
+	Vector m_unk006;
+	// AMNOTE: Set by a model's hit test to an entry of the model that was hit, NULL for the other objects
+	void *m_unk007;
+	// AMNOTE: NULL from every hit test; a node that holds other nodes copies it, with m_unk007, from the inner hit
+	void *m_unk008;
+	// AMNOTE: Cleared when a hit is added
+	uint8 m_unk009[12];
+	// AMNOTE: Not set when a hit is added; a tool scene view clears it
+	uint8 m_unk0010[132];
 };
 
 // AMNOTE: Placeholder name; what a map view's hit test hands the tools and the IHitTestable objects it asks
