@@ -11,7 +11,10 @@
 #endif
 
 #include "mathlib/camera.h"
+#include "tier0/utlvector.h"
 #include "tier0/platform.h"
+
+struct PickContextHitUnk_t;
 
 // AMNOTE: Placeholder name; the camera of a view. Its position is the one of m_Frustum; changing an angle, the base
 // orientation, the viewport size or the zoom recomputes m_Frustum
@@ -60,10 +63,10 @@ public:
 	virtual ToolRenderableViewHostUnk8_t unk104() = 0;
 	virtual void unk105( void *, void * ) = 0;
 	virtual void unk106( void *, void * ) = 0;
-	// AMNOTE: Picks under pPos into pHits, a CUtlVector of 208-byte hits; returns the hit count
-	virtual int unk107( float *pPos, int *pHits, int nUnk, int nUnk2, int *pUnk ) { return 0; }
-	// AMNOTE: unk107 with the same arguments, copies the first hit (208 bytes) to pHit; returns the hit count
-	virtual int unk108( float *pPos, void *pHit, int nUnk, int nUnk2, int *pUnk ) { return 0; }
+	// AMNOTE: Picks under pPos into pHits, sorted, the first hit first; returns the hit count
+	virtual int unk107( float *pPos, CUtlVector< PickContextHitUnk_t > *pHits, int nUnk, int nUnk2, int *pUnk ) { return 0; }
+	// AMNOTE: unk107 with the same arguments, copies the first hit to pHit; returns the hit count
+	virtual int unk108( float *pPos, PickContextHitUnk_t *pHit, int nUnk, int nUnk2, int *pUnk ) { return 0; }
 	// AMNOTE: nTag is an 8-character tag ("tagvis", "viewport")
 	virtual bool unk109( uint64 nTag, void *pOut ) { return false; }
 	virtual int unk1010() { return 0; }
