@@ -58,7 +58,8 @@ struct BlockPrimitiveParamsUnk_t
 {
 	// AMNOTE: The side count, read for a BlockPrimitiveUnk_t whose m_unk005 is set
 	int m_unk001;
-	// AMNOTE: m_unk002 and m_unk003 are set by the tool to fixed values and read by no primitive of the table
+	// AMNOTE: m_unk002 and m_unk003 are set by the tool to fixed values and read by no primitive of the table.
+	// m_unk002 is thirteen 4-byte values, ints and floats (its third is the float 180.0); m_unk003 is the float 360.0
 	int m_unk002[13];
 	float m_unk003;
 };
