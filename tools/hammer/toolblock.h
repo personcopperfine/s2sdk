@@ -23,6 +23,47 @@
 class CToolBlock;
 class CMapNode;
 
+// AMNOTE: The primitives the block tool builds: the row index of its table of BlockPrimitiveUnk_t and the item data of the
+// tool panel's geometry type box. Enumerator names follow the names in the rows; the type name and the prefix are in no
+// binary
+enum BlockPrimitiveType_t
+{
+	BLOCK_PRIMITIVE_QUAD = 0,
+	BLOCK_PRIMITIVE_BLOCK,
+	BLOCK_PRIMITIVE_CYLINDER,
+	BLOCK_PRIMITIVE_SPIKE,
+	BLOCK_PRIMITIVE_SPHERE,
+
+	BLOCK_PRIMITIVE_COUNT,
+};
+
+// AMNOTE: A row of the block tool's table of primitives, one per BlockPrimitiveType_t
+struct BlockPrimitiveUnk_t
+{
+	// AMNOTE: The name the geometry type box shows: "quad", "block", "cylinder", "spike", "sphere"
+	const char *m_unk001;
+	// AMNOTE: 0, 0, 8, 4, 8 in the five rows
+	int m_unk002;
+	// AMNOTE: m_unk003 and m_unk004 are the least and the most sides the primitive takes; the builder clamps the side
+	// count into them when m_unk005 is set
+	int m_unk003;
+	int m_unk004;
+	// AMNOTE: The primitive has a side count: the cylinder, the spike and the sphere
+	bool m_unk005;
+};
+
+// AMNOTE: The parameters the block tool hands its builder with the box, the primitive's type and the material; the
+// builder copies them whole
+struct BlockPrimitiveParamsUnk_t
+{
+	// AMNOTE: The side count, read for a BlockPrimitiveUnk_t whose m_unk005 is set
+	int m_unk001;
+	// AMNOTE: m_unk002 and m_unk003 are set by the tool to fixed values and read by no primitive of the table.
+	// m_unk002 is thirteen 4-byte values, ints and floats (its third is the float 180.0); m_unk003 is the float 360.0
+	int m_unk002[13];
+	float m_unk003;
+};
+
 // AMNOTE: A listener of a CToolBlock (its m_unk0414), told of the block tool's box and of the meshes it builds
 abstract_class IToolBlockListener
 {
