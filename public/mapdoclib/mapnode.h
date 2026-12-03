@@ -450,7 +450,12 @@ public:
 	virtual void unk4377( void *, int, void * ) = 0;
 
 public:
-	uint8 m_unk031[128];
+	uint8 m_unk031[52];
+	// AMNOTE: The node's bounds, mins and maxs (read by GetBoundsCenter and by the getter hammer!0x1808656B0,
+	// which Center Origin uses to keep a snapped centre inside them)
+	Vector m_unk0311;
+	Vector m_unk0312;
+	uint8 m_unk0313[52];
 	// AMNOTE: The node's helpers; they are not children
 	CUtlVector< CBaseHelper * > m_unk032;
 	CMapNode *m_pParent;
