@@ -17,6 +17,27 @@
 #include "tier0/utlvector.h"
 #include "tier0/platform.h"
 
+// AMNOTE: A texture algorithm the polygon mesh's texture initialisation (hammer!0x1808DE060) applies to each listed face:
+// slot 0 gets the face's texture shift and scale and changes them
+abstract_class IPolyMeshTextureAlgorithmAxes
+{
+public:
+	virtual void unk001( void *, void *, void *, int, int, int, Vector2D *pShift, const Vector2D *pScale ) = 0;
+};
+
+// AMNOTE: The algorithm of the face tool's NudgeTexture commands: slot 0 adds m_unk001 / scale to the shift, so the texture
+// moves by a world distance whatever the face's scale. The command builds it on the stack and hands it per mesh to
+// hammer!0x1809B4B00 with the face list, the edited UV set and the identity matrix
+class CShiftTexturesByWorldDistanceAlgorithm : public IPolyMeshTextureAlgorithmAxes
+{
+public:
+	virtual void unk001( void *, void *, void *, int, int, int, Vector2D *pShift, const Vector2D *pScale ) override;
+
+public:
+	// AMNOTE: The distance in world units along the texture's U and V axes
+	Vector2D m_unk001;
+};
+
 // AMNOTE: Incomplete class, the lifted tile properties and the lists of an extruding drag are not declared in detail.
 // The face selection tool: it picks the faces of mesh nodes for CBaseMeshSelectionTool, and its commands extrude,
 // slice, bevel, bridge and texture the selected faces
