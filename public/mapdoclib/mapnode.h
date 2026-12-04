@@ -324,13 +324,19 @@ public:
 	virtual bool unk2372() = 0;
 	virtual bool unk2373() = 0;
 	virtual bool unk2374() = 0;
-	virtual bool unk2375() = 0;
+	// AMNOTE: True when the node's origin can be moved apart from its contents: the selection tool's Set Origin To Pivot,
+	// Center Origin and Align Objects act only on nodes that answer true (an entity: when it has children)
+	virtual bool SupportsOriginEdit() = 0;
 	virtual bool unk2376() = 0;
 	// AMNOTE: Moves the origin; a mesh keeps its vertices where they are in the world
 	virtual void SetPivotPosition( const Vector &vecPivot ) = 0;
-	virtual Vector unk331() = 0;
-	virtual bool unk332() = 0;
-	virtual void unk333( float *, float *, void * ) = 0;
+	// AMNOTE: The middle of the node's bounds unless a helper supplies a point; what Center Origin moves the origin to
+	virtual Vector GetBoundsCenter() = 0;
+	// AMNOTE: Freeze Transform and Freeze Rotation record and bake only the nodes that answer true
+	virtual bool CanBakeTransform() = 0;
+	// AMNOTE: Gives the node this transform while its contents keep their world placement (edit scope "BakeTransform");
+	// Freeze Transform passes the origin and angles (0, 0, 0) and the scale (1, 1, 1)
+	virtual void BakeTransform( const Vector &vecOrigin, const QAngle &angAngles, const Vector &vecScale ) = 0;
 	virtual bool unk334( bool ) = 0;
 	virtual bool unk335() = 0;
 	virtual bool unk336() = 0;
