@@ -250,6 +250,20 @@ public:
 	virtual ToolFrameworkTabletUnk8_t unk102() = 0;
 };
 
+// AMNOTE: Incomplete class, only the pointer position is known. The framework's input bind manager
+// (GetInputBindManager), a QObject whose event filter turns key and mouse input into bind commands; the class is
+// larger than the members declared here
+class CQInputBindManager
+{
+public:
+	uint8 m_unk001[288];
+	// AMNOTE: The pointer position in global screen pixels, x then y. The event filter writes both at every mouse
+	// event, from the manager's cursor source or QCursor::pos(); a Hammer map view reads them in its
+	// IToolRenderableViewHost::unk104 and maps them to its widget's pixels
+	int m_unk002;
+	int m_unk003;
+};
+
 abstract_class IToolFramework2 : public IAppSystem
 {
 public:
