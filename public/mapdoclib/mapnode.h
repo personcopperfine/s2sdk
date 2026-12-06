@@ -59,10 +59,28 @@ public:
 	virtual void unk006( float ) = 0;
 };
 
-// AMNOTE: Placeholder name; an 80-byte entry of PickContextUnk_t, built from the view and the tested position
+// AMNOTE: Placeholder name; an 80-byte entry of PickContextUnk_t: a ray, laid out as the Ray_t of the Source 1 SDK
+// (four 16-byte vectors, then two flags). A view's pick builds it from the view and the tested position; a trace through
+// the world fills it itself and passes no view
 struct ALIGN16 PickContextRayUnk_t
 {
-	uint8 m_unk001[80];
+	// AMNOTE: The start of the ray (Ray_t::m_Start)
+	Vector m_unk001;
+	float m_unk002;
+	// AMNOTE: The end minus the start (Ray_t::m_Delta)
+	Vector m_unk003;
+	float m_unk004;
+	// AMNOTE: The start's offset from the centre of a swept box, zero for a ray (Ray_t::m_StartOffset)
+	Vector m_unk005;
+	float m_unk006;
+	// AMNOTE: The half extents of a swept box, zero for a ray (Ray_t::m_Extents); the ray-box test widens the box by
+	// them when m_unk009 is false
+	Vector m_unk007;
+	float m_unk008;
+	// AMNOTE: True for a ray, false for a swept box (Ray_t::m_IsRay)
+	bool m_unk009;
+	// AMNOTE: True when the delta is not zero (Ray_t::m_IsSwept)
+	bool m_unk0010;
 } ALIGN16_POST;
 
 // AMNOTE: Placeholder name; a hit a hit test adds to PickContextUnk_t. A map view's pick sorts them by the object's
@@ -97,13 +115,15 @@ struct PickContextHitUnk_t
 // AMNOTE: Placeholder name; what a map view's hit test hands the tools and the IHitTestable objects it asks
 struct PickContextUnk_t
 {
-	// AMNOTE: The view that tests, a CMapView
+	// AMNOTE: The view that tests, a CMapView; NULL for a trace through the world
 	IToolRenderableViewHost *m_unk001;
 	// AMNOTE: The tested position in the view
 	Vector2D m_unk002;
-	// AMNOTE: Set by the constructor
+	// AMNOTE: True for a view's pick, false for a trace through the world; a helper drawn at a size on screen adds hits
+	// only when it is true and the view is set
 	bool m_unk003;
-	// AMNOTE: The hit-test mask the view's caller passes
+	// AMNOTE: The hit-test mask the caller passes; 0x80 tests the nodes that cannot be selected too, 0x800 drops the hits
+	// whose object answers true at IHitTestable::unk004
 	int m_unk004;
 	CUtlVectorFixedGrowable< PickContextRayUnk_t, 4 > m_unk005;
 	// AMNOTE: The hits; the view sorts them into its caller's result
