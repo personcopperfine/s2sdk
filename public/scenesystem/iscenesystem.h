@@ -74,11 +74,19 @@ public:
 	int m_unk002;
 };
 
-// AMNOTE: Incomplete class
+// AMNOTE: Incomplete class. A view's render attributes: tables keyed by a CUtlStringToken hash (the MurmurHash2 of the
+// lower-cased name), each holding a few values inline and the rest in an overflow list. The Vector4D table starts the
+// object (engine2's Vector4D setter takes the object itself); the int table is m_unk002
 class CRenderAttributes
 {
 public:
-	uint8 m_unk001[928];
+	uint8 m_unk001[272];
+	// AMNOTE: The int values: 12 keys, then 12 values (+0x30), then the overflow list (+0x68). engine2's int setter
+	// takes this member; CRenderingWorldSession::AddViewsToSceneSystemForSplitScreenSlot writes ToolsVisMode,
+	// DirectLighting, IndirectLighting and ShowShadingComplexity here from mat_fullbright, r_directlighting,
+	// r_indirectlighting and mat_overdraw / mat_shading_complexity
+	uint8 m_unk002[112];
+	uint8 m_unk003[544];
 };
 
 class ISceneView;
