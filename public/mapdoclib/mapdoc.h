@@ -48,6 +48,35 @@ public:
 	CMapDocHistory *m_unk011;
 };
 
+// AMNOTE: A named selection set of a map document, a row of the "Selection Sets" dock. Its nodes are in m_unk012, its
+// child sets are elements of this class. A hidden set is not a flag of the set: hiding it sets a hidden bit of each of its
+// nodes in the document's visibility element, which the map file saves and the map compile leaves out
+class CMapSelectionSet : public CDmElement, public IUndoable
+{
+public:
+	uint8 m_unk011[8];
+	// AMNOTE: The nodes of the set, a CObjectSelectionSet
+	ISelectionSet *m_unk012;
+	uint8 m_unk013[24];
+	// AMNOTE: Handles of the child sets; an element that is not a CMapSelectionSet is skipped
+	CUtlVector< DmElementHandle_t > m_unk014;
+	uint8 m_unk015[16];
+	// AMNOTE: The name the dock shows
+	CUtlString m_unk016;
+	uint8 m_unk017[32];
+};
+
+// AMNOTE: The selection sets of a map document, CMapRootElement::m_SelectionSets. The functions of the "Selection Sets"
+// dock (create, find by name, show or hide, select the nodes, ...) take it as this
+struct SelectionSetRootUnk_t
+{
+	// AMNOTE: The root element it belongs to
+	CMapRootElement *m_pRoot;
+	// AMNOTE: Handle of a set the find by name searches after the children of the root's m_hRootSelectionSet
+	DmElementHandle_t m_unk001;
+	uint8 m_unk002[4];
+};
+
 // AMNOTE: The DME root element of a map document ("world", "defaultcamera", "3dcameras", "visbility", "mapVariables", "rootSelectionSet", "nodeInstanceData", ...)
 class CMapRootElement : public CDmElement
 {
@@ -57,13 +86,17 @@ public:
 	uint8 m_unk011[232];
 	// AMNOTE: Handle of the world element (the "world" attribute variable, which ends with its CDmAttribute *)
 	DmElementHandle_t m_hWorld;
-	// AMNOTE: The attribute variables "visbility", "mapVariables", "rootSelectionSet", "m_ReferencedMeshSnapshots" and "nodeInstanceData"
-	uint8 m_unk111[188];
+	// AMNOTE: The attribute variables "visbility" and "mapVariables"
+	uint8 m_unk111[76];
+	// AMNOTE: Handle of the root selection set, a CMapSelectionSet the dock does not show: its child sets are the top
+	// level of the dock's tree
+	DmElementHandle_t m_hRootSelectionSet;
+	// AMNOTE: The attribute variables "m_ReferencedMeshSnapshots" and "nodeInstanceData"
+	uint8 m_unk112[108];
 	CMapDocHistory *m_pUndoHistory;
 	// AMNOTE: The partner of m_pUndoHistory
 	CMapDocHistory *m_pRedoHistory;
-	// AMNOTE: The selection set root: the root element, then the handle of the active selection set
-	uint8 m_unk211[16];
+	SelectionSetRootUnk_t m_SelectionSets;
 };
 
 // AMNOTE: Edit scopes open on a map document
