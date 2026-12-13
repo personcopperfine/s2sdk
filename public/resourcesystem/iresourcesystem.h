@@ -7,6 +7,7 @@
 
 #include "appframework/iappsystem.h"
 #include "resourcefile/resourcetype.h"
+#include "resourcesystem/resourcemanifesthelpers.h"
 #include "resourcesystem/resourcesystemtypes.h"
 #include "resourcecompiler/iresourcecompilefilesystem.h"
 #include "filesystem/iasyncfilesystem.h"
@@ -16,7 +17,6 @@
 #include <memory>
 
 class CBufferString;
-class ICodeResourceManifestManager;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
 class IToolsResourceListener;
@@ -344,6 +344,26 @@ enum ResourceSystemGetResourcesFlags_t
 	RESOURCE_SYSTEM_INCLUDE_ANONYMOUS_RESOURCES = 0x4,
 	RESOURCE_SYSTEM_INCLUDE_NAMED_AND_ANONYMOUS_RESOURCES = RESOURCE_SYSTEM_INCLUDE_NAMED_RESOURCES | RESOURCE_SYSTEM_INCLUDE_ANONYMOUS_RESOURCES,
 	RESOURCE_SYSTEM_INCLUDE_ALL_RESOURCES = RESOURCE_SYSTEM_INCLUDE_PENDING_RESOURCES | RESOURCE_SYSTEM_INCLUDE_NAMED_AND_ANONYMOUS_RESOURCES,
+};
+
+// Returned by IResourceSystem::GetCodeResourceManifestManager()
+abstract_class ICodeResourceManifestManager
+{
+public:
+	virtual bool IsResourceManifestGroupKnown( const char *pszGroupName ) = 0;
+	// AMNOTE: Same as IsResourceManifestGroupKnown for a named manifest
+	virtual bool unk101( const char *pszManifestName ) = 0;
+
+	// AMNOTE: Takes references on the named manifest's resources and appends their names to resources.
+	// Returns an index to release them with unk202, 0xffff on failure
+	virtual uint16 GetNamedManifestResources( const char *pszManifestName, CUtlVector<CUtlString> &resources ) = 0;
+	// AMNOTE: Same as GetNamedManifestResources for a manifest group
+	virtual uint16 unk201( const char *pszGroupName, CUtlVector<CUtlString> &resources ) = 0;
+	// AMNOTE: Releases what GetNamedManifestResources or unk201 took, 0xffff is ignored
+	virtual void unk202( uint16 nIndex ) = 0;
+
+	virtual void RegisterNamedManifest( ResourceManifestDesc_t *pDesc ) = 0;
+	virtual void UnregisterNamedManifest( ResourceManifestDesc_t *pDesc ) = 0;
 };
 
 /*
