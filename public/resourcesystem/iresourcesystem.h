@@ -243,7 +243,10 @@ enum ResourceSystemDebugMode_t
 enum ResourceManifestType_t : int8
 {
 	RESOURCE_MANIFEST_TYPE_DEFAULT = 0,
+	// Blocks in CreateResourceManifest() until loaded
 	RESOURCE_MANIFEST_TYPE_BLOCKING_LOAD,
+	// Blocks like BLOCKING_LOAD and loads the resources again even when they are loaded. The handles stay the same:
+	// a handle points to the new data once its type manager's AllocateResource() returned, and FinalizeResource() gets RESOURCE_LOAD_RELOAD
 	RESOURCE_MANIFEST_TYPE_BLOCKING_RELOAD,
 };
 
