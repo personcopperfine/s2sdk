@@ -380,10 +380,12 @@ public:
 };
 
 // Registered by resource name with IVDataTypeManager
+// AMNOTE: m_pData of a loaded vdata resource starts with the generic_data_type as a CUtlSymbolLarge, followed by
+// the CKV3Arena that holds the file's other members
 abstract_class IVDataResourceListener
 {
 public:
-	// AMNOTE: Called once the vdata resource was loaded
+	// AMNOTE: Called once the vdata resource was loaded; not called for a resource that was already loaded when the listener was added
 	virtual void unk001( ResourceHandle_t hResource ) = 0;
 	// AMNOTE: Called once the vdata resource was reloaded
 	virtual void unk002( ResourceHandle_t hResource ) = 0;
@@ -395,7 +397,8 @@ public:
 abstract_class IVDataTypeManager
 {
 public:
-	// AMNOTE: Adds pListener to the listeners of the vdata resource called name, unless it is one already
+	// AMNOTE: Adds pListener to the listeners of the vdata resource called name, unless it is one already.
+	// Doesn't load the resource
 	virtual void unk001( const CResourceName &name, IVDataResourceListener *pListener ) = 0;
 	// AMNOTE: Removes pListener from the listeners of the vdata resource called name
 	virtual void unk002( const CResourceName &name, IVDataResourceListener *pListener ) = 0;
