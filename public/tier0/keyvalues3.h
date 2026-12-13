@@ -81,17 +81,21 @@ enum KV1TextEscapeBehavior_t
 	KV1_HAS_ESCAPE_SEQUENCES = 1,
 };
 
-// Only LoadKV3FromOldSchemaText reads these, which LoadKV3 calls for old schema text
+// LoadKV3FromOldSchemaText reads these, which LoadKV3 calls for old schema text; LoadKV3 also reads KV3_LOAD_TEXT_UNK001 for binary data
 enum KV3LoadTextFlags_t
 {
 	KV3_LOAD_TEXT_NONE = 0,
 	KV3_LOAD_TEXT_OBJECT_REFERENCES_AS_STRINGS = (1 << 0), // keeps "&name" and NULL object references as strings instead of resolving them
+	// AMNOTE: Binary data: string values and member names are added to the owning arena's symbol table and stored as symbols. Ignored when the kv has no arena
+	KV3_LOAD_TEXT_UNK001 = (1 << 1),
 };
 
 enum KV3SaveTextFlags_t
 {
 	KV3_SAVE_TEXT_NONE = 0,
 	KV3_SAVE_TEXT_TAGGED = (1 << 0), // adds subtype name before value
+	// AMNOTE: Binary encodings: the string table starts with every symbol of the owning arena in id order, and symbol strings and member names are written by symbol id
+	KV3_SAVE_TEXT_UNK001 = (1 << 1),
 };
 
 PLATFORM_OVERLOAD void DebugPrintKV3( const KeyValues3* kv );
