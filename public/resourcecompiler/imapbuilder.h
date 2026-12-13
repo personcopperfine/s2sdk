@@ -28,8 +28,8 @@ public:
 	// options, for temporary and output paths and to open writers for the output data.
 	virtual void *unk001() = 0;
 
-	// AMNOTE: Returns a pointer to an object held inside the context. Its first virtual method returns
-	// the object that lists the world's entities.
+	// AMNOTE: Returns a pointer to an object held inside the context. Builders make a virtual call on it
+	// to get the object that lists the world's entities.
 	virtual void *unk002() = 0;
 
 	// AMNOTE: Returns a stored pointer.
@@ -49,27 +49,27 @@ public:
 
 	// AMNOTE: Collects the func_deformable_density volumes of the world (and, when the world's own key
 	// values set mapbuilder_adds_density_modifier, the world itself) into the deformable surface remeshing
-	// context returned by the next method, and logs how many volumes were added.
+	// context returned by unk009, and logs how many volumes were added.
 	virtual void unk008() = 0;
 
-	// AMNOTE: Returns the stored deformable surface remeshing context filled by the previous method.
+	// AMNOTE: Returns the stored deformable surface remeshing context filled by unk008.
 	virtual void *unk009() = 0;
 
 	// AMNOTE: Replaces the contents of an internal vector of 8 byte elements with a copy of the given vector.
 	virtual void unk0010( void * ) = 0;
 
-	// AMNOTE: Returns the internal vector of 8 byte elements that the previous method fills.
+	// AMNOTE: Returns the internal vector of 8 byte elements that unk0010 fills.
 	virtual void *unk0011() = 0;
 
-	// AMNOTE: Returns a value from the object the third method returns, when it exists and its member is
+	// AMNOTE: Returns a value from the object unk003 returns, when it exists and its member is
 	// set, otherwise 0. Its result is a small selector (1 to 4) that picks which per step flag column the step queries use.
 	virtual int unk0012() = 0;
 
-	// AMNOTE: Returns a flag from the object the third method returns, when it exists and its member is
+	// AMNOTE: Returns a flag from the object unk003 returns, when it exists and its member is
 	// set, otherwise false.
 	virtual bool unk0013() = 0;
 
-	// AMNOTE: Returns a value from the object the third method returns, when it exists and its member is
+	// AMNOTE: Returns a value from the object unk003 returns, when it exists and its member is
 	// set, otherwise 0.
 	virtual int64 unk0014() = 0;
 
@@ -89,8 +89,7 @@ public:
 	// first (likely content side) one, into the buffer. A path under neither is copied unchanged.
 	virtual const char *unk0018( const char *, CBufferString * ) = 0;
 
-	// AMNOTE: Same as the method that composes with the second path string, but appends to the first
-	// (likely content side) path string.
+	// AMNOTE: Same as unk0017, but appends to the first (likely content side) path string.
 	virtual void unk0019( const char *, CBufferString * ) = 0;
 
 	// AMNOTE: Takes a path and, under a lock, records it in an internal string list when the flag is set.
@@ -109,8 +108,8 @@ public:
 	virtual void ClearIntermediateFilesExcludingFileType( const char *, const char * ) = 0;
 
 	// AMNOTE: Writes a resource manifest (.vrman) for the given file name. The array holds the paths of
-	// the resources to list and its length is the count. The manifest path is then recorded through the
-	// path-recording method, and a failed save is logged.
+	// the resources to list and its length is the count. The manifest path is then recorded through
+	// unk0020, and a failed save is logged.
 	virtual void AddManifest( const char *, const char **, int, uint32 ) = 0;
 
 	// AMNOTE: Appends a string to an internal list of strings.
@@ -127,7 +126,7 @@ public:
 	// one of the four it distinguishes.
 	virtual bool unk304( int ) = 0;
 
-	// AMNOTE: Likely a stricter variant of the previous method: false when that one is false, otherwise
+	// AMNOTE: Likely a stricter variant of unk304: false when unk304 is false, otherwise
 	// may check a further per step flag.
 	virtual bool unk305( int ) = 0;
 
@@ -150,29 +149,29 @@ public:
 	virtual uint32 unk3011() = 0;
 
 	// AMNOTE: Stores a pointer. Likely the data the visibility builder saves as FlatVisClusterVector,
-	// which it reads back with the next method.
+	// which it reads back with unk3013.
 	virtual void unk3012( void * ) = 0;
 
-	// AMNOTE: Returns the pointer stored by the previous method.
+	// AMNOTE: Returns the pointer stored by unk3012.
 	virtual void *unk3013() = 0;
 
 	// AMNOTE: Stores a pointer. Likely the data the visibility builder saves as MutualVisibilityMatrix,
-	// which it reads back with the next method.
+	// which it reads back with unk3015.
 	virtual void unk3014( void * ) = 0;
 
-	// AMNOTE: Returns the pointer stored by the previous method.
+	// AMNOTE: Returns the pointer stored by unk3014.
 	virtual void *unk3015() = 0;
 
 	// AMNOTE: Sets a stored flag to true.
 	virtual void unk3016() = 0;
 
-	// AMNOTE: Returns the flag set by the previous method.
+	// AMNOTE: Returns the flag set by unk3016.
 	virtual bool unk3017() = 0;
 
 	// AMNOTE: Returns a pointer to an object held inside the context.
 	virtual void *unk3018() = 0;
 
-	// AMNOTE: Returns the same pointer as the previous method.
+	// AMNOTE: Returns the same pointer as unk3018.
 	virtual void *unk3019() = 0;
 
 	// AMNOTE: Appends an element of 12 bytes (likely three floats or ints) to an internal vector.
