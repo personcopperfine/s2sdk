@@ -5,6 +5,8 @@
 #pragma once
 #endif
 
+#include "resourcefile/resourcestream.h"
+#include "resourcefile/resourcetype.h"
 #include "tier0/platform.h"
 
 // One entry of the block table of a compiled resource file
@@ -50,6 +52,34 @@ struct ResourceFileHeader_t
 	// Offset of the block table, relative to this member
 	int32 m_nBlockOffset;
 	uint32 m_nBlockCount;
+};
+
+// One external reference of a compiled resource file
+struct ResourceRefInfo_t
+{
+	// CResourceName::GetId() of the referenced resource
+	ResourceId_t m_ResourceId;
+	CResourceString m_ResourceName;
+};
+
+// Content of the 'RERL' block: the resources this one holds strong references to, each one once and sorted by name
+// with V_stricmp_fast. The entries follow aligned to 8, then their names, unaligned and in the same order.
+// The block is left out when there are no references
+struct ResourceExtRefList_t
+{
+	// Returns the entry with this id, or NULL
+	const ResourceRefInfo_t *FindEntry( ResourceId_t id ) const
+	{
+		for ( uint32 i = 0; i < m_ResourceRefInfoList.Count(); i++ )
+		{
+			if ( m_ResourceRefInfoList[i].m_ResourceId.m_Value == id.m_Value )
+				return &m_ResourceRefInfoList[i];
+		}
+
+		return nullptr;
+	}
+
+	CResourceArray<ResourceRefInfo_t> m_ResourceRefInfoList;
 };
 
 #endif // RESOURCEFILE_H
