@@ -120,7 +120,7 @@ abstract_class IRD_RegisterResourceDataUtils : public IRD_ResourceExtrefUtils
 public:
 	// AMNOTE: Fails the load; the data registered with unk013 is then given to IResourceTypeManager::DeallocateResource()
 	virtual void unk011() = 0;
-	// AMNOTE: True when the resource is being reloaded; its current data stays in m_pData of the handle until unk013 is called
+	// AMNOTE: True when the resource is being reloaded; its current data stays in m_pData of the handle until AllocateResource() returns
 	virtual bool unk012() = 0;
 	// AMNOTE: Registers pData as the resource's data
 	virtual void unk013( void *pData ) = 0;
