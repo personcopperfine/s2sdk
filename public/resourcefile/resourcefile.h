@@ -48,7 +48,7 @@ struct ResourceFileHeader_t
 	// AMNOTE: Always 12; readers refuse other values
 	uint16 m_nHeaderVersion;
 	// AMNOTE: Version of the resource type's data, set by its compiler; 0 when the compiler sets none.
-	// The type's loader refuses a version it doesn't expect
+	// Only the type's loader reads it: most refuse a version they don't expect, some pick a layout by it and some ignore it
 	uint16 m_nVersion;
 	// Offset of the block table, relative to this member
 	int32 m_nBlockOffset;
