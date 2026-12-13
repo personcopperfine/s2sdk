@@ -114,6 +114,14 @@ PLATFORM_OVERLOAD bool LoadKV3FromKV3OrKV1( KeyValues3* kv, CUtlString* error, C
 PLATFORM_OVERLOAD bool LoadKV3FromOldSchemaText( KeyValues3* kv, CUtlString* error, CUtlBuffer* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 PLATFORM_OVERLOAD bool LoadKV3Text_NoHeader( KeyValues3* kv, CUtlString* error, const char* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 
+// Returns the generic format when no format is registered for the extension.
+// AMNOTE: When a format is found and unk isn't null, *unk receives a flag stored with that format
+PLATFORM_OVERLOAD KV3ID_t GetCurrentKV3FormatVersionForExtension( const char* ext, bool* unk );
+// error can be null
+PLATFORM_INTERFACE bool ConvertKV3Format( KeyValues3* kv, const KV3ID_t& from_format, const KV3ID_t& to_format, CUtlString* error );
+// Splits "Name{ args }" into the name and the text between the braces loaded as KV3 text without a header
+PLATFORM_INTERFACE bool SplitNameAndKV3Args( const char* input, CBufferString* name, KeyValues3* args, CUtlString* error );
+
 PLATFORM_OVERLOAD bool SaveKV3( const KV3ID_t& encoding, const KV3ID_t& format, const KeyValues3* kv, CUtlString* error, CUtlBuffer* output, uint flags = KV3_SAVE_TEXT_NONE );
 PLATFORM_OVERLOAD bool SaveKV3AsJSON( const KeyValues3* kv, CUtlString* error, CUtlBuffer* output );
 PLATFORM_OVERLOAD bool SaveKV3AsJSON( const KeyValues3* kv, CUtlString* error, CUtlString* output );
