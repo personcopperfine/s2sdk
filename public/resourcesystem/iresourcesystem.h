@@ -23,7 +23,6 @@ class IRD_RegisterResourceDataUtils;
 class IResourceDeallocatorUtils;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
-class IResourceUpdater;
 class IToolsResourceListener;
 class IToolsResourcePreReloadListener;
 class IVDataTypeManager;
@@ -70,6 +69,17 @@ abstract_class IAsyncProcessedDataResult
 {
 public:
 	virtual ~IAsyncProcessedDataResult() {}
+};
+
+// Installed with IResourceSystem::InstallResourceUpdater()
+abstract_class IResourceUpdater
+{
+public:
+	// AMNOTE: Called before each read of a resource's file, streaming data reads included, unless the read has a file name
+	// override; name is the resource name without the "_c" suffix. Return values: 0 and 3 = read the file as usual,
+	// 1 = use *ppData and *pnSize as the whole file, the part wanted is copied right after the call
+	// and the buffer stays the updater's to free, 2 = fail the load. With 1 and *ppData NULL or *pnSize 0 the load fails too
+	virtual int unk001( const CBufferString &name, void **ppData, int64 *pnSize ) = 0;
 };
 
 abstract_class IResourceSystemUtils
