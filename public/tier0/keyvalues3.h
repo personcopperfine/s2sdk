@@ -93,6 +93,13 @@ PLATFORM_OVERLOAD void DebugPrintKV3( const KeyValues3* kv );
 
 // When using some LoadKV3/SaveKV3 functions, KV3ID_t structures must be filled in, which specify the format or encoding of the data.
 
+// IsKV3Data to LooksLikeOldSchemaText detect KV3 data and fill format; text data also copies its format name into format_name
+PLATFORM_OVERLOAD bool IsKV3Data( const CUtlBuffer* input, KV3ID_t* format, char* format_name, int format_name_size );
+PLATFORM_OVERLOAD bool IsKV3Data( const void* data, int size, KV3ID_t* format, char* format_name, int format_name_size );
+PLATFORM_OVERLOAD bool LooksLikeKV3BinaryData( const void* data, int size, KV3ID_t* format );
+PLATFORM_OVERLOAD bool LooksLikeKV3TextData( const void* data, int size, KV3ID_t* format, char* format_name, int format_name_size );
+PLATFORM_OVERLOAD bool LooksLikeOldSchemaText( const void* data, int size, KV3ID_t* format );
+
 PLATFORM_OVERLOAD bool LoadKV3( CKV3Arena* context, CUtlString* error, CUtlBuffer* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 PLATFORM_OVERLOAD bool LoadKV3( KeyValues3* kv, CUtlString* error, CUtlBuffer* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 PLATFORM_OVERLOAD bool LoadKV3( KeyValues3* kv, CUtlString* error, const char* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
