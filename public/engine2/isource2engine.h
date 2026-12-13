@@ -246,6 +246,7 @@ public:
 	virtual void AllocateSpawnGroup(SpawnGroupHandle_t h, ISpawnGroup *pSpawnGroup) = 0;
 	virtual void ReleaseSpawnGroup(SpawnGroupHandle_t h) = 0;
 	virtual void SpawnGroupInit(SpawnGroupHandle_t handle, IEntityResourceManifest *pManifest, IEntityPrecacheConfiguration *pConfig, ISpawnGroupPrerequisiteRegistry *pRegistry) = 0;
+	// AMNOTE: pKeyValues may be NULL (no entities). Every entry that is not client side must have a non-empty string classname, else the server exits with a fatal error
 	virtual ILoadingSpawnGroup *CreateLoadingSpawnGroup(SpawnGroupHandle_t handle, bool bSynchronouslySpawnEntities, bool bConfirmResourcesLoaded, const CUtlVector<const CEntityKeyValues *> *pKeyValues) = 0;
 	virtual ILoadingSpawnGroup *CreateLoadingSpawnGroupForSaveFile(SpawnGroupHandle_t handle, const void *pSaveData, size_t nSaveDataSize) = 0;
 	virtual void SpawnGroupSpawnEntities(SpawnGroupHandle_t handle) = 0;
