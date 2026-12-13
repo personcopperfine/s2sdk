@@ -12,7 +12,7 @@
 #include "tier0/utlvector.h"
 
 // AMNOTE: Edit info of a compiled resource, the 'RED2' block (KV3, format "generic"), written by the resource compiler
-// and read back to decide whether an existing compiled file is up to date. A legacy 'REDI' block is converted into it on load
+// and read back to decide whether an existing compiled file is up to date. A legacy 'REDI' block (ResourceEditInfoBlock_t) is converted into it on load
 class CResourceEditInfo
 {
 public:
