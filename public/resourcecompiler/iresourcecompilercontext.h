@@ -5,6 +5,7 @@
 #pragma once
 #endif
 
+#include "resourcefile/resourcestream.h"
 #include "resourcefile/resourcetype.h"
 #include "tier0/keyvalues3.h"
 #include "tier0/platform.h"
@@ -12,7 +13,6 @@
 #include <functional>
 
 class CBufferString;
-class CResourceStream;
 class CUtlBuffer;
 class FloatBitMap_t;
 class KeyValues;
