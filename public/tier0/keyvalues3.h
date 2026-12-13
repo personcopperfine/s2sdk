@@ -60,6 +60,9 @@ struct KV3ID_t
 };
 
 // encodings
+// The binary encodings all write the same version 5 layout, which records whether LZ4 or zstd was applied but not the encoding id.
+// binary_bc writes uncompressed data, binary_auto uses LZ4 for up to 512 KiB of data and zstd above that.
+// AMNOTE: LZ4 and zstd output is kept uncompressed when the data is under 256 bytes or compressing saves less than 5%
 const KV3ID_t g_KV3Encoding_Text 		= { "text", 0x41C58A33E21C7F3Cull, 0xDAA323A6DA77799ull };
 const KV3ID_t g_KV3Encoding_Binary 		= { "binary", 0x40C1F7D81B860500ull, 0x14E76782A47582ADull };
 const KV3ID_t g_KV3Encoding_BinaryLZ4 	= { "binary_lz4", 0x4F5C63A16847348Aull, 0x19B1D96F805397A1ull };
@@ -122,6 +125,8 @@ PLATFORM_INTERFACE bool ConvertKV3Format( KeyValues3* kv, const KV3ID_t& from_fo
 // Splits "Name{ args }" into the name and the text between the braces loaded as KV3 text without a header
 PLATFORM_INTERFACE bool SplitNameAndKV3Args( const char* input, CBufferString* name, KeyValues3* args, CUtlString* error );
 
+// The text encoding needs a text mode output buffer and the binary encodings a binary one.
+// The binary encodings fail for a value with subtype KV3_SUBTYPE_POINTER or KV3_SUBTYPE_EHANDLE.
 PLATFORM_OVERLOAD bool SaveKV3( const KV3ID_t& encoding, const KV3ID_t& format, const KeyValues3* kv, CUtlString* error, CUtlBuffer* output, uint flags = KV3_SAVE_TEXT_NONE );
 PLATFORM_OVERLOAD bool SaveKV3AsJSON( const KeyValues3* kv, CUtlString* error, CUtlBuffer* output );
 PLATFORM_OVERLOAD bool SaveKV3AsJSON( const KeyValues3* kv, CUtlString* error, CUtlString* output );
@@ -234,6 +239,8 @@ enum KV3TypeEx_t : uint8
 	KV3_TYPEEX_TABLE = KV3_TYPE_TABLE,
 };
 
+// Binary encodings store only the subtypes from KV3_SUBTYPE_RESOURCE to KV3_SUBTYPE_LOCALIZE.
+// Other subtypes are dropped and read back as the default subtype of the value's type, such as KV3_SUBTYPE_INT64 for every int.
 enum KV3SubType_t : uint8
 {
 	KV3_SUBTYPE_INVALID = 0,
