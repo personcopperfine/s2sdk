@@ -19,11 +19,15 @@ class KeyValues;
 
 enum class ResourceCompileMode_t : int
 {
+	// AMNOTE: Compiles what is out of date
 	UNK0 = 0,
+	// AMNOTE: Always compiles the resource itself; its children and associates compile when out of date
 	FORCE_PARENTS = 1,
+	// AMNOTE: Always compiles the resource and its children; associates compile when out of date
 	UNK2 = 2,
+	// AMNOTE: Always compiles everything
 	UNK3 = 3,
-	// AMNOTE: Only checks dependencies
+	// AMNOTE: Only checks whether the resource is out of date, nothing is written
 	UNK4 = 4,
 };
 
@@ -45,7 +49,7 @@ public:
 	virtual void unk101() = 0;
 	// AMNOTE: Runs the compile, returns success
 	virtual bool unk102() = 0;
-	// AMNOTE: Checks the existing output file, then marks the context as done
+	// AMNOTE: Loads the dependencies of the existing output file instead of compiling, then marks the context as up to date
 	virtual bool unk103() = 0;
 
 	// AMNOTE: SetBoolArg to SetCustomArg store a named compile argument, read back with the IResourceCompilerContext getter of the same type.
@@ -63,9 +67,9 @@ public:
 	// AMNOTE: The pointer is stored as is
 	virtual void SetCustomArg( const char *pName, void *pValue, int nFingerprint ) = 0;
 
-	// AMNOTE: Read back with IResourceCompilerContext::unk512
+	// AMNOTE: When set, the input files are added to source control; read back with IResourceCompilerContext::unk512
 	virtual void unk201( bool bValue ) = 0;
-	// AMNOTE: Read back with IResourceCompilerContext::unk513
+	// AMNOTE: When set, output files are checked out or added in source control; read back with IResourceCompilerContext::unk513
 	virtual void unk202( bool bValue ) = 0;
 	// AMNOTE: Enables the verbose compile log; read back with IResourceCompilerContext::unk517
 	virtual void unk203( bool bValue ) = 0;
@@ -73,7 +77,7 @@ public:
 	virtual void unk204( IInMemoryCompileResultsListener *pListener ) = 0;
 	// AMNOTE: Sets the compile mode
 	virtual void unk205( ResourceCompileMode_t nMode ) = 0;
-	// AMNOTE: Sets the game root directory; NULL or "" uses the "GAMEROOT" search path
+	// AMNOTE: Sets the output root directory; NULL or "" uses the "GAMEROOT" search path
 	virtual void unk206( const char *pPath ) = 0;
 	// AMNOTE: Sets the full path of the file to compile and splits it into ContentRoot, ModName and RelativePath
 	virtual void unk207( const char *pFullPath ) = 0;
@@ -178,16 +182,19 @@ public:
 	// AMNOTE: Set by IResourceCompilerContextChild::unk202.
 	// When set, output files go through the source control changelist instead of a plain file write
 	virtual bool unk513() = 0;
+	// AMNOTE: When set, which is the default, failed asserts during the compile are reported as errors instead of warnings
 	virtual void unk514( bool bValue ) = 0;
 	virtual bool unk515() = 0;
 	virtual void unk516( bool bValue ) = 0;
 	// AMNOTE: Set by IResourceCompilerContextChild::unk203. Gates most of the per-file status logging, likely a verbose flag
 	virtual bool unk517() = 0;
+	// AMNOTE: True when a listener was set with IResourceCompilerContextChild::unk204
 	virtual bool unk518() = 0;
 	// AMNOTE: Set by IResourceCompilerContextChild::unk205
 	virtual ResourceCompileMode_t unk519() = 0;
 	// AMNOTE: Output root, defaults to the GAMEROOT search path; output files go to <this>/<mod name>/<file>
 	virtual const char *unk5110() = 0;
+	// AMNOTE: The game root directory
 	virtual const char *unk5111() = 0;
 	virtual const char *GetContentRoot() = 0;
 	virtual KeyValues *GetGameInfo() = 0;
@@ -218,15 +225,18 @@ public:
 	virtual void unk817() = 0;
 	// AMNOTE: Prints the VProf report and total time ("Compile stats")
 	virtual void unk818() = 0;
+	// AMNOTE: Source control changelist for the input files
 	virtual const char *unk819() = 0;
-	// AMNOTE: Changelist passed to the source control interface
+	// AMNOTE: Source control changelist for the output files
 	virtual const char *unk8110() = 0;
 	virtual void unk8111( bool bValue ) = 0;
+	// AMNOTE: Likely an IErrorListener that also receives every message reported during the compile
 	virtual void unk8112( void *pValue ) = 0;
 	// AMNOTE: True when the file's extension is in the -skiptype list
 	virtual bool unk8113( const char *pFileName ) = 0;
 	// AMNOTE: True once a warning was reported for this compile
 	virtual bool unk8114() = 0;
+	// AMNOTE: Severity that VNotify messages of this compile are sent with; 3, the default, keeps each message's own
 	virtual void unk8115( int nValue ) = 0;
 };
 
