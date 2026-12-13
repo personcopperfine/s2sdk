@@ -60,8 +60,8 @@ public:
 	virtual int unk202() = 0;
 	// AMNOTE: Checked once per compile unless the SuppressVNotifyMessages argument is set, the result is passed on to VNotify
 	virtual bool unk203() = 0;
-	// AMNOTE: Validates the size of the non-streaming data; returning false fails the compile
-	virtual bool unk204( IResourceCompilerContext *pContext, uint32 nDataSize ) = 0;
+	// AMNOTE: Validates the size of the output file without its streaming data; returning false fails the compile
+	virtual bool unk204( IResourceCompilerContext *pContext, uint32 nNonStreamingDataSize ) = 0;
 	// AMNOTE: Returns the current fingerprint of a special input dependency, compared against the stored value
 	virtual uint32 CalculateSpecialInputDependencyFingerprint( IResourceCalculateSpecialInputDependencyFingerprintContext *pContext ) = 0;
 
