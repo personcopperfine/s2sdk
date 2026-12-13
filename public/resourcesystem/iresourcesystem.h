@@ -400,7 +400,8 @@ public:
 
 	A manifest (HResourceManifest) is a set of resources loaded and kept together:
 	* CreateResourceManifest() (or LoadResourceManifestFile/Named/Group()) queues its resources and returns right away,
-	  the data is streamed in during the resource system's frame update;
+	  the data is streamed in during the resource system's frame update. With a type other than RESOURCE_MANIFEST_TYPE_DEFAULT
+	  or with RESOURCE_MANIFEST_LOAD_PRIORITY_IMMEDIATE it blocks until they are loaded instead;
 	* once loaded, ResourceManifestCreationInfo_t::m_pfnCallback runs and IsManifestLoaded() returns true,
 	  ForceSynchronizationAndBlockUntilManifestLoaded() blocks until then instead;
 	* DestroyResourceManifest() drops its references, the resources no other manifest references get deallocated.
@@ -518,6 +519,7 @@ public:
 
 	virtual void SetManifestCompletionCallback( HResourceManifest hManifest, ResourceManifestLoadCompletionCallback_t pfnCallback, void *pContext ) = 0;
 	virtual bool IsManifestLoaded( HResourceManifest hManifest ) = 0;
+	// The completion callback no longer runs once this is called
 	virtual void DestroyResourceManifest( HResourceManifest hManifest ) = 0;
 	virtual const char *GetResourceManifestDebugName( HResourceManifest hManifest ) = 0;
 	virtual void ForceSynchronizationAndBlockUntilManifestLoaded( HResourceManifest hManifest ) = 0;
@@ -541,6 +543,7 @@ public:
 
 	virtual void MarkErrorResourcesReloaded() = 0;
 
+	// The manifest it loads the resource with is destroyed before it returns, so nothing keeps the resource loaded
 	virtual ResourceHandle_t BlockingLoadResourceByName( const CResourceName &name, const char *pszDebugName ) = 0;
 	virtual ResourceHandle_t BlockingLoadResourceByNameIntoJustInTimeManifest( const CResourceName &name, const char *pszDebugName ) = 0;
 
