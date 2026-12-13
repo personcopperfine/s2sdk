@@ -8,6 +8,7 @@
 #include "appframework/iappsystem.h"
 #include "resourcefile/resourcetype.h"
 #include "resourcesystem/resourcesystemtypes.h"
+#include "resourcecompiler/iresourcecompilefilesystem.h"
 #include "filesystem/iasyncfilesystem.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
@@ -17,7 +18,6 @@
 class CBufferString;
 class IAsyncResourceDataRequest;
 class ICodeResourceManifestManager;
-class IFileSystem;
 class IRD_AsyncProcessDataUtils;
 class IRD_RegisterResourceDataUtils;
 class IResourceDeallocatorUtils;
@@ -454,8 +454,9 @@ public:
 	virtual void RegisterToolsResourcePreReloadListener( IToolsResourcePreReloadListener *pListener ) = 0;
 	virtual void UnregisterToolsResourcePreReloadListener( IToolsResourcePreReloadListener *pListener ) = 0;
 
-	virtual void InstallTestFilesystem( IFileSystem *pTestFS ) = 0;
-	virtual void UninstallTestFilesystem( IFileSystem *pTestFS ) = 0;
+	// AMNOTE: Only one can be installed. A resource's file is read from it, on path "GAME", when its unk101 returns true for the file name
+	virtual void InstallTestFilesystem( IResourceCompileFileSystemInterface *pTestFS ) = 0;
+	virtual void UninstallTestFilesystem( IResourceCompileFileSystemInterface *pTestFS ) = 0;
 
 	// A recursive mutex for callers, the resource system doesn't take it itself
 	virtual void Lock() = 0;
