@@ -17,14 +17,15 @@ struct ResourceBlockEntry_t
 
 	// FourCC of the block, like 'DATA', 'RED2' or 'RERL'
 	uint32 m_nBlockID;
-	// Offset of the block data, relative to this member
+	// Offset of the block data, relative to this member; not 0 for an empty block
 	int32 m_nOffset;
 	uint32 m_nSize;
 };
 
 // Start of a compiled resource file. The block table follows it, then the blocks in table order,
-// each aligned (DATA and KV3 blocks to 16 bytes, padded with zeroes); the streaming data follows
-// the last block, at m_nNonStreamingDataSize
+// each padded with zeroes to its alignment from the file start ('RERL' 4, 'RED2' and 'DATA' 16, other blocks
+// the alignment they were added with). Nothing pads the end of the last block: the streaming data follows it
+// directly, at m_nNonStreamingDataSize, which need not be aligned
 struct ResourceFileHeader_t
 {
 	// Resolves the relative offset of m_nBlockOffset; NULL when it is 0
