@@ -18,6 +18,7 @@ class CBufferString;
 class IAsyncResourceDataRequest;
 class ICodeResourceManifestManager;
 class IFileSystem;
+class IRD_AsyncProcessDataUtils;
 class IRD_RegisterResourceDataUtils;
 class IResourceDeallocatorUtils;
 class IResourceSystemLeakTracker;
@@ -112,7 +113,7 @@ public:
 	virtual bool UsesData() const = 0;
 	virtual bool IsStreamingDataAlreadyLoaded( ResourceHandle_t hResource ) = 0;
 	virtual bool WantsAsyncProcessData() const = 0;
-	virtual std::unique_ptr<IAsyncProcessedDataResult> AsyncProcessData( ResourceHandle_t hResource, const ResourceFileHeader_t *pHeader ) = 0;
+	virtual std::unique_ptr<IAsyncProcessedDataResult> AsyncProcessData( ResourceHandle_t hResource, const ResourceFileHeader_t *pHeader, IRD_AsyncProcessDataUtils *pUtils ) = 0;
 	// Cached when the type manager is installed; true makes the resource system call PostFinalizeResources at the end of
 	// each update, only for the vdata type. The vdata type manager calls its listeners there for the vdata finalized
 	// since the last call
