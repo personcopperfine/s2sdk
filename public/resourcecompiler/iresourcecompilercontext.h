@@ -215,11 +215,13 @@ public:
 	virtual bool unk811( const char *pFileName, CBufferString &outPath ) = 0;
 	// AMNOTE: Same as above, then made relative to CONTENTROOT
 	virtual bool unk812( const char *pFileName, CBufferString &outPath ) = 0;
-	// AMNOTE: Runs the callback over the files of the vpk being written; returns false when no vpk is being written
+	// AMNOTE: Calls the callback with the full path of every file collected for the vpk being written; a file it returns false for
+	// is deleted from disk and left out of the vpk. Returns false when no vpk is being written
 	virtual bool unk813( const std::function<bool( const char * )> &callback ) = 0;
-	// AMNOTE: Writes buf to <output root>/<mod name>/pFileName and adds it to the vpk being written
+	// AMNOTE: Writes buf to <output root>/<mod name>/pFileName, lowercased, and adds the file to the vpk when one is being written;
+	// returns false when the write failed
 	virtual bool unk814( const char *pFileName, CUtlBuffer &buf ) = 0;
-	// AMNOTE: Writes buf to <output root>/<mod name>/pFileName only
+	// AMNOTE: Same as unk814 without adding the file to the vpk
 	virtual bool unk815( const char *pFileName, CUtlBuffer &buf ) = 0;
 	// AMNOTE: Resets and starts VProf
 	virtual void unk816() = 0;
@@ -232,7 +234,8 @@ public:
 	// AMNOTE: Source control changelist for the output files
 	virtual const char *unk8110() = 0;
 	virtual void unk8111( bool bValue ) = 0;
-	// AMNOTE: Likely an IErrorListener that also receives every message reported during the compile
+	// AMNOTE: Likely an IErrorListener: its first virtual is called like IErrorListener::ReportMessage with every message
+	// reported during the compile
 	virtual void unk8112( void *pValue ) = 0;
 	// AMNOTE: True when the file's extension is in the -skiptype list
 	virtual bool unk8113( const char *pFileName ) = 0;
