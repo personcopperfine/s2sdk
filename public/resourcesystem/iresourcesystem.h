@@ -596,7 +596,7 @@ public:
 	virtual void InstallTestFilesystem( IResourceCompileFileSystemInterface *pTestFS ) = 0;
 	virtual void UninstallTestFilesystem( IResourceCompileFileSystemInterface *pTestFS ) = 0;
 
-	// A recursive mutex for callers, the resource system doesn't take it itself
+	// A recursive mutex, ForceSynchronizationAndBlockUntilManifestLoaded() holds it while it blocks
 	virtual void Lock() = 0;
 	virtual void Unlock() = 0;
 	virtual bool IsLockedByCurrentThread() = 0;
