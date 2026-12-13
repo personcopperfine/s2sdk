@@ -72,6 +72,8 @@ const KV3ID_t g_KV3Encoding_BinaryAuto 	= { "binary_auto", 0x45836B856EB109E6ull
 
 // formats
 const KV3ID_t g_KV3Format_Generic = { "generic", 0x469806E97412167Cull, 0xE73790B53EE6F2AFull };
+// Passed as the format to LoadKV3, binary and old schema text data load in their own format without conversion; SaveKV3 refuses it
+const KV3ID_t KV3_FORMAT_LOAD_WITH_NO_UPCONVERSION = { "", 0x41B818518343427Eull, 0xB5F447C23C0CDF8Cull };
 
 enum KV1TextEscapeBehavior_t
 {
