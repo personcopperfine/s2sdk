@@ -74,7 +74,7 @@ class ISoundSystem;
 class IAvi;
 class IWebm;
 class IBik;
-class IVRAD3;
+class IVrad3;
 class IMeshSystem;
 class IMeshUtils;
 class IWorldRendererMgr;
@@ -498,7 +498,7 @@ DECLARE_TIER3_INTERFACE( IServerToolsInfo, g_pServerToolsInfo );
 DECLARE_TIER3_INTERFACE( IClientToolsInfo, g_pClientToolsInfo );
 
 #define VRAD3_INTERFACE_VERSION				"Vrad3_001"
-DECLARE_TIER3_INTERFACE( IVRAD3, g_pVRAD3 );
+DECLARE_TIER3_INTERFACE( IVrad3, g_pVRAD3 );
 
 #define NAVSYSTEM_INTERFACE_VERSION				"NavSystem001"
 DECLARE_TIER3_INTERFACE( INavSystem, g_pNavSystem );
