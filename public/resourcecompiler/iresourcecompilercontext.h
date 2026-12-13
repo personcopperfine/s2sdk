@@ -48,9 +48,9 @@ public:
 	// AMNOTE: Sets the compile mode to FORCE_PARENTS when it is still 0
 	virtual void unk101() = 0;
 	// AMNOTE: Runs the compile, returns success
-	virtual bool unk102() = 0;
+	virtual bool CompileImmediately() = 0;
 	// AMNOTE: Loads the dependencies of the existing output file instead of compiling, then marks the context as up to date
-	virtual bool unk103() = 0;
+	virtual bool unk201() = 0;
 
 	// AMNOTE: SetBoolArg to SetCustomArg store a named compile argument, read back with the IResourceCompilerContext getter of the same type.
 	// nFingerprint is stored next to the value and saved with the argument dependencies of the resource; -1 derives it from the value,
@@ -68,33 +68,34 @@ public:
 	virtual void SetCustomArg( const char *pName, void *pValue, int nFingerprint ) = 0;
 
 	// AMNOTE: When set, the input files are added to source control; read back with IResourceCompilerContext::unk512
-	virtual void unk201( bool bValue ) = 0;
+	virtual void unk301( bool bValue ) = 0;
 	// AMNOTE: When set, output files are checked out or added in source control; read back with IResourceCompilerContext::unk513
-	virtual void unk202( bool bValue ) = 0;
+	virtual void unk302( bool bValue ) = 0;
 	// AMNOTE: Enables the verbose compile log; read back with IResourceCompilerContext::unk517
-	virtual void unk203( bool bValue ) = 0;
+	virtual void unk303( bool bValue ) = 0;
 	// AMNOTE: The listener receives the compiled output; NULL writes the output file instead
-	virtual void unk204( IInMemoryCompileResultsListener *pListener ) = 0;
+	virtual void unk304( IInMemoryCompileResultsListener *pListener ) = 0;
 	// AMNOTE: Sets the compile mode
-	virtual void unk205( ResourceCompileMode_t nMode ) = 0;
+	virtual void unk305( ResourceCompileMode_t nMode ) = 0;
 	// AMNOTE: Sets the output root directory; NULL or "" uses the "GAMEROOT" search path
-	virtual void unk206( const char *pPath ) = 0;
+	virtual void unk306( const char *pPath ) = 0;
 	// AMNOTE: Sets the full path of the file to compile and splits it into ContentRoot, ModName and RelativePath
-	virtual void unk207( const char *pFullPath ) = 0;
+	virtual void unk307( const char *pFullPath ) = 0;
 	// AMNOTE: Sets the output resource name; it must be a valid resource name
-	virtual void unk208( const char *pResourceName ) = 0;
+	virtual void unk308( const char *pResourceName ) = 0;
 	// AMNOTE: Compile state: 0 not compiled, 1 failed, 2 up to date or skipped, 3 compiled
-	virtual int unk209() = 0;
+	virtual int unk309() = 0;
 };
 
 // AMNOTE: A context for another file, handed out by IResourceCompilerContext
 abstract_class IResourceCompilerContextAssociate
 {
 public:
-	// AMNOTE: Runs the compile, returns success; same as IResourceCompilerContextChild::unk102
-	virtual bool unk001() = 0;
+	// AMNOTE: Runs the compile, returns success
+	virtual bool CompileImmediately() = 0;
+
 	// AMNOTE: Full path of the file being compiled; same as IResourceCompilerContext::unk611
-	virtual const char *unk002() = 0;
+	virtual const char *unk101() = 0;
 
 	virtual const char *GetResourceName() = 0;
 	virtual const char *GetModName() = 0;
@@ -163,11 +164,12 @@ public:
 	// AMNOTE: Blocks added afterwards return their block index and are written before the RERL, RED2 and DATA blocks instead of after them
 	virtual void unk416() = 0;
 
-	// AMNOTE: Adds a data block, nBlockType is a FourCC like 'CTRL' or 'STAT' and nAlignment a power of 2.
+	// AMNOTE: Adds a data block, nBlockType is a FourCC like 'CTRL' or 'STAT' and nAlignment a power of 2. The data is copied.
 	// Returns the block index, or -1 unless unk416 was called
 	virtual int unk417( uint32 nBlockType, const void *pData, int nSize, int nAlignment ) = 0;
 	// AMNOTE: Same for a KV3 block; returns -1 when the KV3 cannot be serialized
 	virtual int unk418( uint32 nBlockType, const KeyValues3 *pKV, const KV3ID_t &format, const KV3ID_t &encoding ) = 0;
+	// AMNOTE: Gets the data and size of an added block by the block index it was added with; NULL and 0 for any other index
 	virtual void unk419( int nBlockIndex, const void **ppData, int *pSize ) = 0;
 
 	// AMNOTE: CreateAssociateContext to unk511 return a new or existing context for another file, or NULL
@@ -177,20 +179,20 @@ public:
 	// AMNOTE: Same as CreateChildContext for a fused child
 	virtual IResourceCompilerContextChild *unk511( const char *pszFileName ) = 0;
 
-	// AMNOTE: Set by IResourceCompilerContextChild::unk201
+	// AMNOTE: Set by IResourceCompilerContextChild::unk301
 	virtual bool unk512() = 0;
-	// AMNOTE: Set by IResourceCompilerContextChild::unk202.
+	// AMNOTE: Set by IResourceCompilerContextChild::unk302.
 	// When set, output files go through the source control changelist instead of a plain file write
 	virtual bool unk513() = 0;
 	// AMNOTE: When set, which is the default, failed asserts during the compile are reported as errors instead of warnings
 	virtual void unk514( bool bValue ) = 0;
 	virtual bool unk515() = 0;
 	virtual void unk516( bool bValue ) = 0;
-	// AMNOTE: Set by IResourceCompilerContextChild::unk203. Gates most of the per-file status logging, likely a verbose flag
+	// AMNOTE: Set by IResourceCompilerContextChild::unk303. Gates most of the per-file status logging, likely a verbose flag
 	virtual bool unk517() = 0;
-	// AMNOTE: True when a listener was set with IResourceCompilerContextChild::unk204
+	// AMNOTE: True when a listener was set with IResourceCompilerContextChild::unk304
 	virtual bool unk518() = 0;
-	// AMNOTE: Set by IResourceCompilerContextChild::unk205
+	// AMNOTE: Set by IResourceCompilerContextChild::unk305
 	virtual ResourceCompileMode_t unk519() = 0;
 	// AMNOTE: Output root, defaults to the GAMEROOT search path; output files go to <this>/<mod name>/<file>
 	virtual const char *unk5110() = 0;
