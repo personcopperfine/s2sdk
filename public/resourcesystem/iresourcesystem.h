@@ -16,7 +16,6 @@
 #include <memory>
 
 class CBufferString;
-class IAsyncResourceDataRequest;
 class ICodeResourceManifestManager;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
@@ -66,6 +65,39 @@ abstract_class IAsyncProcessedDataResult
 {
 public:
 	virtual ~IAsyncProcessedDataResult() {}
+};
+
+// Made by IResourceSystemUtils::CreateAsyncResourceDataRequest(), started by IResourceSystemUtils::SubmitAsyncResourceDataRequest().
+// Set the callbacks before submitting it
+abstract_class IAsyncResourceDataRequest
+{
+public:
+	// AMNOTE: ASYNC_REQUEST_STATUS_ABORTED once cancelled, else the status of the read
+	virtual AsyncRequestStatus_t unk001() = 0;
+	// AMNOTE: Name of the file read
+	virtual const char *unk002() = 0;
+
+	// Valid in the callbacks; the buffer belongs to the request and is freed after the unk101 callback unless
+	// KeepResultBuffer() was called
+	virtual void *GetResultBuffer() const = 0;
+	virtual size_t GetResultSize() const = 0;
+	// Takes over the result buffer, free it with IAsyncFileSystem2::ReleaseBuffer() when done.
+	// pOutMemoryMap is not written to
+	virtual void KeepResultBuffer( IMemoryMappedFile **pOutMemoryMap ) = 0;
+
+	// AMNOTE: Runs on the thread that processes finished requests, once the request has finished (failed and cancelled too),
+	// with what the unk102 callback returned (NULL without one). The callback is released after it ran
+	virtual void unk101( std::function<void( IAsyncResourceDataRequest *pRequest, std::unique_ptr<IAsyncProcessedDataResult> pResult )> &&fnCallback ) = 0;
+	// AMNOTE: Runs from a job on a worker thread once the data was read successfully, before the unk101 callback
+	virtual void unk102( std::function<std::unique_ptr<IAsyncProcessedDataResult>( IAsyncResourceDataRequest *pRequest )> &&fnCallback ) = 0;
+
+	// Profiling isn't available, this zeroes 5 uint64s of pOutEventTimesArrayUS whatever nBufferSizeBytes is, and returns false
+	virtual bool GetProfilingInfo( uint64 *pOutEventTimesArrayUS, int nBufferSizeBytes ) = 0;
+
+	// AMNOTE: Cancels the request
+	virtual void unk201() = 0;
+	// AMNOTE: Error text, or the text of the status when there is none
+	virtual const char *unk202() = 0;
 };
 
 abstract_class IRD_ResourceExtrefUtils
