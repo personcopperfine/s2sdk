@@ -196,6 +196,7 @@ public:
 	virtual bool unk513() = 0;
 	// AMNOTE: When set, which is the default, failed asserts during the compile are reported as errors instead of warnings
 	virtual void unk514( bool bValue ) = 0;
+	// AMNOTE: The flag set with unk516
 	virtual bool unk515() = 0;
 	virtual void unk516( bool bValue ) = 0;
 	// AMNOTE: Set by IResourceCompilerContextChild::unk303. Gates most of the per-file status logging, likely a verbose flag
@@ -243,6 +244,8 @@ public:
 	virtual const char *unk819() = 0;
 	// AMNOTE: Source control changelist for the output files
 	virtual const char *unk8110() = 0;
+	// AMNOTE: When set, the input dependencies are checked (existence and CRC) in parallel on the thread pool when the
+	// edit info is written, instead of one after another
 	virtual void unk8111( bool bValue ) = 0;
 	// AMNOTE: Likely an IErrorListener: its first virtual is called like IErrorListener::ReportMessage with every message
 	// reported during the compile
