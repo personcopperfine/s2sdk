@@ -109,12 +109,12 @@ public:
 	// AMNOTE: Logs an error and ignores an empty name
 	virtual void RegisterResourceWeakReference( const CResourceName &resourceName ) = 0;
 
-	// AMNOTE: Adds pszName once to a list kept per pszType, e.g. ( "soundevent", pszSoundEventName ).
+	// AMNOTE: Adds pszSubasset once to a list kept per pszNamespace, e.g. ( "soundevent", pszSoundEventName ).
 	// The lists are saved as the subasset definitions of the resource
-	virtual void unk101( const char *pszType, const char *pszName ) = 0;
-	// AMNOTE: Adds nCount to a counter kept per pszType and pszName, e.g. ( "soundevent", pszSoundEventName, 1 ).
+	virtual void unk101( const char *pszNamespace, const char *pszSubasset ) = 0;
+	// AMNOTE: Adds nNumRefs to a counter kept per pszNamespace and pszSubasset, e.g. ( "soundevent", pszSoundEventName, 1 ).
 	// The counters are saved as the subasset references of the resource
-	virtual void unk102( const char *pszType, const char *pszName, int nCount ) = 0;
+	virtual void unk102( const char *pszNamespace, const char *pszSubasset, int nNumRefs ) = 0;
 };
 
 // AMNOTE: Passed to IResourceTypeCompiler::CompileResource
