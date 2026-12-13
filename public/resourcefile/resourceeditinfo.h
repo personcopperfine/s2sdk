@@ -13,6 +13,7 @@
 
 // AMNOTE: Edit info of a compiled resource, the 'RED2' block (KV3, format "generic"), written by the resource compiler
 // and read back to decide whether an existing compiled file is up to date. A legacy 'REDI' block (ResourceEditInfoBlock_t) is converted into it on load
+// The compiler sorts every list with V_stricmp_fast before it writes the block, and the top-level members of the three KeyValues3 tables by name
 class CResourceEditInfo
 {
 public:
@@ -76,6 +77,7 @@ public:
 	// AMNOTE: Resource names of the child resources compiled with this one
 	CUtlVector<CBufferString> m_ChildResourceList;
 	CUtlVector<CResourceName> m_WeakReferenceList;
+	// AMNOTE: The compiler always sets IsChildResource in it, an int32 of 0 or 1
 	KeyValues3 m_SearchableUserData;
 	// AMNOTE: Table of type name -> table of name -> reference count
 	KeyValues3 m_SubassetReferences;
