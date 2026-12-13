@@ -149,10 +149,13 @@ public:
 	virtual void unk001( void *pData ) = 0;
 	// AMNOTE: 0 when the resource has RESOURCE_BINDING_ERROR, else 2 when it has RESOURCE_BINDING_LOADED, else 1
 	virtual int unk002() = 0;
+	// AMNOTE: The resource whose data is deallocated
 	virtual ResourceHandle_t unk003() = 0;
 	// AMNOTE: True when pData is the data a successful reload replaced
 	virtual bool unk004() = 0;
+	// AMNOTE: The pointer stored with unk001, NULL until then
 	virtual void *unk005() = 0;
+	// AMNOTE: The id of the resource when unk004 or unk007 is true
 	virtual ResourceId_t unk006() = 0;
 	// AMNOTE: True when pData is deallocated because its load or reload failed
 	virtual bool unk007() = 0;
