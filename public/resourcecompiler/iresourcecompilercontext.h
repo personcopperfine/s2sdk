@@ -174,9 +174,12 @@ public:
 	// AMNOTE: Adds a data block, nBlockType is a FourCC like 'CTRL' or 'STAT' and nAlignment a power of 2. The data is copied.
 	// Returns the block index, or -1 unless unk416 was called
 	virtual int unk417( uint32 nBlockType, const void *pData, int nSize, int nAlignment ) = 0;
-	// AMNOTE: Same for a KV3 block; returns -1 when the KV3 cannot be serialized
+	// AMNOTE: Same for a KV3 block, aligned to 16; returns -1 when the KV3 cannot be serialized. Every non-empty string in the KV3
+	// with KV3_SUBTYPE_RESOURCE is registered as a reference, with KV3_SUBTYPE_RESOURCE_NAME as a weak reference and
+	// with KV3_SUBTYPE_SOUNDEVENT through unk102( "soundevent", pszName, 1 )
 	virtual int unk418( uint32 nBlockType, const KeyValues3 *pKV, const KV3ID_t &format, const KV3ID_t &encoding ) = 0;
-	// AMNOTE: Gets the data and size of an added block by the block index it was added with; NULL and 0 for any other index
+	// AMNOTE: Gets the data and size of an added block by the block index it was added with; NULL and 0 for any other index,
+	// so blocks added before unk416 was called can't be read back
 	virtual void unk419( int nBlockIndex, const void **ppData, int *pSize ) = 0;
 
 	// AMNOTE: CreateAssociateContext to unk511 return a new or existing context for another file, or NULL
