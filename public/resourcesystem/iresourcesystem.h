@@ -18,8 +18,6 @@
 class CBufferString;
 class IAsyncResourceDataRequest;
 class ICodeResourceManifestManager;
-class IRD_AsyncProcessDataUtils;
-class IRD_RegisterResourceDataUtils;
 class IResourceDeallocatorUtils;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
@@ -69,6 +67,49 @@ abstract_class IAsyncProcessedDataResult
 {
 public:
 	virtual ~IAsyncProcessedDataResult() {}
+};
+
+abstract_class IRD_ResourceExtrefUtils
+{
+public:
+	// AMNOTE: Resolves a reference of hReferrer by name: releases what *phResource held and stores the resource found or
+	// registered for the name, with a reference added. Returns false when it can't be registered or is hReferrer itself
+	virtual bool unk001( ResourceHandle_t hReferrer, const CResourceName &name, ResourceHandle_t *phResource ) = 0;
+};
+
+// Passed to IResourceTypeManager::AsyncProcessData()
+abstract_class IRD_AsyncProcessDataUtils : public IRD_ResourceExtrefUtils
+{
+public:
+	// AMNOTE: Number of bytes read from the file
+	virtual size_t unk011() = 0;
+};
+
+// Passed to IResourceTypeManager::AllocateResource()
+abstract_class IRD_RegisterResourceDataUtils : public IRD_ResourceExtrefUtils
+{
+public:
+	// AMNOTE: Fails the load; the data registered with unk013 is then given to IResourceTypeManager::DeallocateResource()
+	virtual void unk011() = 0;
+	// AMNOTE: True when the resource is being reloaded; its current data stays in m_pData of the handle until unk013 is called
+	virtual bool unk012() = 0;
+	// AMNOTE: Registers pData as the resource's data
+	virtual void unk013( void *pData ) = 0;
+	// AMNOTE: True once unk011 was called
+	virtual bool unk014() = 0;
+	// AMNOTE: The data registered with unk013
+	virtual void *unk015() = 0;
+	// AMNOTE: Number of bytes read from the file, 0 when the type uses no data
+	virtual size_t unk016() = 0;
+	// AMNOTE: What IResourceTypeManager::AsyncProcessData() returned, can be NULL
+	virtual IAsyncProcessedDataResult *unk017() = 0;
+
+	// Takes over the buffer the file was read into, free it with IAsyncFileSystem2::ReleaseBuffer() when done.
+	// Does nothing when the type uses no data. pOutMemoryMap is not written to
+	virtual void KeepResultBuffer( IMemoryMappedFile **pOutMemoryMap ) = 0;
+
+	// AMNOTE: On a reload, keeps the resource's current data and doesn't deallocate it
+	virtual void unk111() = 0;
 };
 
 // Installed with IResourceSystem::InstallResourceUpdater()
