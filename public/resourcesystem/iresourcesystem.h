@@ -18,7 +18,6 @@
 class CBufferString;
 class IAsyncResourceDataRequest;
 class ICodeResourceManifestManager;
-class IResourceDeallocatorUtils;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
 class IToolsResourceListener;
@@ -110,6 +109,23 @@ public:
 
 	// AMNOTE: On a reload, keeps the resource's current data and doesn't deallocate it
 	virtual void unk111() = 0;
+};
+
+// Passed to IResourceTypeManager::DeallocateResource()
+abstract_class IResourceDeallocatorUtils
+{
+public:
+	// AMNOTE: Stores a pointer that unk005 returns, the resource system doesn't read it
+	virtual void unk001( void *pData ) = 0;
+	// AMNOTE: 0 when the resource has RESOURCE_BINDING_ERROR, else 2 when it has RESOURCE_BINDING_LOADED, else 1
+	virtual int unk002() = 0;
+	virtual ResourceHandle_t unk003() = 0;
+	// AMNOTE: True when pData is the data a successful reload replaced
+	virtual bool unk004() = 0;
+	virtual void *unk005() = 0;
+	virtual ResourceId_t unk006() = 0;
+	// AMNOTE: True when pData is deallocated because its load or reload failed
+	virtual bool unk007() = 0;
 };
 
 // Installed with IResourceSystem::InstallResourceUpdater()
