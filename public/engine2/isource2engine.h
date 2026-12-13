@@ -106,8 +106,8 @@ public:
 	}
 
 	CUtlString m_sWorldName; // map path eg. 'maps/prefabs/de_dust2/de_dust2_skybox' or 'de_mirage'
-	CUtlString m_sWorldMountName;
-	CUtlString m_sEntityLumpName;
+	CUtlString m_sWorldMountName; // AMNOTE: maps/<name>.vpk is mounted into GAME, empty means the world name; the world fails to load when the vpk is missing
+	CUtlString m_sEntityLumpName; // AMNOTE: Empty selects the world's first entity lump; otherwise matched case-insensitively against the lump names
 	CUtlString m_sEntityFilterName;
 	CUtlString m_sDescriptiveName;
 	CUtlString m_sParentNameFixup;
