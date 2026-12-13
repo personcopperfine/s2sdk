@@ -414,7 +414,9 @@ public:
 
 	virtual bool IsInFrameUpdate() = 0;
 
+	// Replaces the installed updater, there is only one
 	virtual void InstallResourceUpdater( IResourceUpdater *pUpdater ) = 0;
+	// Removes the installed updater whatever pUpdater is
 	virtual void UninstallResourceUpdater( IResourceUpdater *pUpdater ) = 0;
 
 	virtual void GetActualFileName( ResourceHandle_t hResource, CBufferString *pFileName, bool bAppend ) = 0;
