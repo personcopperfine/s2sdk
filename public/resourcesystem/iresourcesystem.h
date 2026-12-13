@@ -168,7 +168,9 @@ public:
 	// AMNOTE: Called before each read of a resource's file, streaming data reads included, unless the read has a file name
 	// override; name is the resource name without the "_c" suffix. Return values: 0 and 3 = read the file as usual,
 	// 1 = use *ppData and *pnSize as the whole file, the part wanted is copied right after the call
-	// and the buffer stays the updater's to free, 2 = fail the load. With 1 and *ppData NULL or *pnSize 0 the load fails too
+	// and the buffer stays the updater's to free, 2 = fail the load. With 1 and *ppData NULL or *pnSize 0 the load fails too.
+	// It runs inside the resource system's frame update or a blocking manifest load, so it must not call Update(), UpdateSimple()
+	// or anything that blocks until a manifest is loaded
 	virtual int unk001( const CBufferString &name, void **ppData, int64 *pnSize ) = 0;
 };
 
@@ -407,7 +409,9 @@ public:
 	A manifest (HResourceManifest) is a set of resources loaded and kept together:
 	* CreateResourceManifest() (or LoadResourceManifestFile/Named/Group()) queues its resources and returns right away,
 	  the data is streamed in during the resource system's frame update. With a type other than RESOURCE_MANIFEST_TYPE_DEFAULT
-	  or with RESOURCE_MANIFEST_LOAD_PRIORITY_IMMEDIATE it blocks until they are loaded instead;
+	  or with RESOURCE_MANIFEST_LOAD_PRIORITY_IMMEDIATE it blocks until they are loaded instead.
+	  Blocking while the resource system is in its frame update (IsInFrameUpdate()) is a fatal error, and so is calling
+	  Update() or UpdateSimple() then;
 	* once loaded, ResourceManifestCreationInfo_t::m_pfnCallback runs and IsManifestLoaded() returns true,
 	  ForceSynchronizationAndBlockUntilManifestLoaded() blocks until then instead;
 	* DestroyResourceManifest() drops its references, the resources no other manifest references get deallocated.
