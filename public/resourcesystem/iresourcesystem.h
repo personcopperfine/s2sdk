@@ -20,7 +20,6 @@ class CBufferString;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
 class IToolsResourceListener;
-class IToolsResourcePreReloadListener;
 class IVDataTypeManager;
 struct ResourceFileHeader_t;
 
@@ -364,6 +363,13 @@ public:
 
 	virtual void RegisterNamedManifest( ResourceManifestDesc_t *pDesc ) = 0;
 	virtual void UnregisterNamedManifest( ResourceManifestDesc_t *pDesc ) = 0;
+};
+
+// Registered with IResourceSystem::RegisterToolsResourcePreReloadListener()
+abstract_class IToolsResourcePreReloadListener
+{
+public:
+	virtual void NotifyResourcePreReload( ResourceHandle_t hResource, ResourceType_t nType ) = 0;
 };
 
 /*
