@@ -161,7 +161,8 @@ public:
 	virtual CResourceStream *unk414() = 0;
 	// AMNOTE: The streaming data, appended to the file after its blocks
 	virtual CResourceStream *unk415() = 0;
-	// AMNOTE: Blocks added afterwards return their block index and are written before the RERL, RED2 and DATA blocks instead of after them
+	// AMNOTE: Blocks added afterwards return their block index. Once called, all added blocks, also earlier ones,
+	// are written before the RERL, RED2 and DATA blocks instead of after them
 	virtual void unk416() = 0;
 
 	// AMNOTE: Adds a data block, nBlockType is a FourCC like 'CTRL' or 'STAT' and nAlignment a power of 2. The data is copied.
