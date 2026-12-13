@@ -684,8 +684,9 @@ public:
 
 	virtual void		GetSearchPathID( CBufferString &inout ) = 0;
 
-	// File path is "ugc:<UGCHandle_t value>"
-	virtual void AddUGCVPKFile( const char *pszName, const char *pPathID, SearchPathAdd_t addType = PATH_ADD_TO_TAIL ) = 0;
+	// File path is "ugc:<UGCHandle_t value>" or the full path of a .vpk
+	// AMNOTE: Always returns true, also when the vpk wasn't mounted
+	virtual bool AddUGCVPKFile( const char *pszName, const char *pPathID, SearchPathAdd_t addType = PATH_ADD_TO_TAIL ) = 0;
 	// AMNOTE: Removes the search paths of pPathID that mount pszName
 	virtual bool RemoveUGCVPKFile( const char *pszName, const char *pPathID ) = 0;
 	virtual bool IsUGCVPKFileLoaded( const char *pszName ) = 0;
