@@ -20,7 +20,6 @@ class CBufferString;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
 class IToolsResourceListener;
-class IVDataTypeManager;
 struct ResourceFileHeader_t;
 
 enum ResourceManifestLoadBehavior_t : int8
@@ -370,6 +369,28 @@ abstract_class IToolsResourcePreReloadListener
 {
 public:
 	virtual void NotifyResourcePreReload( ResourceHandle_t hResource, ResourceType_t nType ) = 0;
+};
+
+// Registered by resource name with IVDataTypeManager
+abstract_class IVDataResourceListener
+{
+public:
+	// AMNOTE: Called once the vdata resource was loaded
+	virtual void unk001( ResourceHandle_t hResource ) = 0;
+	// AMNOTE: Called once the vdata resource was reloaded
+	virtual void unk002( ResourceHandle_t hResource ) = 0;
+	// AMNOTE: Called before the resource's data is deallocated, except when a reload replaces it
+	virtual void unk003( ResourceHandle_t hResource ) = 0;
+};
+
+// Returned by IResourceSystem::GetGenericDataTypeManager()
+abstract_class IVDataTypeManager
+{
+public:
+	// AMNOTE: Adds pListener to the listeners of the vdata resource called name, unless it is one already
+	virtual void unk001( const CResourceName &name, IVDataResourceListener *pListener ) = 0;
+	// AMNOTE: Removes pListener from the listeners of the vdata resource called name
+	virtual void unk002( const CResourceName &name, IVDataResourceListener *pListener ) = 0;
 };
 
 /*
