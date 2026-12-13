@@ -176,7 +176,7 @@ public:
 	virtual IResourceCompilerContextAssociate *CreateAssociateContext( const char *pszFileName ) = 0;
 	virtual IResourceCompilerContextChild *CreateChildContext( const char *pszFileName ) = 0;
 
-	// AMNOTE: Same as CreateChildContext for a fused child
+	// AMNOTE: Same as CreateChildContext for a fused child, e.g. "<resource name>+non_additive.vnmclip"
 	virtual IResourceCompilerContextChild *unk511( const char *pszFileName ) = 0;
 
 	// AMNOTE: Set by IResourceCompilerContextChild::unk301
