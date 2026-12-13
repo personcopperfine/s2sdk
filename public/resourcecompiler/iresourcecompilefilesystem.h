@@ -21,6 +21,7 @@ abstract_class IResourceCompileFileSystemInterface
 public:
 	// AMNOTE: False in the standard implementation, true in the in-memory test implementation;
 	// when true, callers go through RCFS_SplitFullPath instead of resolving the path themselves
+	// and the resource system skips the workshop lookup of "ugc:" resource names
 	virtual bool unk001() = 0;
 
 	// Creates the directories of pFileName first
@@ -44,6 +45,7 @@ public:
 
 	// AMNOTE: False in the standard implementation. True when this file system holds the compiled resource pFileName itself
 	// (the test implementation: names ending in ".vtest_c" or ".vtestdep_c"); the asset system then loads its header from here
+	// and the resource system reads the whole file with ReadFile( pFileName, "GAME", buf, 0, 0 )
 	virtual bool unk101( const char *pFileName ) = 0;
 
 	virtual const char *RelativePathToFullPath( const char *pFileName, const char *pPathID, CBufferString &pLocalPath ) = 0;
