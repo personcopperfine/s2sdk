@@ -10,14 +10,17 @@
 #pragma once
 #endif
 
+#include "tier0/platform.h"
 #include "appframework/iappsystem.h"
+
+class CUtlBuffer;
 
 abstract_class IVrad3 : public IAppSystem
 {
 public:
 	// AMNOTE: Splits a script line into a command name and its arguments, runs the command registered
 	// under that name and exits the process with an error when no such command exists.
-	virtual void ExecuteCommand( void * ) = 0;
+	virtual void ExecuteCommand( const char *pszCommandLine ) = 0;
 
 	// AMNOTE: Returns the world used for ray tracing, creating it on first use.
 	virtual void *GetRaytraceSceneWorld() = 0;
@@ -34,7 +37,7 @@ public:
 	virtual bool unk302( uint32 ) = 0;
 
 	// AMNOTE: Returns the buffer stored under a key, or null when the key is unknown.
-	virtual void *unk303( uint32 ) = 0;
+	virtual CUtlBuffer *unk303( uint32 ) = 0;
 
 	// AMNOTE: Stores a callback (a std::function taking an argument count and an argument array) and
 	// returns the id it was stored under.
@@ -45,7 +48,7 @@ public:
 
 	// AMNOTE: Splits a script line like ExecuteCommand does, then calls every stored callback with the
 	// resulting argument count and argument array.
-	virtual void InvokeCallbacks( void * ) = 0;
+	virtual void InvokeCallbacks( const char *pszCommandLine ) = 0;
 };
 
 #endif // IVRAD3_H
