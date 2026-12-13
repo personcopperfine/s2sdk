@@ -35,6 +35,7 @@ enum class ResourceCompileMode_t : int
 abstract_class IInMemoryCompileResultsListener
 {
 public:
+	// AMNOTE: Gets the compiled file instead of it being written. On a failed compile pData is empty and bSuccess is false
 	virtual void unk001( const char *pszResourceName, CUtlBuffer *pData, bool bSuccess ) = 0;
 };
 
@@ -148,13 +149,18 @@ public:
 	virtual FloatBitMap_t *GetImageArg( const char *pszName, int nAddArgumentDependency ) = 0;
 	virtual void *GetCustomArg( const char *pszName, int nAddArgumentDependency ) = 0;
 
-	// AMNOTE: unk311 to unk413 write to and read from the searchable data of the resource
+	// AMNOTE: unk311 to unk413 write to and read from the searchable data of the resource, saved with its edit info.
+	// Setting a key again replaces its value and type
 	virtual void unk311( const char *pszKey, float flValue ) = 0;
+	// AMNOTE: Same as unk311 for an int value
 	virtual void unk312( const char *pszKey, int nValue ) = 0;
 	virtual void AddSearchableData_Str( const char *pszKey, const char *pszValue ) = 0;
 
+	// AMNOTE: Returns true and copies the value into pValue when pszKey holds a string; pValue is left as is otherwise
 	virtual bool unk411( const char *pszKey, CUtlString *pValue ) = 0;
+	// AMNOTE: Returns whether pszKey exists; *pValue always gets its value converted to float, 0 when it is missing
 	virtual bool unk412( const char *pszKey, float *pValue ) = 0;
+	// AMNOTE: Same as unk412 for an int
 	virtual bool unk413( const char *pszKey, int *pValue ) = 0;
 
 	// AMNOTE: The main output data stream, written as the DATA block
