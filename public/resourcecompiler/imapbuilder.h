@@ -24,18 +24,24 @@ struct AuxiliaryFileDesc_t;
 abstract_class IMapBuilderContext
 {
 public:
-	// AMNOTE: Returns a stored pointer, likely the compile job object. Builders use it for the compile
-	// options, for temporary and output paths and to open writers for the output data.
+	// AMNOTE: Returns a stored pointer, likely the compile job object (a log line calls it the resource
+	// compiler context). Builders use it for the compile options, which they query by name (for example
+	// sabakestrictmode, sacustombake_threads), for temporary and output paths and to open writers for the
+	// output data.
 	virtual void *unk001() = 0;
 
 	// AMNOTE: Returns a pointer to an object held inside the context. Builders make a virtual call on it
 	// to get the object that lists the world's entities.
 	virtual void *unk002() = 0;
 
-	// AMNOTE: Returns a stored pointer.
+	// AMNOTE: Returns a stored pointer, likely the map document being compiled. A pointer member of the
+	// returned object is the map world: the Steam Audio path bake passes it on as the map world (and logs
+	// that no map world was found when it is null), and the world renderer builder enumerates the light
+	// entities (light_barn, light_rect, light_omni2) through it.
 	virtual void *unk003() = 0;
 
-	// AMNOTE: Returns a stored pointer.
+	// AMNOTE: Returns a stored pointer, likely the physics world of the map being compiled: when it is
+	// null, the Steam Audio path bake logs that no physics world was found.
 	virtual void *unk004() = 0;
 
 	// AMNOTE: Stores an integer.
@@ -142,7 +148,10 @@ public:
 	// AMNOTE: Returns a stored flag byte.
 	virtual uint8 unk309() = 0;
 
-	// AMNOTE: Returns a stored flag byte.
+	// AMNOTE: Returns a stored flag byte. The baked shadow index assignment does nothing when it is zero, and
+	// the world renderer builder's light vis membership precompute runs only when it is set (and the
+	// setting ResourceCompiler/BakedLighting/LightmapChannels/direct_light_shadows, likely a game info key,
+	// is non-zero).
 	virtual uint8 unk3010() = 0;
 
 	// AMNOTE: Returns a stored 32 bit value.
@@ -152,7 +161,10 @@ public:
 	// which it reads back with unk3013.
 	virtual void unk3012( void * ) = 0;
 
-	// AMNOTE: Returns the pointer stored by unk3012.
+	// AMNOTE: Returns the pointer stored by unk3012. The world renderer builder skips the light vis
+	// membership precompute when it is null; otherwise it captures it in the callback it runs on each
+	// light's bounding box, whose output, likely the vis cluster indices, it writes under
+	// precomputed_vis_clusters.
 	virtual void *unk3013() = 0;
 
 	// AMNOTE: Stores a pointer. Likely the data the visibility builder saves as MutualVisibilityMatrix,
