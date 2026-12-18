@@ -395,6 +395,9 @@ struct MetTextureSettingsUnk_t
 	bool GetPath( CUtlString *pPath, bool *pbExistsInContent );
 };
 
+// AMNOTE: The number of rows of the texture settings key table
+constexpr int MET_TEXTURE_SETTING_ROW_COUNT = 20;
+
 // AMNOTE: Placeholder name; one row of the texture settings key table, 20 rows (the first row of each section is a
 // header without a key)
 struct MetTextureSettingRowUnk_t
