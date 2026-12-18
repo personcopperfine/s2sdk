@@ -544,6 +544,16 @@ public:
 	void SetAnnotation( const CUtlString *pAnnotation );
 };
 
+// AMNOTE: Incomplete class: the QScrollArea base is not declared. A scrolling row of widgets; a class of its own
+// (RTTI: CQHorizontalWidgetList, QScrollArea its base), not a CQWidgetList. The History keeps its captures in one
+class CQHorizontalWidgetList
+{
+public:
+	uint8 m_unk001[64];
+	// AMNOTE: The widgets of the row in order (the History reads its count and array here)
+	CUtlVector< QWidget * > m_unk002;
+};
+
 // AMNOTE: Incomplete class: the Qt base is not declared. A material's History: its captures, oldest first
 class CQStateCaptureWindow
 {
@@ -553,7 +563,7 @@ public:
 	MetMaterialUnk_t *m_unk003;
 	uint8 m_unk004[24];
 	// AMNOTE: The captures, CQStateCaptureWidget objects in order
-	CQWidgetList *m_unk005;
+	CQHorizontalWidgetList *m_unk005;
 	// AMNOTE: The selected capture, null for none
 	CQStateCaptureWidget *m_unk006;
 
