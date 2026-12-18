@@ -25,6 +25,13 @@
 class KeyValues;
 class CQMaterialEditor;
 class CQMaterialWidget;
+class CQVariableControl;
+class CQFeaturesList;
+class CQFeaturesWindow;
+class CQVariablesWindow;
+class CQStateCaptureWindow;
+class QTabWidget;
+class QWidget;
 
 // A variable of the material's shader, with its value in the material
 struct EMaterialVariable_t
@@ -104,7 +111,9 @@ struct EMaterialVariables_t
 // AMNOTE: Placeholder name; an option of a feature
 struct MetFeatureOptionUnk_t
 {
-	uint8 m_unk001;
+	// AMNOTE: The shader's rules allow the option
+	bool m_unk001;
+	// AMNOTE: The index of the shader rule that refuses the option, -1 for none
 	int m_unk002;
 	// AMNOTE: The option's name, written as the comment after the feature's value
 	CUtlString m_unk003;
@@ -124,9 +133,11 @@ struct MetFeatureUnk_t
 	// AMNOTE: The value
 	int m_unk006;
 	int m_unk007;
+	// AMNOTE: Some option of the feature is allowed by the shader's rules
 	uint8 m_unk008;
-	// AMNOTE: Turns the option comment after the value off
+	// AMNOTE: The feature is a check box (else a group of options); a check box writes no option comment
 	bool m_unk009;
+	// AMNOTE: For a check box, the index of the shader rule that refuses checking it, -1 for none
 	int m_unk0010;
 	// AMNOTE: One per value, indexed by the value minus the first value
 	CUtlVector< MetFeatureOptionUnk_t > m_unk0011;
@@ -137,6 +148,19 @@ struct MetFeatureListUnk_t
 {
 	CUtlString m_unk001;
 	CUtlVector< MetFeatureUnk_t > m_unk002;
+};
+
+// AMNOTE: Placeholder name; a shader the editor has looked up, a node of its shader list. A free node's m_unk004
+// points to itself
+struct MetShaderNodeUnk_t
+{
+	// AMNOTE: The shader name without its .vfx extension
+	CUtlString m_unk001;
+	// AMNOTE: The shader's CVfx object; null when the shader could not be loaded
+	void *m_unk002;
+	void *m_unk003;
+	MetShaderNodeUnk_t *m_unk004;
+	MetShaderNodeUnk_t *m_unk005;
 };
 
 // AMNOTE: Placeholder name; a material open in the editor. The editor window keeps them in a linked list whose
@@ -153,8 +177,8 @@ struct MetMaterialUnk_t
 	CUtlString m_unk005;
 	// AMNOTE: The shader name without its .vfx extension
 	CUtlString m_unk006;
-	// AMNOTE: The shader's entry in the editor's shader list, -1 for none
-	intp m_unk007;
+	// AMNOTE: The shader's node in the editor's shader list, -1 for none
+	MetShaderNodeUnk_t *m_unk007;
 	// AMNOTE: The file text as first read
 	CUtlString m_unk008;
 	MetFeatureListUnk_t *m_unk009;
@@ -175,7 +199,8 @@ struct MetMaterialUnk_t
 	CUtlVector< CUtlKeyValuePair< CUtlString, CUtlString > > m_unk0020;
 	CUtlVector< CUtlKeyValuePair< CUtlString, CUtlString > > m_unk0021;
 	uint8 m_unk0022[24];
-	// AMNOTE: The load status: 0 loaded, -2 the file could not be read
+	// AMNOTE: The load status: 0 loaded, -1 the asset has no source in CONTENT, -2 the file could not be read,
+	// -3 not text or not parsed, -4 no shader key
 	int m_unk0023;
 	// AMNOTE: The log of the last compile
 	CUtlBuffer m_unk0024;
@@ -186,29 +211,242 @@ struct MetMaterialUnk_t
 	float m_unk0027;
 	// AMNOTE: Counts the modifications; 0 after a load
 	int m_unk0028;
+	// AMNOTE: Set once the material has been the active one
 	bool m_unk0029;
+	// AMNOTE: Compiled in memory since the last disk compile
 	bool m_unk0030;
 	// AMNOTE: The material has unsaved changes
 	bool m_unk0031;
+	// AMNOTE: Written to disk, the disk compile is pending
 	bool m_unk0032;
 	// AMNOTE: The material has no file yet
 	bool m_unk0033;
+	// AMNOTE: Its panels are rebuilt when it next becomes the active material
 	bool m_unk0034;
 	uint8 m_unk0035;
+	// AMNOTE: Compilation suppressed; also set while the material is being closed
 	bool m_unk0036;
+	// AMNOTE: The file resolves in CONTENT
 	bool m_unk0037;
 	bool m_unk0038;
+	// AMNOTE: The file is in a read-only mod
 	bool m_unk0039;
+	// AMNOTE: The file is its asset's content file
 	bool m_unk0040;
 	bool m_unk0041;
 	bool m_unk0042;
+};
+
+// AMNOTE: Placeholder name; a node of the editor window's material list. A free node's m_unk002 points to itself
+struct MetMaterialNodeUnk_t
+{
+	MetMaterialUnk_t m_unk001;
+	MetMaterialNodeUnk_t *m_unk002;
+	MetMaterialNodeUnk_t *m_unk003;
+};
+
+// AMNOTE: Placeholder name; an entry of the editor window's two update queues
+struct MetMaterialUpdateUnk_t
+{
+	MetMaterialUnk_t *m_unk001;
+	// AMNOTE: The change is final
+	bool m_unk002;
+	// AMNOTE: The variable and its value for a single-variable update; empty for a recompile
+	CUtlString m_unk003;
+	CUtlString m_unk004;
+};
+
+// AMNOTE: Placeholder name; the editor window's list of open materials, its nodes taken from a pool
+struct MetMaterialListUnk_t
+{
+	MetMaterialNodeUnk_t *m_unk001;
+	MetMaterialNodeUnk_t *m_unk002;
+	// AMNOTE: The free nodes
+	MetMaterialNodeUnk_t *m_unk003;
+	int m_unk004;
+	uint8 m_unk005[28];
+
+	// AMNOTE: Takes a node from the pool, links it at the tail and clears its material
+	MetMaterialUnk_t *AllocMaterial();
+};
+
+// AMNOTE: Placeholder name; the editor window's list of the shaders looked up so far, its nodes taken from a pool
+struct MetShaderListUnk_t
+{
+	MetShaderNodeUnk_t *m_unk001;
+	MetShaderNodeUnk_t *m_unk002;
+	// AMNOTE: The free nodes
+	MetShaderNodeUnk_t *m_unk003;
+	int m_unk004;
+	uint8 m_unk005[28];
+};
+
+// AMNOTE: Placeholder name
+struct MetRenderAttributeTestUnk_t
+{
+	CUtlString m_unk001;
+	// AMNOTE: Copied as one 128-bit value
+	uint8 m_unk002[16];
+};
+
+// A change of one variable, sent by a variable control. Passed by value: the receiver destroys it
+struct VariableChange_t
+{
+	// AMNOTE: 0 value, 1 reference, 2 save into the reference, 3 dynamic expression, 4 render attribute test,
+	// 5 auto fill, 6 auto fill of the group, 7 auto fill of the texture resolution
+	int m_unk001;
+	// AMNOTE: The variable's name
+	CUtlString m_unk002;
+	// AMNOTE: The value text; the expression for type 3
+	CUtlString m_unk003;
+	CUtlString m_unk004;
+	// AMNOTE: The sending control's index in its variables page
+	int m_unk005;
+	// AMNOTE: False while the user is still dragging or previewing
+	bool m_unk006;
+	// AMNOTE: The reference path (types 1, 2)
+	CUtlString m_unk007;
+	// AMNOTE: The render attribute test values (type 4): name, value
+	CUtlVector< MetRenderAttributeTestUnk_t > m_unk008;
+	// AMNOTE: The resolution (type 7)
+	int m_unk009;
+};
+
+// AMNOTE: Incomplete class: the Qt base and the members before the variable's name are not declared
+class CQVariableControl
+{
+public:
+	uint8 m_unk001[64];
+	// AMNOTE: The variable it edits
+	CUtlString m_unk002;
+	uint8 m_unk003[16];
+	// AMNOTE: Its index in the variables page, sent in VariableChange_t
+	int m_unk004;
+};
+
+// AMNOTE: Incomplete class: the Qt base is not declared. The variables page lists one control per variable
+class CQVariablesWindow
+{
+public:
+	uint8 m_unk001[56];
+	CQMaterialEditor *m_unk002;
+	MetMaterialUnk_t *m_unk003;
+	uint8 m_unk004[16];
+	// AMNOTE: The window's tabs; changes are applied only while the variables page is the current one
+	QTabWidget *m_unk005;
+	// AMNOTE: The variables page; its control list is a CUtlVector< QWidget * > at +0x40
+	QWidget *m_unk006;
+
+	// AMNOTE: Applies a change sent by one of its controls
+	void OnVariableChanged( MetMaterialUnk_t *pMaterial, VariableChange_t change );
+};
+
+// AMNOTE: Incomplete class: the Qt base is not declared. One button or radio group per feature
+class CQFeaturesList
+{
+public:
+	uint8 m_unk001[48];
+	CQMaterialEditor *m_unk002;
+	MetMaterialUnk_t *m_unk003;
+	uint8 m_unk004[8];
+	// AMNOTE: The features' values, indexed by the feature's index: the count, then the values
+	int m_unk005;
+	int *m_unk006;
+	uint8 m_unk007[8];
+	// AMNOTE: Per feature: set when the shader's rules leave an option selectable: the count, then the flags
+	int m_unk008;
+	int *m_unk009;
+
+	// AMNOTE: Lets the shader's rules constrain the features' values, updates the buttons, writes the values into
+	// the material's features and emits SIG_FeaturesChanged
+	void ApplyFeatureRules();
+};
+
+// AMNOTE: Incomplete class: the Qt base is not declared
+class CQFeaturesWindow
+{
+public:
+	uint8 m_unk001[48];
+	CQMaterialEditor *m_unk002;
+	MetMaterialUnk_t *m_unk003;
+	uint8 m_unk004[32];
+	CQFeaturesList *m_unk005;
+};
+
+// AMNOTE: Incomplete class: the Qt base is not declared. One per open material: its features, variables and
+// History panels
+class CQMaterialWidget
+{
+public:
+	uint8 m_unk001[52];
+	// AMNOTE: The material's row in the Assets window
+	int m_unk002;
+	CQFeaturesWindow *m_unk003;
+	CQVariablesWindow *m_unk004;
+	CQStateCaptureWindow *m_unk005;
+	CQMaterialEditor *m_unk006;
+	MetMaterialUnk_t *m_unk007;
+};
+
+// AMNOTE: Incomplete class: the QMainWindow base and most members are not declared. The material editor's main
+// window; it holds several materials, one per tab
+class CQMaterialEditor
+{
+public:
+	uint8 m_unk001[384];
+	// AMNOTE: The open materials
+	MetMaterialListUnk_t m_unk002;
+	// AMNOTE: The shaders looked up so far
+	MetShaderListUnk_t m_unk003;
+	// AMNOTE: The materials to recompile in memory
+	CUtlVector< MetMaterialUpdateUnk_t * > m_unk004;
+	// AMNOTE: The single-variable updates of the loaded materials
+	CUtlVector< MetMaterialUpdateUnk_t * > m_unk005;
+	// AMNOTE: The materials whose automatic History capture is due
+	CUtlVector< MetMaterialUnk_t * > m_unk006;
+	// AMNOTE: The active material, -1 for none
+	MetMaterialUnk_t *m_unk007;
+	// AMNOTE: The window's number
+	uint8 m_unk008;
+	uint8 m_unk009[47];
+	// AMNOTE: The answer to the last "modified" prompt of a multiple close
+	int m_unk0010;
+	// AMNOTE: Edits queue recompiles and variable updates only while it is set; set by the constructor
+	bool m_unk0011;
+	uint8 m_unk0012[3];
+	CUtlBuffer m_unk0013;
+	// AMNOTE: Set while the recent files are not updated
+	bool m_unk0014;
+
+	// AMNOTE: Reads the material's file (when it is not untitled) into the material, creates its panels
+	bool LoadMaterial( MetMaterialUnk_t *pMaterial, const char *pszPath, bool bUntitled );
+	bool LoadMaterialFromBuffer( MetMaterialUnk_t *pMaterial, CUtlBuffer *pBuffer, bool bUnk );
+	// AMNOTE: Returns the open material of the asset's path (pPath without an asset), else opens it; -1 when it
+	// cannot. Does not make it the active one
+	MetMaterialUnk_t *OpenMaterial( IAsset *pAsset, const CUtlString *pPath );
+	void SetActiveMaterial( MetMaterialUnk_t *pMaterial );
+	// AMNOTE: Writes the material to its file, or an untitled one to pszNewPath, then compiles it from disk.
+	// False when nothing was written; an untitled material without pszNewPath is not saved
+	bool SaveMaterial( MetMaterialUnk_t *pMaterial, const char *pszNewPath );
+	// AMNOTE: Without bNoPrompt a modified material asks whether to save; removes the material and its panels
+	// and makes the first open material the active one
+	bool CloseMaterial( MetMaterialUnk_t *pMaterial, bool bMultiple, bool bNoPrompt );
+	// AMNOTE: Sets the material's shader and rebuilds its features and variables for it, keeping the values
+	void SetMaterialShader( MetMaterialUnk_t *pMaterial, const CUtlString *pShader );
+	// AMNOTE: Never null; the shader could not be loaded when the node's CVfx object is null
+	MetShaderNodeUnk_t *FindOrLoadShader( const CUtlString *pShader );
+
+	void OnFeaturesChanged();
+	void NewFileAction();
+	void SaveAction();
+	void CloseAction();
 };
 
 // AMNOTE: Incomplete class, it adds no virtual of its own. The module's ToolSystem2 object
 class CMaterialEditorTool : public CBaseToolSystem2, public IAssetFileListener, public IAssetCacheListener, public IShaderReloadListener
 {
 public:
-	// AMNOTE: The open editor windows
+	// AMNOTE: The open editor windows; its element count reaching 1 registers the asset listeners
 	CUtlLinkedList< CQMaterialEditor *, int > m_unk001;
 	uint8 m_unk002[4];
 	bool m_unk003;
@@ -232,6 +470,11 @@ public:
 	bool m_unk0016;
 	bool m_unk0017;
 	CUtlVector< int > m_unk0018;
+
+	// AMNOTE: Opens the material assets (and the materials of a material collection asset) in the editor window
+	// at nWindow in m_unk001, else in the first one, else in a new window; makes the first opened material the
+	// active one, then shows and activates the window (also when nothing was opened)
+	void OpenMaterialsInWindow( int nWindow, const CUtlVector< IAsset * > *pAssets );
 };
 
 #endif // MATERIALEDITOR_H
