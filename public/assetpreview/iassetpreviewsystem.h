@@ -140,12 +140,14 @@ public:
 	// Shows the non-modal "Manage Thumbnail Cache" dialog
 	virtual void ShowManageThumbnailCacheDialog() = 0;
 
-	// Renders the asset's preview scene off screen into pPixels
-	// AMNOTE: nUnk is not read, the callers pass 2. pUnk is optional: its values are copied into the preview scene
-	// before the render
+	// Renders the asset's preview scene off screen into pPixels, synchronously, as one nWidth by nHeight target
+	// AMNOTE: nUnk is not read, the readback is always 3 bytes a pixel, the callers pass 2. There are no argument
+	// checks; an asset with no resident resource gives the empty scene. pUnk is optional: its values are copied into
+	// the preview scene before the render
 	virtual void RenderAssetToBuffer( IAsset *pAsset, int nWidth, int nHeight, int nUnk, void *pPixels, const void *pUnk, SwapChainHandle_t hSwapChain ) = 0;
-	// Renders a material (vmat) asset into pPixels, 4 bytes a pixel for nFormat 0 and 3 for nFormat 2. False for any
-	// other asset or format, a NULL buffer or a size of 0 or less
+	// Renders a material (vmat) asset as a flat rectangle, orthographic, into pPixels, synchronously and in tiles of at
+	// most the monitor size: 4 bytes a pixel (colour, then 255) for nFormat 0 and 3 for nFormat 2. False for any other
+	// asset or format, a NULL buffer, a width or height of 0 or less, or a material whose resource is not loaded
 	virtual bool RenderMaterialToBuffer( IAsset *pAsset, int nWidth, int nHeight, int nFormat, void *pPixels ) = 0;
 
 	virtual void RunFrame() = 0;
