@@ -30,6 +30,8 @@ class CQFeaturesList;
 class CQFeaturesWindow;
 class CQVariablesWindow;
 class CQStateCaptureWindow;
+class CQStateCaptureWidget;
+class CVfxMaterialParamStackMachineBuilder;
 class QLayout;
 class QTabWidget;
 class QWidget;
@@ -164,6 +166,21 @@ struct MetShaderNodeUnk_t
 	MetShaderNodeUnk_t *m_unk005;
 };
 
+// AMNOTE: Placeholder name; an attribute the material's shader declares (for example SupportsMappingDimensions)
+struct MetShaderAttributeUnk_t
+{
+	// AMNOTE: The attribute's name
+	CBufferString m_unk001;
+	uint8 m_unk002[28];
+	// AMNOTE: The type: 5 an int, 9 a bool
+	int m_unk003;
+	uint8 m_unk004[4];
+	// AMNOTE: Non-zero when the value is an expression
+	int m_unk005;
+	// AMNOTE: The value: a byte for type 9, an int for type 5
+	uint8 m_unk006[32];
+};
+
 // AMNOTE: Placeholder name; a material open in the editor. The editor window keeps them in a linked list whose
 // nodes put the previous and the next node after the material
 struct MetMaterialUnk_t
@@ -199,7 +216,8 @@ struct MetMaterialUnk_t
 	CUtlVector< CUtlKeyValuePair< CUtlString, CUtlString > > m_unk0019;
 	CUtlVector< CUtlKeyValuePair< CUtlString, CUtlString > > m_unk0020;
 	CUtlVector< CUtlKeyValuePair< CUtlString, CUtlString > > m_unk0021;
-	uint8 m_unk0022[24];
+	// AMNOTE: The shader's attributes
+	CUtlVector< MetShaderAttributeUnk_t > m_unk0022;
 	// AMNOTE: The load status: 0 loaded, -1 the asset has no source in CONTENT, -2 the file could not be read,
 	// -3 not text or not parsed, -4 no shader key
 	int m_unk0023;
@@ -315,6 +333,68 @@ struct VariableChange_t
 	int m_unk009;
 };
 
+// AMNOTE: Placeholder name
+enum MetResolveReferenceResult_t
+{
+	MET_RESOLVE_REFERENCE_NOT_A_REFERENCE = 0,
+	MET_RESOLVE_REFERENCE_RESOLVED = 1,
+	MET_RESOLVE_REFERENCE_ERROR = 2,
+};
+
+// AMNOTE: Placeholder name; the keys of a texture's settings file
+enum MetTextureSettingId_t
+{
+	MET_TEXTURE_SETTING_UNK000 = 0,
+	MET_TEXTURE_SETTING_CLAMPU,
+	MET_TEXTURE_SETTING_CLAMPV,
+	MET_TEXTURE_SETTING_CLAMPW,
+	MET_TEXTURE_SETTING_NOCOMPRESS,
+	MET_TEXTURE_SETTING_FORCEBC3,
+	MET_TEXTURE_SETTING_NOLOD,
+	MET_TEXTURE_SETTING_MAXRES,
+	MET_TEXTURE_SETTING_MIP_ALGORITHM,
+	MET_TEXTURE_SETTING_MIP_FILTER_STRENGTH,
+	MET_TEXTURE_SETTING_NOMIP,
+	MET_TEXTURE_SETTING_LEGACY_SOURCE1_INVERTED_NORMAL,
+	MET_TEXTURE_SETTING_BRIGHTNESS,
+	MET_TEXTURE_SETTING_BRIGHTNESS_OFFSET,
+	MET_TEXTURE_SETTING_UNK014,
+	MET_TEXTURE_SETTING_MINIMUM_ENCODE_QUALITY,
+};
+
+// AMNOTE: Placeholder name; one value of a texture's settings file
+struct MetTextureSettingUnk_t
+{
+	int m_unk001;
+	float m_unk002;
+	CUtlString m_unk003;
+	MetTextureSettingId_t m_unk004;
+};
+
+// AMNOTE: Placeholder name; a texture's settings file (<texture>.txt), as the texture settings dialog edits it
+struct MetTextureSettingsUnk_t
+{
+	// AMNOTE: One entry per key of the settings table, in table order
+	CUtlVector< MetTextureSettingUnk_t > m_unk001;
+	// AMNOTE: The settings file exists in CONTENT
+	bool m_unk002;
+	// AMNOTE: The settings file's full path
+	CUtlString m_unk003;
+	// AMNOTE: The material that is recompiled after a write
+	MetMaterialUnk_t *m_unk004;
+	// AMNOTE: The texture path, as the variable holds it
+	CUtlString m_unk005;
+
+	// AMNOTE: Fills the entries from the settings file, or the defaults
+	bool Read();
+	// AMNOTE: Writes the entries that differ from the defaults, queues the material's recompile while the editor's
+	// update flag is set; shows a warning box when the texture path is unclear or the write fails
+	bool Write( CQMaterialEditor *pEditor );
+	// AMNOTE: The settings file's full path, empty when the texture path does not resolve; returns whether the file
+	// exists
+	bool GetPath( CUtlString *pPath, bool *pbExistsInContent );
+};
+
 // AMNOTE: Incomplete class: the Qt base and the members before the variable's name are not declared
 class CQVariableControl
 {
@@ -399,9 +479,70 @@ public:
 	int m_unk002;
 	CQFeaturesWindow *m_unk003;
 	CQVariablesWindow *m_unk004;
+	// AMNOTE: The material's History; the editor's History panel shows the active material's
 	CQStateCaptureWindow *m_unk005;
 	CQMaterialEditor *m_unk006;
 	MetMaterialUnk_t *m_unk007;
+};
+
+// AMNOTE: Incomplete class: the QWidget base is not declared. One History capture
+class CQStateCaptureWidget
+{
+public:
+	uint8 m_unk001[48];
+	// AMNOTE: The capture's annotation
+	CUtlString m_unk002;
+	// AMNOTE: The selected capture
+	bool m_unk003;
+	// AMNOTE: A favourite
+	bool m_unk004;
+	// AMNOTE: Loaded or pasted, or no image was rendered for it
+	bool m_unk005;
+	uint8 m_unk006[77];
+	// AMNOTE: The material's text at the capture
+	CUtlBuffer m_unk007;
+	// AMNOTE: The full-size image, the window and two members cleared when the image is set
+	uint8 m_unk008[56];
+
+	// AMNOTE: Marks the capture as a favourite and updates its icon
+	void SetFavorite( bool bFavorite );
+	// AMNOTE: Sets the capture's annotation and updates its icon
+	void SetAnnotation( const CUtlString *pAnnotation );
+};
+
+// AMNOTE: Incomplete class: the Qt base is not declared. A material's History: its captures, oldest first
+class CQStateCaptureWindow
+{
+public:
+	uint8 m_unk001[48];
+	CQMaterialEditor *m_unk002;
+	MetMaterialUnk_t *m_unk003;
+	uint8 m_unk004[24];
+	// AMNOTE: The captures, CQStateCaptureWidget objects in order
+	CQWidgetList *m_unk005;
+	// AMNOTE: The selected capture, null for none
+	CQStateCaptureWidget *m_unk006;
+
+	// AMNOTE: Takes a capture of the material's text and preview. An automatic one is skipped when only manual
+	// captures are allowed and the material changed; without bForce one is taken only when the material changed
+	// since the last one or there is none yet
+	void CaptureState( bool bAutomatic, bool bForce );
+	// AMNOTE: Selects a capture, null for none; bLoad loads its text back into the material
+	bool SelectState( CQStateCaptureWidget *pCapture, bool bLoad );
+	void OnClearAllAction();
+};
+
+// AMNOTE: Incomplete class. Builds the stack machine program of a material's dynamic expression
+class CVfxMaterialParamStackMachineBuilder
+{
+public:
+	CVfxMaterialParamStackMachineBuilder();
+	virtual ~CVfxMaterialParamStackMachineBuilder();
+
+	uint8 m_unk001[176];
+	// AMNOTE: The parser's message after a failed parse
+	CUtlString m_unk002;
+	uint8 m_unk003[64];
 };
 
 // AMNOTE: Incomplete class: the QMainWindow base and most members are not declared. The material editor's main
@@ -460,11 +601,70 @@ public:
 	// AMNOTE: Never null; the shader could not be loaded when the node's CVfx object is null
 	MetShaderNodeUnk_t *FindOrLoadShader( const CUtlString *pShader );
 
+	// AMNOTE: Sets a key of the material's SystemAttributes, only when the value differs; marks the material modified
+	// and, while the update flag is set, queues a recompile. Nothing for an empty key
+	void SetSystemAttribute( MetMaterialUnk_t *pMaterial, const char *pszKey, const char *pszValue );
+	// AMNOTE: Removes a key of the SystemAttributes (case-insensitive); nothing happens when it is absent
+	void RemoveSystemAttribute( MetMaterialUnk_t *pMaterial, const char *pszKey );
+	// AMNOTE: As SetSystemAttribute, for the DecalAttributes
+	void SetDecalAttribute( MetMaterialUnk_t *pMaterial, const char *pszKey, const char *pszValue );
+	void RemoveDecalAttribute( MetMaterialUnk_t *pMaterial, const char *pszKey );
+	// AMNOTE: As SetSystemAttribute, for the ToolAttributes
+	void SetToolAttribute( MetMaterialUnk_t *pMaterial, const char *pszKey, const char *pszValue );
+	void RemoveToolAttribute( MetMaterialUnk_t *pMaterial, const char *pszKey );
+	// AMNOTE: Counts the modification and sets the modified flag; refreshes the material's row, tab, preview and title
+	void MarkMaterialModified( MetMaterialUnk_t *pMaterial, bool bUnk );
+	// AMNOTE: While the update flag is set: a recompile of the material (pszVariable NULL) or an update of one variable
+	// of the loaded material, both taken in the next frame
+	void QueueMaterialUpdate( MetMaterialUnk_t *pMaterial, bool bFinal, const char *pszVariable, const char *pszValue );
+	// AMNOTE: Writes the material as KeyValues text; pszGroup limits it to one variable group
+	bool WriteMaterialText( MetMaterialUnk_t *pMaterial, int nFlags, const char *pszGroup, CUtlBuffer *pBuffer );
+	// AMNOTE: Builds a new variables object from the material's own text, references and layers resolved; *ppOut is
+	// NULL when it fails
+	EMaterialVariables_t **ReadVariablesFromOwnText( EMaterialVariables_t **ppOut, MetMaterialUnk_t *pMaterial );
+	// AMNOTE: The active material's panels are rebuilt and, while the update flag is set, a recompile queued; one that
+	// was active before is rebuilt when it next becomes the active one
+	void RefreshMaterialPanels( MetMaterialUnk_t *pMaterial );
+	// AMNOTE: Opens an untitled copy of the material, named copy_of_<name>, with its shader and values; -1 when it
+	// cannot. Does not make it the active one
+	MetMaterialUnk_t *CopyMaterial( MetMaterialUnk_t *pSource );
+	// AMNOTE: A modified saved material is read again from its file; false otherwise
+	bool RevertMaterial( MetMaterialUnk_t *pMaterial );
+	// AMNOTE: Saves the material, a material that cannot be saved in place through Save As, then compiles it from disk
+	bool ForceCompileMaterial( MetMaterialUnk_t *pMaterial );
+	// AMNOTE: The other texture variables of the material, of pszGroup only when given, get the files named after the
+	// source texture and their suffix; with a NULL pszSource only the empty ones are filled. The names of the changed
+	// variables are added to pChanged, which may be NULL
+	bool AutoFillTextures( MetMaterialUnk_t *pMaterial, const char *pszGroup, const char *pszSource, CUtlVector< CUtlString > *pChanged );
+	// AMNOTE: Sets the maximum resolution in the settings files of the other textures of the material; pszSource is
+	// required
+	bool AutoFillTextureResolution( MetMaterialUnk_t *pMaterial, int nMaxRes, const char *pszSource, CUtlVector< CUtlString > *pChanged );
+	// AMNOTE: Applies the variables of one group found in pSource, their values and dynamic expressions; true when one
+	// changed
+	bool ApplyGroupFromKV3( MetMaterialUnk_t *pMaterial, const char *pszGroup, KeyValues3 *pSource, CUtlVector< CUtlString > *pChanged, CUtlVector< CUtlString > *pUnk );
+	// AMNOTE: Works on the active material: swaps every numbered variable of the two layers
+	void SwapLayers( int nLayer1, int nLayer2 );
+	void RefreshAction();
+
 	void OnFeaturesChanged();
 	void NewFileAction();
 	void SaveAction();
 	void CloseAction();
 };
+
+// AMNOTE: Parses and compiles a dynamic expression with pBuilder's functions into pOut; on failure pError, which may be
+// NULL, gets the parser's message
+bool VfxParseAndCompileExpression( const char *pszExpression, CUtlBuffer *pOut, CVfxMaterialParamStackMachineBuilder *pBuilder, CUtlString *pError );
+// AMNOTE: Resolves a "ref://" string in *pValue against the reference file it names: not a reference leaves it, a
+// resolved one replaces it by the referenced value, an error puts the message in pError (else a console warning). A
+// table value has each member resolved
+MetResolveReferenceResult_t ResolveReferenceValue( const char *pszVariable, KeyValues3 *pValue, const char *pszSubsection, CUtlVector< CUtlString > *pDependencies, CUtlString *pError );
+// AMNOTE: Writes pszKey = pszValue into a reference file; asks before it creates a missing file and before it changes
+// a key that has another value
+bool WriteReferenceKey( QWidget *pParent, const char *pszReferencePath, const char *pszKey, const char *pszValue, int nUiType, const char *pszSubsection );
+// AMNOTE: Sets pszKey in a list of name and value pairs; false when the key is empty or already has that value
+// (case-insensitive)
+bool SetKeyValueInList( CUtlVector< CUtlKeyValuePair< CUtlString, CUtlString > > *pList, const char *pszKey, const char *pszValue );
 
 // AMNOTE: Incomplete class, it adds no virtual of its own. The module's ToolSystem2 object
 class CMaterialEditorTool : public CBaseToolSystem2, public IAssetFileListener, public IAssetCacheListener, public IShaderReloadListener
