@@ -30,6 +30,7 @@ class CQFeaturesList;
 class CQFeaturesWindow;
 class CQVariablesWindow;
 class CQStateCaptureWindow;
+class QLayout;
 class QTabWidget;
 class QWidget;
 
@@ -202,10 +203,12 @@ struct MetMaterialUnk_t
 	// AMNOTE: The load status: 0 loaded, -1 the asset has no source in CONTENT, -2 the file could not be read,
 	// -3 not text or not parsed, -4 no shader key
 	int m_unk0023;
-	// AMNOTE: The log of the last compile
+	// AMNOTE: The log of the last compile, as its buffered logging listener writes it: per message the channel and
+	// the severity, the colour, then the text with its terminating null
 	CUtlBuffer m_unk0024;
 	// AMNOTE: Set when the last compile failed
 	bool m_unk0025;
+	// AMNOTE: The highest severity the last compile logged, at least 2
 	int m_unk0026;
 	// AMNOTE: When the next automatic History capture is due
 	float m_unk0027;
@@ -324,6 +327,19 @@ public:
 	int m_unk004;
 };
 
+// AMNOTE: Incomplete class: the QScrollArea base is not declared. A scrolling column of widgets
+class CQWidgetList
+{
+public:
+	uint8 m_unk001[48];
+	QLayout *m_unk002;
+	// AMNOTE: The widget inside the scroll area that holds the column
+	QWidget *m_unk003;
+	// AMNOTE: The widgets of the column in order; a page of variables holds a CQVariableControl per shown variable
+	// and labels, which are not controls
+	CUtlVector< QWidget * > m_unk004;
+};
+
 // AMNOTE: Incomplete class: the Qt base is not declared. The variables page lists one control per variable
 class CQVariablesWindow
 {
@@ -334,8 +350,8 @@ public:
 	uint8 m_unk004[16];
 	// AMNOTE: The window's tabs; changes are applied only while the variables page is the current one
 	QTabWidget *m_unk005;
-	// AMNOTE: The variables page; its control list is a CUtlVector< QWidget * > at +0x40
-	QWidget *m_unk006;
+	// AMNOTE: The variables page; a control's index in VariableChange_t is its index in the page's widgets
+	CQWidgetList *m_unk006;
 
 	// AMNOTE: Applies a change sent by one of its controls
 	void OnVariableChanged( MetMaterialUnk_t *pMaterial, VariableChange_t change );
@@ -425,11 +441,19 @@ public:
 	// cannot. Does not make it the active one
 	MetMaterialUnk_t *OpenMaterial( IAsset *pAsset, const CUtlString *pPath );
 	void SetActiveMaterial( MetMaterialUnk_t *pMaterial );
-	// AMNOTE: Writes the material to its file, or an untitled one to pszNewPath, then compiles it from disk.
-	// False when nothing was written; an untitled material without pszNewPath is not saved
+	// AMNOTE: Writes the material to its file, or an untitled one to pszNewPath; only an untitled one is then
+	// compiled from disk, a saved one is left to CompileMaterial (or CloseMaterial). False when nothing was written;
+	// an untitled material without pszNewPath is not saved
 	bool SaveMaterial( MetMaterialUnk_t *pMaterial, const char *pszNewPath );
-	// AMNOTE: Without bNoPrompt a modified material asks whether to save; removes the material and its panels
-	// and makes the first open material the active one
+	// AMNOTE: Compiles the material in memory (bInMemory) or its file from disk (asset RecompileAsset, mode bUnk + 1,
+	// notifications suppressed) when it is its asset's content file; keeps the log, its line count and whether the
+	// compile failed in the material, and clears its written-but-not-compiled flag. A saved material is compiled from
+	// disk here, not by SaveMaterial; CloseMaterial compiles one that is still pending. bCapture takes a History
+	// capture; bReleaseSuppress first ends the suppression of the asset's automatic recompile. False when the compile
+	// failed
+	bool CompileMaterial( MetMaterialUnk_t *pMaterial, bool bInMemory, bool bUnk, bool bCapture, bool bReleaseSuppress );
+	// AMNOTE: Without bNoPrompt a modified material asks whether to save; compiles a written material that is not
+	// compiled yet, removes the material and its panels and makes the first open material the active one
 	bool CloseMaterial( MetMaterialUnk_t *pMaterial, bool bMultiple, bool bNoPrompt );
 	// AMNOTE: Sets the material's shader and rebuilds its features and variables for it, keeping the values
 	void SetMaterialShader( MetMaterialUnk_t *pMaterial, const CUtlString *pShader );
