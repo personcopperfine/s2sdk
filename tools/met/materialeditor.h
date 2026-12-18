@@ -395,6 +395,37 @@ struct MetTextureSettingsUnk_t
 	bool GetPath( CUtlString *pPath, bool *pbExistsInContent );
 };
 
+// AMNOTE: Placeholder name; one row of the texture settings key table, 20 rows (the first row of each section is a
+// header without a key)
+struct MetTextureSettingRowUnk_t
+{
+	// AMNOTE: The setting's id; 14 for a section header
+	int m_unk001;
+	// AMNOTE: The label the dialog shows
+	const char *m_unk002;
+	// AMNOTE: The key in the settings file, NULL for a section header
+	const char *m_unk003;
+	// AMNOTE: 0 section header, 1 check box (int), 2 combo box (int), 3 float, 4 string
+	int m_unk004;
+	// AMNOTE: The default of an int row
+	int m_unk005;
+	// AMNOTE: The default of a float row
+	float m_unk006;
+	// AMNOTE: The default of a string row
+	const char *m_unk007;
+};
+
+// AMNOTE: Placeholder name; one function of the expression compiler's function table, a table that ends with a
+// row whose name is NULL
+struct MetExpressionFunctionUnk_t
+{
+	const char *m_unk001;
+	// AMNOTE: The argument count
+	int m_unk002;
+	int m_unk003;
+	void *m_unk004;
+};
+
 // AMNOTE: Incomplete class: the Qt base and the members before the variable's name are not declared
 class CQVariableControl
 {
