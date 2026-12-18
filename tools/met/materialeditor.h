@@ -187,13 +187,22 @@ struct MetShaderNodeUnk_t
 	MetShaderNodeUnk_t *m_unk005;
 };
 
+// AMNOTE: Placeholder name; MetShaderAttributeUnk_t::m_unk003, the types the editor reads
+enum MetShaderAttributeType_t
+{
+	// AMNOTE: The value is read as an int (MaterialLayerCount)
+	MET_SHADER_ATTRIBUTE_INT = 5,
+	// AMNOTE: The value is read as a byte, non-zero for true (SupportsMappingDimensions)
+	MET_SHADER_ATTRIBUTE_BYTE = 9,
+};
+
 // AMNOTE: Placeholder name; an attribute the material's shader declares (for example SupportsMappingDimensions)
 struct MetShaderAttributeUnk_t
 {
 	// AMNOTE: The attribute's name
 	CBufferString m_unk001;
 	uint8 m_unk002[28];
-	// AMNOTE: The type: 5 an int, 9 a bool
+	// AMNOTE: The type, a MetShaderAttributeType_t
 	int m_unk003;
 	uint8 m_unk004[4];
 	// AMNOTE: Non-zero when the value is an expression
