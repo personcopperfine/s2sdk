@@ -36,6 +36,27 @@ class QLayout;
 class QTabWidget;
 class QWidget;
 
+// AMNOTE: Placeholder name; EMaterialVariable_t::m_unk002. The enumerators follow the editor's own
+// UI type names (Unknown, Slider, Color, Texture, ...)
+enum MetVariableUiType_t
+{
+	MET_UI_TYPE_UNKNOWN = 0,
+	MET_UI_TYPE_SLIDER = 1,
+	MET_UI_TYPE_COLOR = 2,
+	MET_UI_TYPE_TEXTURE = 3,
+	MET_UI_TYPE_VECTOR_TEXT = 4,
+	MET_UI_TYPE_CHECK_BOX = 5,
+	MET_UI_TYPE_ENUM = 6,
+	MET_UI_TYPE_LAYER_REFERENCE = 7,
+	MET_UI_TYPE_HEIGHT_BLEND = 8,
+	MET_UI_TYPE_COLOR_CORRECTION = 9,
+	MET_UI_TYPE_SPAN = 10,
+	MET_UI_TYPE_ANGULAR_SPAN = 11,
+	MET_UI_TYPE_HEIGHT_CORRECTION = 12,
+	MET_UI_TYPE_SUBSURFACE_PROFILE = 13,
+	MET_UI_TYPE_DIRECTION_3D = 14,
+};
+
 // A variable of the material's shader, with its value in the material
 struct EMaterialVariable_t
 {
@@ -49,7 +70,7 @@ struct EMaterialVariable_t
 	bool m_bHidden;
 	// AMNOTE: Set by the constructor
 	bool m_unk001;
-	// AMNOTE: The variable's UI type, an index into the editor's UI type names (0 unknown, 1 slider, 2 colour, 3 texture, ...)
+	// AMNOTE: The variable's UI type, a MetVariableUiType_t (an index into the editor's UI type names)
 	int m_unk002;
 	CUtlString m_EnumLabel;
 	// AMNOTE: -1 for none
@@ -311,10 +332,22 @@ struct MetRenderAttributeTestUnk_t
 };
 
 // A change of one variable, sent by a variable control. Passed by value: the receiver destroys it
+// AMNOTE: Placeholder name; VariableChange_t::m_unk001
+enum MetVariableChangeType_t
+{
+	MET_VARIABLE_CHANGE_VALUE = 0,
+	MET_VARIABLE_CHANGE_REFERENCE = 1,
+	MET_VARIABLE_CHANGE_SAVE_TO_REFERENCE = 2,
+	MET_VARIABLE_CHANGE_EXPRESSION = 3,
+	MET_VARIABLE_CHANGE_RENDER_ATTRIBUTE_TEST = 4,
+	MET_VARIABLE_CHANGE_AUTO_FILL = 5,
+	MET_VARIABLE_CHANGE_AUTO_FILL_GROUP = 6,
+	MET_VARIABLE_CHANGE_AUTO_FILL_RESOLUTION = 7,
+};
+
 struct VariableChange_t
 {
-	// AMNOTE: 0 value, 1 reference, 2 save into the reference, 3 dynamic expression, 4 render attribute test,
-	// 5 auto fill, 6 auto fill of the group, 7 auto fill of the texture resolution
+	// AMNOTE: The change's type, a MetVariableChangeType_t
 	int m_unk001;
 	// AMNOTE: The variable's name
 	CUtlString m_unk002;
