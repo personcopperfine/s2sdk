@@ -40,6 +40,18 @@ public:
 	virtual void unk001() = 0;
 };
 
+// AMNOTE: A render attribute an entity class declares, as IToolService::GetEntityRenderAttributes hands it out
+struct EntityRenderAttributeInfo_t
+{
+	// AMNOTE: The entity class's registration; its class name is reached through it
+	void *m_unk001;
+	void *m_unk002;
+	const char *m_pszName;
+	// AMNOTE: 0 bool, 1 int, 2 float, 3 float3, 4 float4
+	int m_nType;
+	const char *m_pszDescription;
+};
+
 // AMNOTE: Placeholder for the weak resource handle IToolService::unk302 returns by value; it must stay trivially copyable
 struct ToolServiceUnk8_t
 {
@@ -132,7 +144,8 @@ public:
 	virtual void *unk305( CSplitScreenSlot nSlot ) = 0;
 	// AMNOTE: -1 is the active split screen slot
 	virtual float unk306( CSplitScreenSlot nSlot ) = 0;
-	virtual void unk307( void *pOut ) = 0;
+	// Appends the render attributes the entity classes declare; the engine owns the records
+	virtual void GetEntityRenderAttributes( CUtlVector< const EntityRenderAttributeInfo_t * > *pAttributes ) = 0;
 
 	virtual const char *GetVDataClassName( const char *pszName, const char *pszScopeFile ) = 0;
 	virtual const char *GetVDataClassNameByDataType( const char *pszName, const char *pszGenericDataType ) = 0;
