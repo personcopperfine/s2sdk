@@ -18,6 +18,7 @@
 #include "toolutils2/undohistory.h"
 
 class CPetDoc;
+class IAsset;
 class CPetRootNode;
 class CPetChildNode;
 class CPetFunctionNode;
@@ -117,6 +118,29 @@ class CPetDoc : public CBaseUndoable, public IUndoListener
 public:
 	// AMNOTE: Records the document in the open step of m_pUndoHistory
 	virtual void unk021() = 0;
+
+	// Starts a new undo step labelled pszLabel; the whole document is recorded in it. bNotify posts the document modified
+	// event. There is no end call: the step stays open until the next one starts
+	void BeginUndoStep( const char *pszLabel, bool bNotify );
+	// Adds a function of the schema class pszClass to the root's array nFunctionType, in an "Add %s '%s'" undo step
+	// labelled with pszDisplayName (pszClass when it is NULL or empty)
+	// AMNOTE: pUnk is a field of the picker item, not known
+	CPetFunctionNode *AddFunctionNode( const char *pszDisplayName, const char *pszClass, int nFunctionType, void *pUnk );
+	// Removes pNode from the root's array nFunctionType and deletes it, in a "Remove '%s'" undo step
+	void RemoveNode( int nFunctionType, CBasePetNode *pNode );
+	// Moves pNode to nIndex within its array, in a "Move '%s'" undo step
+	void MoveNode( CBasePetNode *pNode, int nIndex );
+	// Enables or disables pNode, in a "Toggle %s" undo step
+	void ToggleNode( CBasePetNode *pNode, bool bEnabled );
+	// Adds a child system referencing pAsset, in an "Add Child" undo step
+	CPetChildNode *AddChild( IAsset *pAsset );
+	// Points pChild at pAsset, in a "Set Child" undo step
+	CPetChildNode *SetChild( CPetChildNode *pChild, IAsset *pAsset );
+	// Adds the nodes of a clipboard table: "System_Definition" for the root's values and one array per function type
+	void Paste( const KeyValues3 *pClipboard );
+	// Writes the document to pszFileName as KV3 text; false with the reason in pError when it fails
+	// AMNOTE: pUnk is a std::function the session passes
+	bool SaveToFile( const char *pszFileName, CUtlString *pError, void *pUnk );
 
 public:
 	// AMNOTE: The event target that receives the document's events after m_unk002 (the one the application holds and
