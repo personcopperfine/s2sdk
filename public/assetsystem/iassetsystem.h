@@ -107,10 +107,12 @@ public:
 	virtual int unk401() = 0;
 
 	// False for an asset that is not a compiled resource; for one, a compile with the hints (nMode as
-	// IAssetSystem::RecompileAssets passes it)
+	// IAssetSystem::RecompileAssets passes it). bSkipReload: the loaded resource is not reloaded after a
+	// successful compile; bRecompileDependents: the assets that depend on this one are recompiled too, with
+	// NULL hints
 	// AMNOTE: nMode 1 is ResourceCompileMode_t::FORCE_PARENTS, the value a call without arguments passes too;
-	// bUnk, pUnk and bUnk2 are passed on to the compile
-	virtual bool RecompileAsset( int nMode, KeyValues *pHints, bool bUnk, void *pUnk, bool bUnk2 ) = 0;
+	// pUnk is passed on to the resource compiler in its parameter block; every caller passes NULL
+	virtual bool RecompileAsset( int nMode, KeyValues *pHints, bool bSkipReload, void *pUnk, bool bRecompileDependents ) = 0;
 	// False with the reason written into pReason (when not NULL) when the asset cannot be recompiled
 	virtual bool CanRecompile( CUtlString *pReason ) = 0;
 
