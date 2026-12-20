@@ -27,6 +27,9 @@ class CPetSession : public CSimpleSharedWindowEditorSession, public IBindTarget
 public:
 	virtual bool unk031() = 0;
 
+	// AMNOTE: Compiles the document in memory through its asset, without writing the file
+	void RecompileResource();
+
 public:
 	// AMNOTE: The event target that receives the session's events after its own (CPetApp::m_unk031)
 	void *m_unk031;

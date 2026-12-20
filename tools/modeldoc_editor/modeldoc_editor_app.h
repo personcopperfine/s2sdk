@@ -129,6 +129,25 @@ struct ModelDocDisplaySettingsUnk_t
 class CModelDocEditorSession : public CSimpleBaseEditorSession, public IBindTarget, public IAssetFingerprintListener, public IToolsResourceListener
 {
 public:
+	// Compiles the session's file through m_pAsset's RecompileAsset with the compiler hints _ModelDocCompileProgressListener,
+	// _ModelDocEditorDocument and SuppressVNotifyMessages, m_Analysis receiving the errors. A modified document is saved
+	// first, and a failed save compiles nothing. The result is the status text ("Compile succeeded" or "Compile failed")
+	// and the document compiled event, which carries nUnk
+	void Compile( int nUnk );
+	// Renames pNode in an undo step "Rename node %s"; with bUpdateReferringNodes the nodes that refer to it by name are
+	// changed too. False when the name is refused
+	bool RenameNode( CModelDocNode *pNode, const char *pszNewName, bool bUpdateReferringNodes );
+	// AMNOTE: These work on the document's primary selection
+	void CopySelectedNodes();
+	void CutSelectedNodes();
+	// AMNOTE: Asks in a modal message box whether to rename pasted nodes whose names collide with prefab nodes
+	void PasteNodes();
+	bool DeleteSelectedNodes();
+	void DuplicateSelectedNodes();
+	// AMNOTE: Removes the selected nodes in an undo step labelled pszVerb ("Delete", "Cut"); false when nothing is selected
+	bool RemoveSelectedNodesWithVerb( const char *pszVerb );
+
+public:
 	// AMNOTE: CToolEventMapRegistrationHelper< CModelDocEditorSession >, the session's event bindings
 	uint64 m_unk021[6];
 	// AMNOTE: The event target that receives the session's events after m_unk023

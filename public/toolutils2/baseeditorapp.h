@@ -99,6 +99,12 @@ public:
 	virtual void unk275() = 0;
 
 public:
+	// AMNOTE: Makes pSession the active session, NULL for none; pSession must be in m_Sessions. A change calls unk1712 and, with
+	// nUnk 0, appends the session to m_unk403. nShow 1 first runs the recovery check once (m_unk401), then shows, raises and
+	// activates the session's window (the active session's when pSession is NULL); any other value leaves the windows alone
+	void SetActiveEditorSession( CBaseEditorSession *pSession, int nUnk, int nShow );
+
+public:
 	// AMNOTE: Kept in the tool settings as "LastLoadDirectory"
 	CUtlString m_LastLoadDirectory;
 	// AMNOTE: The filter of the open dialog, "All Files (*)" by default

@@ -12,6 +12,7 @@
 #endif
 
 #include "appframework/iappsystem.h"
+#include "mathlib/vector.h"
 #include "tier0/utlbuffer.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
@@ -136,7 +137,8 @@ public:
 	virtual bool unk106( CModelDoc *pDoc, const char *pFileName, CUtlString *pMessages ) = 0;
 	// AMNOTE: The same as unk104, from a compiled model or a Source 1 MDL
 	virtual bool unk107( CModelDoc *pDoc, const char *, const char *, const char *, void *pOptions ) = 0;
-	// AMNOTE: False, with a warning, when the source animation of the simulation cannot be baked
+	// AMNOTE: Bakes the cloth simulation of a source animation: runs it frame by frame and writes the result as a
+	// keyvalues2 DMX animation file to the output path pParams holds. False, with a warning, when it fails
 	virtual bool unk108( const void *pParams ) = 0;
 
 	// The file the model archetypes are read from
@@ -144,8 +146,9 @@ public:
 	// Whether the archetype, or the archetype it is based on, suppresses the warning (with or without its "suppress_warning_" prefix)
 	virtual bool IsWarningSuppressed( const char *pArchetype, const char *pWarning ) = 0;
 
-	// AMNOTE: Loads a model source file and serializes it as binary DMX into pOut; the other arguments are handed to the model file loader
-	virtual bool unk201( const char *pFileName, float, const char *, float, CUtlBuffer *pOut ) = 0;
+	// AMNOTE: Loads a model source file and serializes it as binary DMX into pOut; the other arguments are handed to the model
+	// file loader, which subtracts the vector pUnk from the model
+	virtual bool unk201( const char *pFileName, float flUnk, const Vector *pUnk, int nUnk, CUtlBuffer *pOut ) = 0;
 	// AMNOTE: A value read from the animation pNode's source file loads; flDefault when the file does not load
 	virtual float unk202( CModelDocNode *pNode, float flDefault ) = 0;
 

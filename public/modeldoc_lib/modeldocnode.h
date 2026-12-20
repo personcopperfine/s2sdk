@@ -207,6 +207,14 @@ public:
 	virtual void unk2232() = 0;
 	virtual void *unk2233() = 0;
 
+	// AMNOTE: Moves pChild, already a child of this node, to nIndex in the child list: before the child now at nIndex when
+	// bBefore is set, after it otherwise. False when pChild is not a child of this node
+	bool MoveChild( CModelDocNode *pChild, int nIndex, bool bBefore );
+	// AMNOTE: Makes pChild, a node of the same document, a child of this node at nIndex, taking it out of its old parent's
+	// list; a child of this node is moved with MoveChild. nUnk 1 also notifies the old and new parents
+	bool InsertChild( CModelDocNode *pChild, int nIndex, int nUnk );
+	void SetNote( const char *pszNote );
+
 public:
 	CModelDoc *m_pDocument;
 	CModelDocNode *m_pParent;
