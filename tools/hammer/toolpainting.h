@@ -68,10 +68,14 @@ public:
 	virtual void unk116( CUtlVector< Vector > *pPositions, CUtlVector< Vector > *pNormals ) = 0;
 	// AMNOTE: The change stamp of the object's stream nStream; a cached stream is read again when it differs
 	virtual uint64 unk117( int nStream ) = 0;
-	// AMNOTE: Reads the object's stream nStream into pValues
+	// AMNOTE: Reads the object's stream nStream into pValues, one entry per vertex (per face corner on a mesh); pValues
+	// is left empty when the object has no such stream. nStream is a paint mode, 0 to 5: the mesh maps it to its face
+	// vertex stream VertexPaintTintColor (Color, Alpha), VertexPaintBlendParams (Blend, Height Offset),
+	// VertexPaintBlendParams1 (the secondary blend) or VertexPaintDetailWeight (Detail Density)
 	virtual void unk118( int nStream, CUtlVector< Vector4D > *pValues ) = 0;
-	// AMNOTE: Records the object's node into the open undo operation and writes pValues to its stream nStream; false
-	// when the object has no such stream
+	// AMNOTE: Records the object's node into the active history (the caller opens the undo operation) and writes
+	// pValues to its stream nStream, then updates the object's render data. False when the object has no such stream:
+	// the mesh adds a missing stream only for Detail Density, never the tint or blend streams
 	virtual bool unk119( int nStream, const CUtlVector< Vector4D > *pValues ) = 0;
 
 public:
@@ -86,8 +90,8 @@ public:
 	// AMNOTE: The vertex positions and normals unk116 fills, read when m_unk014 is empty
 	CUtlVector< Vector > m_unk014;
 	CUtlVector< Vector > m_unk015;
-	// AMNOTE: The cached streams, one per paint mode (the stream number is the mode), and the stamps unk117 gave when
-	// each was read
+	// AMNOTE: The cached streams, one per paint mode (the stream number is the mode, 0 to 5), and the stamps unk117
+	// gave when each was read
 	CUtlVector< Vector4D > m_unk016[6];
 	uint64 m_unk017[6];
 };
