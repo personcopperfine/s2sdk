@@ -14,6 +14,7 @@
 #include "tier0/utlvector.h"
 #include "tier0/utlstring.h"
 #include "tier0/buffer_string.h"
+#include "tier0/globalsymbol.h"
 #include "toolutils2/toolattr.h"
 #include "toolutils2/undohistory.h"
 
@@ -23,6 +24,38 @@ class CPetRootNode;
 class CPetChildNode;
 class CPetFunctionNode;
 class CPetVariableNode;
+
+// The type of a Pulse value. Copies are deep
+class CPulseValueFullType
+{
+public:
+	CPulseValueFullType() : m_nType( -1 ), m_pElementType( NULL ) {}
+	CPulseValueFullType( const CPulseValueFullType &other )
+		: m_nType( other.m_nType ), m_pElementType( other.m_pElementType ? new CPulseValueFullType( *other.m_pElementType ) : NULL ), m_SubType( other.m_SubType ) {}
+	~CPulseValueFullType()
+	{
+		delete m_pElementType;
+		m_pElementType = NULL;
+	}
+
+	CPulseValueFullType &operator=( const CPulseValueFullType &other )
+	{
+		// Copied first, other may be this or an element type of this
+		CPulseValueFullType *pElementType = other.m_pElementType ? new CPulseValueFullType( *other.m_pElementType ) : NULL;
+		m_nType = other.m_nType;
+		m_SubType = other.m_SubType;
+		delete m_pElementType;
+		m_pElementType = pElementType;
+		return *this;
+	}
+
+public:
+	// AMNOTE: A PulseValueType_t, -1 is invalid
+	int m_nType;
+	// AMNOTE: An array's (28) element type, owned, NULL for any other type
+	CPulseValueFullType *m_pElementType;
+	CGlobalSymbolCaseSensitive m_SubType;
+};
 
 // AMNOTE: Incomplete class, only its document and its table are known
 class CBasePetNode : public CBaseKV3DataWithFGDClass, public IToolAttrNotifyRoot
@@ -129,8 +162,12 @@ public:
 	CPetFunctionNode *AddFunctionNode( const char *pszDisplayName, const char *pszClass, int nFunctionType, void *pUnk );
 	// Removes pNode from the root's array nFunctionType and deletes it, in a "Remove '%s'" undo step
 	void RemoveNode( int nFunctionType, CBasePetNode *pNode );
-	// Moves pNode to nIndex within its array, in a "Move '%s'" undo step
+	// Moves pNode within its array, in a "Move '%s'" undo step. nIndex is the slot to insert at, counted before pNode is
+	// taken out: 0 to the array's count. It is not range checked, and m_Selection is not updated
 	void MoveNode( CBasePetNode *pNode, int nIndex );
+	// Adds a variable to the root's m_NamedValueLocals, in an "Add Variable %s" undo step. m_pUndoHistory must not be
+	// NULL, and neither the name nor the type is checked
+	CPetVariableNode *AddVariable( const char *pszName, CPulseValueFullType type );
 	// Replaces the selection with pNode, in a "Select Element" undo step when bUndoStep is set. Pass m_pRoot for the
 	// system's base properties
 	// AMNOTE: pNode must be m_pRoot or a current member of its arrays, else an entry of kind 9 and index -1 is stored,
