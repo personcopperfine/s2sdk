@@ -77,6 +77,14 @@ public:
 	virtual void unk211( void *pUnk ) {}
 
 public:
+	// AMNOTE: The atom's attribute of the key pszKey, compared with case; NULL when it has none or pszKey is NULL. The
+	// attribute is borrowed
+	IBaseToolAttr *unk212( const char *pszKey );
+	// AMNOTE: Writes the value text of the attribute pszKey into pText; false, with pText cleared, when there is no such
+	// attribute or it has no value interface
+	bool unk213( const char *pszKey, CUtlString *pText );
+
+public:
 	// AMNOTE: Owned, destroyed with the atom: the helpers unk211 adds
 	CUtlVector< void * > m_unk001;
 	int m_unk002;
