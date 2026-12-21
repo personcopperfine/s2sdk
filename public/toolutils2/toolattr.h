@@ -114,7 +114,9 @@ public:
 	virtual const char *unk103() { return ""; }
 	// AMNOTE: The second string unk1022 returns. No call site found, the arguments are not proven
 	virtual const char *unk104() { return ""; }
-	// AMNOTE: The attribute's type: 3 a float, 13 an array (unk1010), 14 a table (unk1011), 15 a map (unk1014)
+	// AMNOTE: The attribute's type: 0 bool, 1 an integer or an enum without names, 3 float, 4 Vector or DegreeEuler,
+	// 5 Vector2D, 6 Vector4D, 7 QAngle, 9 Color, 11 a string, a symbol or an enum with names, 13 an array (unk1010),
+	// 14 a table (unk1011), 15 a map (unk1014), 18 a piecewise curve or a range
 	virtual int unk105( HToolAttrTableInstance target ) = 0;
 	// AMNOTE: When this is 8, unk107 gives a name
 	virtual int unk106( HToolAttrTableInstance target ) { return 0; }
@@ -136,7 +138,7 @@ public:
 	virtual IToolAttr_Map *unk1014( HToolAttrTableInstance target ) { return nullptr; }
 	// AMNOTE: Returns NULL in every class; no call site found, the arguments and the return type are not proven
 	virtual void *unk1015() { return nullptr; }
-	// AMNOTE: False makes the row read-only
+	// AMNOTE: False makes the row read-only; a write would then call a missing setter
 	virtual bool unk1016( HToolAttrTableInstance target ) { return true; }
 	virtual bool unk1017( HToolAttrTableInstance target ) { return false; }
 	// AMNOTE: True hides the row
@@ -167,6 +169,7 @@ public:
 	virtual bool unk1033( HToolAttrTableInstance target, bool *pUnk ) { *pUnk = false; return false; }
 	// AMNOTE: Resets the value to its default, the row's "reset_attr" command
 	virtual bool unk1034( HToolAttrTableInstance target ) { return false; }
+	// AMNOTE: Overwrites the default every node of the class shares with the target's value; not a read
 	virtual bool unk1035( HToolAttrTableInstance target ) { return false; }
 	// AMNOTE: Copies the attribute's value from source to target
 	virtual bool unk1036( HToolAttrTableInstance source, HToolAttrTableInstance target ) { return false; }
