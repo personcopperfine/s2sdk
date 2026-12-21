@@ -109,6 +109,7 @@ struct PetDocSelection_t
 {
 	// AMNOTE: Kind of the selected node
 	int m_unk001;
+	// AMNOTE: The node's index within its kind's array, 0 for the root
 	int m_unk002;
 };
 
@@ -130,6 +131,11 @@ public:
 	void RemoveNode( int nFunctionType, CBasePetNode *pNode );
 	// Moves pNode to nIndex within its array, in a "Move '%s'" undo step
 	void MoveNode( CBasePetNode *pNode, int nIndex );
+	// Replaces the selection with pNode, in a "Select Element" undo step when bUndoStep is set. Pass m_pRoot for the
+	// system's base properties
+	// AMNOTE: pNode must be m_pRoot or a current member of its arrays, else an entry of kind 9 and index -1 is stored,
+	// which the editor cannot resolve. Read m_Selection for the outcome
+	void SelectNode( CBasePetNode *pNode, bool bUndoStep );
 	// Enables or disables pNode, in a "Toggle %s" undo step
 	void ToggleNode( CBasePetNode *pNode, bool bEnabled );
 	// Adds a child system referencing pAsset, in an "Add Child" undo step
