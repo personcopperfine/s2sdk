@@ -54,6 +54,17 @@ public:
 	virtual void unk0011( const HToolAttrTableInstance &key, void *pUnk ) = 0;
 };
 
+// AMNOTE: Incomplete class, only the setter and the text getter are known. The value of one attribute, the target is the
+// object it is read from or written to
+abstract_class IToolAttr_Value
+{
+public:
+	// AMNOTE: Sets the value from pszText; false when it fails. The last argument is not proven
+	virtual bool unk001( HToolAttrTableInstance target, const char *pszText, int nUnk ) = 0;
+	// AMNOTE: Writes the value's text into pText
+	virtual void unk002( HToolAttrTableInstance target, CUtlString *pText ) = 0;
+};
+
 // An attribute of an attribute table, what a property editor row shows and edits
 // AMNOTE: The target is the object the attribute is read from or written to
 abstract_class IBaseToolAttr
