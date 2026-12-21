@@ -96,7 +96,7 @@ public:
 	CPetSession *m_pSession;
 };
 
-// AMNOTE: Incomplete class, only the document, the selected control point and the asset are known
+// AMNOTE: Incomplete class, only the document, the control points, the preview rates and the asset are known
 class CPetSession : public CSimpleSharedWindowEditorSession, public IBindTarget
 {
 public:
