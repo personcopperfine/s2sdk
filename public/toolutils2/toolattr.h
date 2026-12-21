@@ -23,6 +23,7 @@ class IToolAttr_SaveLoad;
 class IToolAttr_Table;
 class IToolAttr_Value;
 class CToolEditContextQuery_Base;
+struct ToolAttrGenericChoice_t;
 
 // An object with an attribute table, the target the property editors show
 class HToolAttrTableInstance
@@ -54,15 +55,21 @@ public:
 	virtual void unk0011( const HToolAttrTableInstance &key, void *pUnk ) = 0;
 };
 
-// AMNOTE: Incomplete class, only the setter and the text getter are known. The value of one attribute, the target is the
-// object it is read from or written to
+// The value of one attribute, the target is the object it is read from or written to
 abstract_class IToolAttr_Value
 {
 public:
-	// AMNOTE: Sets the value from pszText; false when it fails. The last argument is not proven
-	virtual bool unk001( HToolAttrTableInstance target, const char *pszText, int nUnk ) = 0;
+	// Sets the value from pszText. AMNOTE: True when a value was stored; text that does not parse stores a default.
+	// nModify is a PropEdModifyType_t, an int here because its header includes this one
+	virtual bool unk001( HToolAttrTableInstance target, const char *pszText, int nModify ) = 0;
 	// AMNOTE: Writes the value's text into pText
 	virtual void unk002( HToolAttrTableInstance target, CUtlString *pText ) = 0;
+	// AMNOTE: The choices; pSource resolves named lists
+	virtual bool unk003( void *pSource, HToolAttrTableInstance target, CUtlVector< ToolAttrGenericChoice_t > *pChoices ) = 0;
+	// AMNOTE: The int range (min, max), NULL when it has none
+	virtual void *unk004() = 0;
+	// AMNOTE: The float range (min, max), NULL when it has none
+	virtual void *unk005() = 0;
 };
 
 // An attribute of an attribute table, what a property editor row shows and edits
