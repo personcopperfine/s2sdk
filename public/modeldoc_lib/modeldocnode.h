@@ -100,6 +100,10 @@ public:
 // Incomplete struct, only the names, the base, the namespace and the flags are known
 struct CModelDocNodeType
 {
+	// AMNOTE: Whether this type or one of its base types is among the parents pChildType allows. Changes nothing; m_unk1016
+	// accepts a child without it
+	bool unk001( const CModelDocNodeType *pChildType ) const;
+
 	// The _class name of the type
 	CToolNodeTypeName m_Name;
 	CToolNodeTypeName m_BaseName;
