@@ -267,6 +267,11 @@ public:
 	// AMNOTE: True for the primary selection set
 	virtual bool unk031() = 0;
 
+	// AMNOTE: Changes the selection by the nodes; nMode 1 replaces it, 2 adds, 3 removes, 4 toggles, 5 replaces unless all
+	// the nodes are already selected. Records the set for undo and posts the selection events during the call. Does not check
+	// that the nodes are in the set's document
+	bool unk032( CModelDocNode *const *ppNodes, int nCount, int nMode );
+
 public:
 	// AMNOTE: The selected entries
 	CUtlVector< ModelDocSelectionUnk_t > m_unk021;
