@@ -72,6 +72,33 @@ public:
 	virtual void *unk005() = 0;
 };
 
+// The elements of an array attribute. AMNOTE: Nothing checks the indices, a bad one corrupts memory
+abstract_class IToolAttr_Array
+{
+public:
+	// AMNOTE: The number of elements
+	virtual int unk001( HToolAttrTableInstance target ) = 0;
+	// AMNOTE: The attribute of the element at nIndex, owned by the array attribute
+	virtual IBaseToolAttr *unk002( HToolAttrTableInstance target, int nIndex ) = 0;
+	// AMNOTE: Inserts a default element before nIndex and returns its attribute
+	virtual IBaseToolAttr *unk003( HToolAttrTableInstance target, int nIndex ) = 0;
+	// AMNOTE: Removes nCount elements from nStart
+	virtual void unk004( HToolAttrTableInstance target, int nStart, int nCount ) = 0;
+	// AMNOTE: Swaps two elements
+	virtual void unk005( HToolAttrTableInstance target, int nIndexA, int nIndexB ) = 0;
+	// AMNOTE: unk006 to unk009: the arguments are not proven
+	virtual void unk006() = 0;
+	virtual void unk007() = 0;
+	virtual void unk008() = 0;
+	virtual void unk009() = 0;
+	// AMNOTE: Fills pTypes, a CUtlVector of 56-byte entries, with the item types
+	virtual bool unk0010( HToolAttrTableInstance target, void *pTypes ) = 0;
+	// AMNOTE: Inserts an item of the type pType, an entry of unk0010, before nIndex and returns its attribute
+	virtual IBaseToolAttr *unk0011( HToolAttrTableInstance target, int nIndex, void *pType ) = 0;
+	// AMNOTE: 0 a plain insert, 1 the items have a constructor but no list of types, 2 they have a list of item types
+	virtual int unk0012() = 0;
+};
+
 // An attribute of an attribute table, what a property editor row shows and edits
 // AMNOTE: The target is the object the attribute is read from or written to
 abstract_class IBaseToolAttr
