@@ -45,10 +45,16 @@ public:
 	CUtlString m_unk137;
 	uint8 m_unk138[24];
 	CUtlVector< CUtlString > m_unk139;
-	uint8 m_unk1310[112];
+	// AMNOTE: The preview state starts here, a control point configuration's m_previewState is a copy of it
+	uint8 m_unk1310[72];
+	// AMNOTE: Both rates of the preview start at 1.0. Writing one posts nothing: the preview doesn't pick it up until
+	// PetEvent_PreviewStateChanged_t is posted
+	float m_flPlaybackSpeed;
+	float m_flParticleSimulationRate;
+	uint8 m_unk231[32];
 	// AMNOTE: The document's asset; the preview compiles the document into it as an in-memory replacement (unk503)
-	IAsset *m_unk1311;
-	uint8 m_unk1312[136];
+	IAsset *m_unk232;
+	uint8 m_unk233[136];
 };
 
 // AMNOTE: Incomplete class, it adds no virtual of its own
