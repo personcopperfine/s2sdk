@@ -238,4 +238,53 @@ public:
 	CUtlString m_Note;
 };
 
+// AMNOTE: Placeholder name, the binary has none: a weak reference to an atom, the values of its m_unk004, m_unk005 and
+// m_unk006; -1, -1 and NULL for no atom
+struct ModelDocAtomHandleUnk_t
+{
+	int m_unk001;
+	int m_unk002;
+	void *m_unk003;
+};
+
+// AMNOTE: Placeholder name, the binary has none: an entry of a selection set
+struct ModelDocSelectionUnk_t
+{
+	// AMNOTE: The node of the entry; NULL when m_unk001 is not 0, the handle is stale or its atom is not a node. Does not
+	// check that the node is in a given document
+	CModelDocNode *unk001() const;
+
+	// AMNOTE: The kind of the entry, 0 for a node; the other values are not known
+	uint32 m_unk001;
+	ModelDocAtomHandleUnk_t m_unk002;
+	uint8 m_unk003[16];
+};
+
+// AMNOTE: Incomplete class, only the entries, the entries added and removed and the update depth are known
+class CModelDocSelectionSet : public CModelDocNode
+{
+public:
+	// AMNOTE: True for the primary selection set
+	virtual bool unk031() = 0;
+
+public:
+	// AMNOTE: The selected entries
+	CUtlVector< ModelDocSelectionUnk_t > m_unk021;
+	uint8 m_unk022[32];
+	// AMNOTE: Added since the last notification
+	CUtlVector< ModelDocSelectionUnk_t > m_unk023;
+	uint8 m_unk024[32];
+	// AMNOTE: Removed since the last notification
+	CUtlVector< ModelDocSelectionUnk_t > m_unk025;
+	uint8 m_unk026[32];
+	// AMNOTE: The update depth: the set is recorded for undo when it leaves 0, the changes are posted when it returns to 0
+	int m_unk027;
+	void *m_unk028;
+};
+
+// The set of the document's selection that the editor shows
+class CModelDocPrimarySelectionSet : public CModelDocSelectionSet
+{
+};
+
 #endif // MODELDOCNODE_H
