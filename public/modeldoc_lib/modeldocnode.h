@@ -186,10 +186,10 @@ public:
 	virtual bool unk0213() = 0;
 	// Records the node for undo and sets m_bDisabled
 	virtual void SetDisabled( bool bDisabled ) = 0;
-	// AMNOTE: Fills pButtons with the node's own buttons. Nine classes have some
+	// AMNOTE: Fills pButtons with the node's own buttons. Ten classes have some
 	virtual void unk121( CUtlVector< ModelDocNodeButtonUnk_t > *pButtons ) = 0;
 	// AMNOTE: Presses one of them; only its m_unk004 is read. False when the node does nothing for it: the node editor then
-	// does the work itself, or there was nothing to do. Most open an undo step of their own when they change something
+	// does the work itself, or there was nothing to do. One that changes the node opens an undo step of its own
 	virtual bool unk122( const ModelDocNodeButtonUnk_t *pButton ) = 0;
 	virtual bool unk123( const void *pUnk ) = 0;
 	// Whether pChild can be added under this node; false, with the reason in pError when it is not NULL, when pChild is
