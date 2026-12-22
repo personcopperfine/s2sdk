@@ -74,6 +74,9 @@ public:
 	// AMNOTE: Renames the nodes of this document whose names pTarget has in the same namespace; with nMode 1 a name that a
 	// prefab's node has is left
 	void unk207( CModelDoc *pTarget, int nMode );
+	// AMNOTE: The parent for nodes added without one: the only node of a type all of them can go under, lists first; NULL when
+	// there is none, or more than one of each such type. The nodes can be in another document. Changes nothing
+	CModelDocNode *unk208( CModelDocNode *const *ppNodes, int nCount );
 
 public:
 	// AMNOTE: The document modified event is posted to it too, while m_unk003 is not above 0
