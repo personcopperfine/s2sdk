@@ -10,6 +10,7 @@
 #pragma once
 #endif
 
+#include "mathlib/transform.h"
 #include "modeldoc_lib/imodelconfigpreviewhost.h"
 #include "modeldoc_lib/modeldocnode.h"
 #include "tier0/utlstring.h"
@@ -127,6 +128,10 @@ public:
 	int unk025( int nLayer );
 	// AMNOTE: Changes m_unk024 and tells the parts; bClear empties it first, with bAdd pParts are added, else removed
 	void unk026( CModelPreviewPart *const *ppParts, int nParts, bool bAdd, bool bClear );
+	// AMNOTE: Brings the preview's scene models to the pose the preview shows; Export As calls it before unk031
+	void unk030();
+	// AMNOTE: One transform per bone of the preview's model, in the model's space; empty without a scene model
+	void unk031( CUtlVectorFixedGrowable< CTransform, 64 > *pBones );
 
 public:
 	// AMNOTE: CToolEventMapRegistrationHelper< CModelPreviewRoot >, the root's event bindings
