@@ -262,6 +262,18 @@ public:
 	// IToolRenderableViewHost::unk104 and maps them to its widget's pixels
 	int m_unk002;
 	int m_unk003;
+	// AMNOTE: The position GetCursorPos gave at the last mouse event, x then y
+	int m_unk004;
+	int m_unk005;
+	// AMNOTE: The position the running mouse capture began at, x then y; the pointer is put back to it after each move
+	int m_unk006;
+	int m_unk007;
+	// AMNOTE: The pointer's movement since the mouse event before, in pixels, x then y. Set while the stages of a mouse
+	// move run (a bindable camera, a light rig and other drags read it there), 0 otherwise
+	float m_unk008;
+	float m_unk009;
+	// AMNOTE: A command that captures the mouse is running
+	bool m_unk010;
 };
 
 abstract_class IToolFramework2 : public IAppSystem
