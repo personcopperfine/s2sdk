@@ -50,8 +50,10 @@ public:
 class CBaseEditorApp : public CBaseToolSystem2, public IBindTarget
 {
 public:
-	// AMNOTE: Creates an untitled session and makes it the active one
-	virtual CBaseEditorSession *unk071() = 0;
+	// Creates an untitled session and makes it the active one; its window is shown, raised and activated. NULL if the
+	// document can't be made
+	// AMNOTE: The path is the untitled name until a save ("untitled_1.vpcf"), CBaseEditorSession::m_bIsNew is set
+	virtual CBaseEditorSession *NewSession() = 0;
 	// AMNOTE: Returns the session of the file, NULL if it can't be opened. Ignored while another OpenFile runs
 	virtual CBaseEditorSession *OpenFile( const char *pszFileName, uint32 nFlags ) = 0;
 	// AMNOTE: The tool's main window
@@ -103,6 +105,11 @@ public:
 	// nUnk 0, appends the session to m_unk403. nShow 1 first runs the recovery check once (m_unk401), then shows, raises and
 	// activates the session's window (the active session's when pSession is NULL); any other value leaves the windows alone
 	void SetActiveEditorSession( CBaseEditorSession *pSession, int nUnk, int nShow );
+	// What "Save As" runs once a file is chosen: gives pSession the path, saves it, adds the file to the recent files and
+	// clears the untitled and the modified flag. An existing file is overwritten without a question. A failed save puts the
+	// old path back and returns false
+	// AMNOTE: A path in a read-only search path or one the file system bans first shows a warning box, then the file dialog
+	bool SaveSessionToPath( CBaseEditorSession *pSession, const char *pszFileName );
 
 public:
 	// AMNOTE: Kept in the tool settings as "LastLoadDirectory"

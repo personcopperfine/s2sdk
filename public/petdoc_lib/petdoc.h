@@ -18,6 +18,7 @@
 #include "toolutils2/toolattr.h"
 #include "toolutils2/undohistory.h"
 
+class CUtlBuffer;
 class CPetDoc;
 class IAsset;
 class CPetRootNode;
@@ -195,6 +196,9 @@ public:
 	// Writes the document to pszFileName as KV3 text; false with the reason in pError when it fails
 	// AMNOTE: pUnk is a std::function the session passes
 	bool SaveToFile( const char *pszFileName, CUtlString *pError, void *pUnk );
+	// Writes the same text to buf
+	// AMNOTE: pUnk as for SaveToFile. It is a std::function of the KeyValues3 about to be written, called unless it is empty
+	bool SaveToBuffer( CUtlBuffer &buf, CUtlString *pError, void *pUnk );
 
 public:
 	// AMNOTE: The event target that receives the document's events after m_unk002 (the one the application holds and
