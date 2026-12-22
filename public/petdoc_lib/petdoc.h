@@ -27,11 +27,73 @@ class CPetChildNode;
 class CPetFunctionNode;
 class CPetVariableNode;
 
+// How a control point follows an entity
+enum ParticleAttachment_t : int
+{
+	PATTACH_INVALID = -1,
+	PATTACH_ABSORIGIN = 0,
+	PATTACH_ABSORIGIN_FOLLOW = 1,
+	PATTACH_CUSTOMORIGIN = 2,
+	PATTACH_CUSTOMORIGIN_FOLLOW = 3,
+	PATTACH_POINT = 4,
+	PATTACH_POINT_FOLLOW = 5,
+	PATTACH_EYES_FOLLOW = 6,
+	PATTACH_OVERHEAD_FOLLOW = 7,
+	PATTACH_WORLDORIGIN = 8,
+	PATTACH_ROOTBONE_FOLLOW = 9,
+	PATTACH_RENDERORIGIN_FOLLOW = 10,
+	PATTACH_MAIN_VIEW = 11,
+	PATTACH_WATERWAKE = 12,
+	PATTACH_CENTER_FOLLOW = 13,
+	PATTACH_CUSTOM_GAME_STATE_1 = 14,
+	PATTACH_HEALTHBAR = 15,
+	MAX_PATTACH_TYPES = 16,
+};
+
+enum PulseValueType_t : int
+{
+	PVAL_INVALID = -1,
+	PVAL_BOOL = 0,
+	PVAL_INT = 1,
+	PVAL_FLOAT = 2,
+	PVAL_STRING = 3,
+	PVAL_VEC2 = 4,
+	PVAL_VEC3 = 5,
+	PVAL_QANGLE = 6,
+	PVAL_VEC3_WORLDSPACE = 7,
+	PVAL_VEC4 = 8,
+	PVAL_TRANSFORM = 9,
+	PVAL_TRANSFORM_WORLDSPACE = 10,
+	PVAL_COLOR_RGB = 11,
+	PVAL_GAMETIME = 12,
+	PVAL_EHANDLE = 13,
+	PVAL_RESOURCE = 14,
+	PVAL_RESOURCE_NAME = 15,
+	PVAL_SNDEVT_GUID = 16,
+	PVAL_SNDEVT_NAME = 17,
+	PVAL_ENTITY_NAME = 18,
+	PVAL_OPAQUE_HANDLE = 19,
+	PVAL_TYPESAFE_INT = 20,
+	PVAL_MODEL_MATERIAL_GROUP = 21,
+	PVAL_CURSOR_FLOW = 22,
+	PVAL_VARIANT = 23,
+	PVAL_UNKNOWN = 24,
+	PVAL_SCHEMA_ENUM = 25,
+	PVAL_PANORAMA_PANEL_HANDLE = 26,
+	PVAL_TEST_HANDLE = 27,
+	PVAL_ARRAY = 28,
+	PVAL_TYPESAFE_INT64 = 29,
+	PVAL_PARTICLE_EHANDLE = 30,
+	PVAL_ANIM_SEQUENCE = 31,
+	PVAL_VDATA_CHOICE = 32,
+	PVAL_COUNT = 33,
+};
+
 // The type of a Pulse value. Copies are deep
 class CPulseValueFullType
 {
 public:
-	CPulseValueFullType() : m_nType( -1 ), m_pElementType( NULL ) {}
+	CPulseValueFullType() : m_nType( PVAL_INVALID ), m_pElementType( NULL ) {}
 	CPulseValueFullType( const CPulseValueFullType &other )
 		: m_nType( other.m_nType ), m_pElementType( other.m_pElementType ? new CPulseValueFullType( *other.m_pElementType ) : NULL ), m_SubType( other.m_SubType ) {}
 	~CPulseValueFullType()
@@ -52,9 +114,8 @@ public:
 	}
 
 public:
-	// AMNOTE: A PulseValueType_t, -1 is invalid
-	int m_nType;
-	// AMNOTE: An array's (28) element type, owned, NULL for any other type
+	PulseValueType_t m_nType;
+	// AMNOTE: An array's (PVAL_ARRAY) element type, owned, NULL for any other type
 	CPulseValueFullType *m_pElementType;
 	CGlobalSymbolCaseSensitive m_SubType;
 };
@@ -117,8 +178,7 @@ struct ParticleParamID_t
 struct PetControlPointDriver_t
 {
 	ParticleParamID_t m_iControlPoint;
-	// AMNOTE: A ParticleAttachment_t
-	int m_iAttachType;
+	ParticleAttachment_t m_iAttachType;
 	CUtlString m_attachmentName;
 	Vector m_vecOffset;
 	QAngle m_angOffset;

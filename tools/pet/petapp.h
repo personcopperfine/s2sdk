@@ -46,6 +46,15 @@ struct PetSharedVariable_t
 	int m_nChildDepth;
 };
 
+// AMNOTE: Name not known. A Pulse value and its type, as the editor hands a named parameter's value to the preview
+struct PetPulseValue_t
+{
+	// AMNOTE: The value itself when its type takes 8 bytes or less and no more alignment than that, else a pointer to
+	// it, owned
+	uint64 m_Storage;
+	CPulseValueFullType m_Type;
+};
+
 // AMNOTE: Name not known. The preview's values of a control point or a named parameter
 struct PetControlPointValue_t
 {
@@ -53,8 +62,7 @@ struct PetControlPointValue_t
 	QAngle m_angAngles;
 	// AMNOTE: A named parameter's value
 	KeyValues3 m_Value;
-	// AMNOTE: A ParticleAttachment_t
-	int m_iAttachType;
+	ParticleAttachment_t m_iAttachType;
 	// AMNOTE: 0 self, 1 parent, 2 self with wearables
 	int m_nEntityScope;
 	CUtlString m_attachmentName;
@@ -88,8 +96,8 @@ public:
 	// AMNOTE: nScope is 0 to 2 and is not checked. Can change the attachment names of other control points too. Set the
 	// scope first, then the attach type, then the attachment name
 	void SetEntityScope( const ParticleParamID_t &key, int nScope );
-	// AMNOTE: nAttachType is a ParticleAttachment_t and is not checked
-	void SetAttachType( const ParticleParamID_t &key, int nAttachType );
+	// AMNOTE: nAttachType is not checked
+	void SetAttachType( const ParticleParamID_t &key, ParticleAttachment_t nAttachType );
 	// AMNOTE: The name is not checked against the model
 	void SetAttachmentName( const ParticleParamID_t &key, const char *pszName );
 	// AMNOTE: nMode is 0 to 3, a mode the control point's m_nKind does not take is ignored
