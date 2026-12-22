@@ -240,13 +240,43 @@ public:
 	virtual int unk006() = 0;
 };
 
+// AMNOTE: Name not known. A member of a schema class as the tools' game data library describes it
+struct FGDSchemaField_t
+{
+	uint64 m_unk001;
+	CUtlString m_Name;
+	// AMNOTE: "MPropertyFriendlyName"
+	CUtlString m_FriendlyName;
+	uint64 m_unk002;
+	// AMNOTE: 68 for a type with an editor of its own ("MPropertyCustomEditor"), whose name is the "editor" of
+	// m_Metadata
+	int m_nType;
+	CUtlVector< int > m_unk003;
+	// AMNOTE: The type's name for a type the library does not know. The library leaves it empty for type 68, although
+	// the particle editor's "Convert Control Point to Variable" looks for the editor's name here
+	CUtlString m_TypeName;
+	uint8 m_unk101[40];
+	KeyValues3 m_Metadata;
+};
+
+// AMNOTE: Name not known, incomplete. A schema class as the tools' game data library describes it, one per class
+struct FGDSchemaClass_t
+{
+	uint8 m_unk101[24];
+	CUtlString m_Name;
+	uint8 m_unk102[16];
+	// AMNOTE: Those of the base classes included
+	CUtlVector< FGDSchemaField_t * > m_Fields;
+};
+
 // AMNOTE: Document object stored as KeyValues3 and described by a schema class
 class CBaseKV3DataWithFGDClass : public IToolAttr_Table
 {
 public:
 	virtual ~CBaseKV3DataWithFGDClass() = 0;
 	virtual void *unk111() = 0;
-	virtual void *unk112() = 0;
+	// AMNOTE: The class it is described by
+	virtual FGDSchemaClass_t *unk112() = 0;
 	virtual KeyValues3 *unk113() = 0;
 	// AMNOTE: Like unk113, for a change: notifies the document first
 	virtual KeyValues3 *unk114() = 0;
