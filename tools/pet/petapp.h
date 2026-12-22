@@ -42,6 +42,21 @@ struct ParticleParamIDHashFunctor
 {
 };
 
+// AMNOTE: Name not known. A variable of a particle system or of one it is connected to by references, as the
+// "Add Variable" dialog lists them: a name another system has forces the new variable to that variable's type
+struct PetSharedVariable_t
+{
+	CUtlString m_Name;
+	CPulseValueFullType m_Type;
+	bool m_bIsPublic;
+	CUtlString m_FileName;
+	// AMNOTE: It is one of the open system's own
+	bool m_bInThisFile;
+	// AMNOTE: How many references up (a parent's) or down (a child's) its system is, 0 for the other way
+	int m_nParentDepth;
+	int m_nChildDepth;
+};
+
 // AMNOTE: Name not known. The preview's values of a control point or a named parameter
 struct PetControlPointValue_t
 {
