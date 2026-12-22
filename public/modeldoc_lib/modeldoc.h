@@ -92,6 +92,9 @@ public:
 	// AMNOTE: The parent for nodes added without one: the only node of a type all of them can go under, lists first; NULL when
 	// there is none, or more than one of each such type. The nodes can be in another document. Changes nothing
 	CModelDocNode *unk208( CModelDocNode *const *ppNodes, int nCount );
+	// AMNOTE: Closes the open undo step, which is taken out again when nothing was recorded in it; what the menus call after
+	// a wizard ran
+	void unk209();
 
 public:
 	// AMNOTE: The document modified event is posted to it too, while m_unk003 is not above 0
