@@ -13,6 +13,7 @@
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
 #include "tier0/platform.h"
+#include "tier0/utlbinaryblock.h"
 #include "mathlib/vector.h"
 #include "schemasystem/minschema.h"
 #include "resourcesystem/resourcehandle.h"
@@ -46,6 +47,118 @@ enum LayerType_t
 	MAX_LAYER_TYPES,
 };
 
+enum BloomBlendMode_t
+{
+	BLOOM_BLEND_ADD = 0,
+	BLOOM_BLEND_SCREEN,
+	BLOOM_BLEND_BLUR,
+};
+
+// AMNOTE: No field uses it
+enum LayerMaskType_t
+{
+	LAYER_MASK_LUMINOSITY = 0,
+	LAYER_MASK_COLOR_RANGE,
+};
+
+struct PostProcessingTonemapParameters_t
+{
+	float m_flExposureBias;
+	float m_flShoulderStrength;
+	float m_flLinearStrength;
+	float m_flLinearAngle;
+	float m_flToeStrength;
+	float m_flToeNum;
+	float m_flToeDenom;
+	float m_flWhitePoint;
+	float m_flLuminanceSource;
+	float m_flExposureBiasShadows;
+	float m_flExposureBiasHighlights;
+	float m_flMinShadowLum;
+	float m_flMaxShadowLum;
+	float m_flMinHighlightLum;
+	float m_flMaxHighlightLum;
+};
+
+struct PostProcessingBloomParameters_t
+{
+	BloomBlendMode_t m_blendMode;
+	float m_flBloomStrength;
+	float m_flScreenBloomStrength;
+	float m_flBlurBloomStrength;
+	float m_flBloomThreshold;
+	float m_flBloomThresholdWidth;
+	float m_flSkyboxBloomStrength;
+	float m_flBloomStartValue;
+	float m_flComputeBloomStrength;
+	float m_flComputeBloomThreshold;
+	float m_flComputeBloomRadius;
+	float m_flComputeBloomEffectsScale;
+	float m_flComputeBloomLensDirtStrength;
+	float m_flComputeBloomLensDirtBlackLevel;
+	float m_flBlurWeight[5];
+	Vector m_vBlurTint[5];
+};
+
+struct PostProcessingVignetteParameters_t
+{
+	float m_flVignetteStrength;
+	Vector2D m_vCenter;
+	float m_flRadius;
+	float m_flRoundness;
+	float m_flFeather;
+	Vector m_vColorTint;
+};
+
+struct PostProcessingLocalContrastParameters_t
+{
+	float m_flLocalContrastStrength;
+	float m_flLocalContrastEdgeStrength;
+	float m_flLocalContrastVignetteStart;
+	float m_flLocalContrastVignetteEnd;
+	float m_flLocalContrastVignetteBlur;
+};
+
+struct PostProcessingFogScatteringParameters_t
+{
+	float m_fRadius;
+	float m_fScale;
+	float m_fCubemapScale;
+	float m_fVolumetricScale;
+	float m_fGradientScale;
+	float m_fWaterScale;
+	float m_fWaterDensity;
+	float m_fWaterDepthBlurRadius;
+};
+
+struct PostProcessingLocalExposureParameters_t
+{
+	float m_fShadowOffsetEV;
+	float m_fHighlightOffsetEV;
+	float m_fSigma;
+	float m_fBoostLocalContrast;
+};
+
+// AMNOTE: The data of a post_processing_settings resource
+struct PostProcessingResource_t
+{
+	bool m_bHasTonemapParams;
+	PostProcessingTonemapParameters_t m_toneMapParams;
+	bool m_bHasBloomParams;
+	PostProcessingBloomParameters_t m_bloomParams;
+	bool m_bHasVignetteParams;
+	PostProcessingVignetteParameters_t m_vignetteParams;
+	bool m_bHasLocalContrastParams;
+	PostProcessingLocalContrastParameters_t m_localConstrastParams;
+	int m_nColorCorrectionVolumeDim;
+	CUtlBinaryBlock m_colorCorrectionVolumeData;
+	bool m_bHasColorCorrection;
+	bool m_bHasFogScatteringParams;
+	PostProcessingFogScatteringParameters_t m_fogScatteringParams;
+	bool m_bHasLocalExposureParams;
+	PostProcessingLocalExposureParameters_t m_localExposureParams;
+};
+
 // AMNOTE: The luminosity mask of a layer; "Add Mask" makes it with the center 128, the width 82, the shape 0
 class CLayerMask
 {
@@ -62,8 +175,7 @@ public:
 	bool m_bInverted;
 };
 
-// AMNOTE: The base of the layer classes of a .vpost (CToneMappingLayer, CBloomLayer, CLevelsColorCorrectionLayer, ...),
-// whose own members are schema fields
+// AMNOTE: The base of the layer classes of a .vpost
 class CColorCorrectionLayer
 {
 public:
@@ -83,6 +195,276 @@ public:
 	CLayerMask *m_pLayerMask;
 	// AMNOTE: Set by the constructor of the layer's class
 	LayerType_t m_unk101;
+};
+
+// AMNOTE: The black and white points are in 0..255, a gamma of 1 is neutral
+class CLevelsColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CLevelsColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	int m_nInputBlackPointRGB;
+	int m_nInputBlackPointR;
+	int m_nInputBlackPointG;
+	int m_nInputBlackPointB;
+	int m_nInputWhitePointRGB;
+	int m_nInputWhitePointR;
+	int m_nInputWhitePointG;
+	int m_nInputWhitePointB;
+	int m_nOutputBlackPointRGB;
+	int m_nOutputBlackPointR;
+	int m_nOutputBlackPointG;
+	int m_nOutputBlackPointB;
+	int m_nOutputWhitePointRGB;
+	int m_nOutputWhitePointR;
+	int m_nOutputWhitePointG;
+	int m_nOutputWhitePointB;
+	float m_flGammaRGB;
+	float m_flGammaR;
+	float m_flGammaG;
+	float m_flGammaB;
+};
+
+// AMNOTE: Percentages, 0 changes nothing
+class CVibranceColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CVibranceColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	int m_nVibrance;
+	int m_nSaturation;
+};
+
+// AMNOTE: Percentages, 0 changes nothing
+class CBrightnessContrastColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CBrightnessContrastColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	int m_nBrightness;
+	int m_nContrast;
+};
+
+// AMNOTE: Changes nothing while m_lut is empty or m_nDim is 0
+class CColorLookupColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CColorLookupColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	CUtlString m_fileName;
+	// AMNOTE: m_nDim^3 RGB triples in 0..1
+	CUtlVector< float > m_lut;
+	int m_nDim;
+};
+
+// AMNOTE: The balances are percentages of shadows (S), midtones (M) and highlights (H)
+class CColorBalanceColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CColorBalanceColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	int m_nRedCyanBalS;
+	int m_nRedCyanBalM;
+	int m_nRedCyanBalH;
+	int m_nGreenMagentaBalS;
+	int m_nGreenMagentaBalM;
+	int m_nGreenMagentaBalH;
+	int m_nBlueYellowBalS;
+	int m_nBlueYellowBalM;
+	int m_nBlueYellowBalH;
+	bool m_bPreserveLuminosity;
+};
+
+// AMNOTE: The tint colour is in 0..255, the strength is a percentage
+class CColorTintColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CColorTintColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	int m_nTintColorR;
+	int m_nTintColorG;
+	int m_nTintColorB;
+	int m_nStrength;
+	bool m_bPreserveLuminosity;
+};
+
+// AMNOTE: Hues are shifts in degrees, saturations and brightnesses are percentages
+class CHueSaturationColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CHueSaturationColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	int m_nHueMaster;
+	int m_nHueRed;
+	int m_nHueYellow;
+	int m_nHueGreen;
+	int m_nHueCyan;
+	int m_nHueBlue;
+	int m_nHueMagenta;
+	int m_nSaturationMaster;
+	int m_nSaturationRed;
+	int m_nSaturationYellow;
+	int m_nSaturationGreen;
+	int m_nSaturationCyan;
+	int m_nSaturationBlue;
+	int m_nSaturationMagenta;
+	int m_nBrightnessMaster;
+	int m_nBrightnessRed;
+	int m_nBrightnessYellow;
+	int m_nBrightnessGreen;
+	int m_nBrightnessCyan;
+	int m_nBrightnessBlue;
+	int m_nBrightnessMagenta;
+};
+
+class CToneMappingLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CToneMappingLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	PostProcessingTonemapParameters_t m_params;
+};
+
+class CBloomLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CBloomLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	PostProcessingBloomParameters_t m_params;
+};
+
+class CVignetteLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CVignetteLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	PostProcessingVignetteParameters_t m_params;
+};
+
+// AMNOTE: The curve points are in 0..255. A channel goes through its own curve, then through the RGB curve
+class CCurvesColorCorrectionLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CCurvesColorCorrectionLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	CUtlVector< Vector2D > m_curvePointsRGB;
+	CUtlVector< Vector2D > m_curvePointsR;
+	CUtlVector< Vector2D > m_curvePointsG;
+	CUtlVector< Vector2D > m_curvePointsB;
+	// AMNOTE: Not saved: the second derivatives of the cubic splines through the four point lists, in the same order, one
+	// per point. Loading and editing the points recompute them
+	CUtlVector< float > m_unk111;
+	CUtlVector< float > m_unk112;
+	CUtlVector< float > m_unk113;
+	CUtlVector< float > m_unk114;
+};
+
+class CLocalContrastLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CLocalContrastLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	PostProcessingLocalContrastParameters_t m_params;
+};
+
+class CFogScatteringLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CFogScatteringLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	PostProcessingFogScatteringParameters_t m_params;
+};
+
+class CLocalExposureLayer : public CColorCorrectionLayer
+{
+public:
+	virtual SchemaMetaInfoHandle_t<CSchemaClassInfo> Schema_DynamicBinding() override;
+	virtual void KV3TransferSave( CKV3TransferSaveContext *pContext ) const override;
+	virtual void KV3TransferLoad( CKV3TransferLoadContext *pContext ) override;
+	virtual const char *GetClassname() override;
+	virtual ~CLocalExposureLayer() override;
+	virtual bool unk101( Vector *pColors, int nCount ) override;
+
+public:
+	PostProcessingLocalExposureParameters_t m_params;
 };
 
 // AMNOTE: The root object of a .vpost
@@ -138,8 +520,8 @@ public:
 	uint32 m_unk054[32768];
 	CStrongHandle< InfoForResourceTypeCTextureBase > m_unk055;
 	CStrongHandle< InfoForResourceTypeCTextureBase > m_unk056;
-	// AMNOTE: The preview's PostProcessingResource_t, filled from the visible layers
-	uint8 m_unk057[344];
+	// AMNOTE: The preview's resource, filled from the visible layers
+	PostProcessingResource_t m_unk057;
 	CPostProcessDoc m_unk058;
 };
 
