@@ -173,6 +173,17 @@ public:
 	// AMNOTE: pNode must be m_pRoot or a current member of its arrays, else an entry of kind 9 and index -1 is stored,
 	// which the editor cannot resolve. Read m_Selection for the outcome
 	void SelectNode( CBasePetNode *pNode, bool bUndoStep );
+	// Adds pNode to the selection, in an "Add Element To Selection" undo step when bUndoStep is set. Nothing is posted
+	// when it is selected already
+	// AMNOTE: The same rule for pNode as SelectNode
+	void AddNodeToSelection( CBasePetNode *pNode, bool bUndoStep );
+	// Takes pNode out of the selection, in a "Deselect Element" undo step when bUndoStep is set
+	void DeselectNode( CBasePetNode *pNode, bool bUndoStep );
+	// Selects the root, always in a "Select Base Properties" undo step
+	void SelectBaseProperties();
+	// Moves the system to the editor's behavior version and replaces the classes the version has no longer, in an
+	// "Update to Current Version" undo step
+	void UpdateToCurrentVersion();
 	// Enables or disables pNode, in a "Toggle %s" undo step
 	void ToggleNode( CBasePetNode *pNode, bool bEnabled );
 	// Adds a child system referencing pAsset, in an "Add Child" undo step
