@@ -19,6 +19,7 @@
 
 class CModelDoc;
 class CModelDocNode;
+class KeyValues3;
 
 //-----------------------------------------------------------------------------
 // The sink the ModelDoc library reports the errors and warnings of a load,
@@ -113,6 +114,37 @@ public:
 };
 
 //-----------------------------------------------------------------------------
+// What an import into a document takes and gives back
+//-----------------------------------------------------------------------------
+struct ModelDocImportOptionsUnk_t
+{
+	// AMNOTE: Receives the errors and the warnings as text, under "==Errors==" and "==Warnings=="
+	CUtlString *m_unk001;
+	// AMNOTE: Both optional. An import of a compiled model adds the source files it finds beside the MDL to the first
+	CUtlVector< CUtlString > *m_unk002;
+	CUtlVector< CUtlString > *m_unk003;
+	void *m_unk004;
+	// AMNOTE: ModelDoc sets it for its tool request's "import_boneflags"
+	bool m_unk005;
+	bool m_unk006[2];
+	// AMNOTE: A compiled model that is not a static one gets a "Bone" node for each of its bones
+	bool m_unk007;
+	bool m_unk008;
+	// AMNOTE: The animations of a compiled model go into a prefab of their own, prefabs/<model>_animations.vmdl_prefab
+	bool m_unk009;
+	// AMNOTE: unk107 takes everything from the compiled model; without it the import needs a Source 1 MDL
+	bool m_unk0010;
+	bool m_unk0011[2];
+	// AMNOTE: The paths the target is split into are logged
+	bool m_unk0012;
+	// AMNOTE: The Perforce changelist the written files are opened in
+	CUtlString m_unk0013;
+	// AMNOTE: Names of bones: the first list's get a "Bone" node, the second's a "BoneMarkup"
+	CUtlVector< CUtlString > m_unk0014;
+	CUtlVector< CUtlString > m_unk0015;
+};
+
+//-----------------------------------------------------------------------------
 // The ModelDoc utilities ("ModelDocUtils001")
 //-----------------------------------------------------------------------------
 abstract_class IModelDocUtils : public IAppSystem
@@ -129,14 +161,15 @@ public:
 	// AMNOTE: Resolves a copy of pDoc and fills pOut, a CUtlVector of 0x220 byte mesh records, with its render meshes and their transforms.
 	// A non-zero nMode filters the meshes; returns false when the resolve fails
 	virtual bool unk103( int nMode, CModelDoc *pDoc, void *pOut ) = 0;
-	// AMNOTE: Builds pDoc from a pre-ModelDoc VMDL. pOptions starts with a CUtlString * that receives the errors and warnings
-	// as text, followed by string lists that receive more results; returns false when there was an error
-	virtual bool unk104( CModelDoc *pDoc, const char *, const char *, const char *, void *pOptions ) = 0;
+	// AMNOTE: Builds pDoc from a pre-ModelDoc VMDL: pLegacy is its parsed text, pszInput its path and pszTarget the path of the
+	// new document, both full; returns false when there was an error
+	virtual bool unk104( CModelDoc *pDoc, KeyValues3 *pLegacy, const char *pszInput, const char *pszTarget, ModelDocImportOptionsUnk_t *pOptions ) = 0;
 	// AMNOTE: Add the nodes of a collision file and of a constraint file to pDoc; errors and warnings come back in pMessages
 	virtual bool unk105( CModelDoc *pDoc, const char *pFileName, CUtlString *pMessages ) = 0;
 	virtual bool unk106( CModelDoc *pDoc, const char *pFileName, CUtlString *pMessages ) = 0;
-	// AMNOTE: The same as unk104, from a compiled model or a Source 1 MDL
-	virtual bool unk107( CModelDoc *pDoc, const char *, const char *, const char *, void *pOptions ) = 0;
+	// AMNOTE: The same as unk104, from the compiled model of pszInput, whose .vmdl need not exist, and the Source 1 MDL pLegacy names in
+	// "m_sMDLFilename". Writes the meshes, the animations and a skeleton without meshes as files to <pszTarget>_fbx beside the target
+	virtual bool unk107( CModelDoc *pDoc, KeyValues3 *pLegacy, const char *pszInput, const char *pszTarget, ModelDocImportOptionsUnk_t *pOptions ) = 0;
 	// AMNOTE: Bakes the cloth simulation of a source animation: runs it frame by frame and writes the result as a
 	// keyvalues2 DMX animation file to the output path pParams holds. False, with a warning, when it fails
 	virtual bool unk108( const void *pParams ) = 0;
