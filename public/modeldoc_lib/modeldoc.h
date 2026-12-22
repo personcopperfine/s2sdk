@@ -16,6 +16,17 @@
 #include "tier0/utlvector.h"
 #include "tier0/platform.h"
 
+// AMNOTE: Placeholder name, the binary has none. Incomplete struct, only these members are known: a prefab's file loaded
+// for the documents that show it
+struct ModelDocPrefabUnk_t
+{
+	// AMNOTE: The file's absolute path in the content folder, lower case with backslashes; the name as it was given when
+	// there is no such file
+	CUtlString m_unk001;
+	// AMNOTE: The prefab's own document, NULL when it did not load
+	CModelDoc *m_unk002;
+};
+
 // AMNOTE: Incomplete class, only the tree, the undo histories, the flags and the file time are known
 class CModelDoc : public IUndoDoc, public IUndoListener
 {
@@ -103,7 +114,9 @@ public:
 	void *m_unk105;
 	// AMNOTE: A child document's parent; a child document opens its undo steps in its top parent's history
 	CModelDoc *m_pParent;
-	uint8 m_unk201[32];
+	uint64 m_unk201;
+	// AMNOTE: The prefabs the document and its prefabs show, in the top parent document only
+	CUtlVector< ModelDocPrefabUnk_t * > m_unk202;
 	// The time of the file when it was loaded
 	int64 m_nFileTime;
 	uint8 m_unk301[24];
