@@ -84,6 +84,17 @@ public:
 	uint8 m_unk032[4];
 };
 
+// AMNOTE: The part of a render mesh. Its unk0221 takes "SetDefault", "SetForceVisible" and "SetForceHidden"
+class CModelPreviewMesh : public CModelPreviewPart
+{
+public:
+	uint64 m_unk031[2];
+	int m_unk032;
+	// AMNOTE: 0 shown as the body groups say, 1 always, 2 never
+	int m_unk033;
+	uint8 m_unk034[32];
+};
+
 // AMNOTE: Placeholder name, the binary has none: one of the preview's four sequence layers
 struct ModelPreviewSequenceLayerUnk_t
 {

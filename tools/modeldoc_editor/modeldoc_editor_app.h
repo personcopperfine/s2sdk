@@ -446,6 +446,11 @@ public:
 	void DuplicateSelectedNodes();
 	// AMNOTE: Removes the selected nodes in an undo step labelled pszVerb ("Delete", "Cut"); false when nothing is selected
 	bool RemoveSelectedNodesWithVerb( const char *pszVerb );
+	// The commands of the same names, on the preview. Playback_Play does nothing while the preview steps or simulates
+	void Playback_Play();
+	void Playback_Pause();
+	void ToggleLoopAnimation();
+	void ToggleForceBindPose();
 
 public:
 	// AMNOTE: CToolEventMapRegistrationHelper< CModelDocEditorSession >, the session's event bindings
