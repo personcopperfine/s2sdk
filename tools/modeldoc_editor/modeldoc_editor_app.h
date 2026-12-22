@@ -80,7 +80,47 @@ public:
 	uint8 m_unk004[64];
 };
 
-// AMNOTE: Incomplete class, its own members are not known. Collects the errors of a document's nodes
+// AMNOTE: Placeholder name, the binary has none: one line of the error list
+struct ModelDocAnalysisEntryUnk_t
+{
+	// AMNOTE: An error, else a warning
+	bool m_unk001;
+	CUtlString m_unk002;
+	// AMNOTE: The model check that found it, NULL for a check of the node itself and for a reported message
+	const void *m_unk003;
+	// AMNOTE: The fix; the error list has a "Fix" button when m_unk004 or m_unk005 is set, and calls m_unk005( m_unk004,
+	// m_unk006, session ). 0 when it was made. A fix opens its own undo step
+	void *m_unk004;
+	int ( *m_unk005 )( void *pCheck, const void *pArchetypeCheck, CModelDocEditorSession *pSession );
+	// AMNOTE: The check's KeyValues3 in the archetype, NULL without an archetype
+	const void *m_unk006;
+	// AMNOTE: A CRC of the members above. A node has one entry of an id; entries of two nodes can have the same
+	uint32 m_unk007;
+};
+
+// The entries of one node, or of the document. The outliner registers the name with Qt
+struct NodeAnalysis_t
+{
+	CUtlVector< ModelDocAnalysisEntryUnk_t > m_unk001;
+	// AMNOTE: NULL for the document's own entries
+	const CModelDocNode *m_unk002;
+	// AMNOTE: The node's place in the document's order, -1 until the entries are sorted
+	int m_unk003;
+};
+
+// AMNOTE: Placeholder name, the binary has none: a message the session's load or compile reported
+struct ModelDocAnalysisMessageUnk_t
+{
+	// AMNOTE: A handle of the node: CModelDocAtom's m_unk004, m_unk005 and m_unk006; all of it empty without a node
+	int m_unk001;
+	int m_unk002;
+	void *m_unk003;
+	// AMNOTE: An error, else a warning
+	bool m_unk004;
+	CUtlString m_unk005;
+};
+
+// The error list of a session: what the checks of the document's nodes find, and the messages of its last load or compile
 class CModelDocAnalysis : public IErrorListener
 {
 public:
@@ -92,7 +132,25 @@ public:
 	virtual void PopContext( int nContextLength ) override;
 
 public:
-	uint8 m_unk001[144];
+	// AMNOTE: Rebuilds m_unk004: runs the checks on the session's m_pDoc and adds m_unk005 to them. The session's frame
+	// calls it when m_unk006 is set. Changes nothing in the document
+	void unk011();
+
+public:
+	// AMNOTE: CToolEventMapRegistrationHelper< CModelDocAnalysis >, its event bindings
+	uint64 m_unk001[6];
+	CModelDocEditorSession *m_unk002;
+	// AMNOTE: A hash map from the node to its NodeAnalysis_t
+	uint64 m_unk003[4];
+	// AMNOTE: Owned, in the document's order
+	CUtlVector< NodeAnalysis_t * > m_unk004;
+	// AMNOTE: Emptied when a compile starts
+	CUtlVector< ModelDocAnalysisMessageUnk_t > m_unk005;
+	// AMNOTE: m_unk004 is out of date: a node was added, removed, renamed or modified, or a compile ran. m_unk004 can hold
+	// removed nodes until the next unk011
+	bool m_unk006;
+	// AMNOTE: A CRC of m_unk004; the analysis changed event is posted when it changes
+	uint32 m_unk007;
 };
 
 // AMNOTE: Placeholder name, the binary has none: the game preview state of a session, made when the gameinfo turns on
