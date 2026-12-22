@@ -50,6 +50,31 @@ public:
 	// node has to be made again), NULL when it fails
 	CModelDocNode *ReparentNode( CModelDocNode *pNode, CModelDocNode *pNewParent );
 
+	// AMNOTE: Placement construction and destruction of a document of its own, as copy and paste use it for the nodes on the
+	// way: unk201( pMemory, 2, NULL, NULL ) makes an empty document without an undo history, unk202 ends it and frees none
+	// of its own memory
+	static CModelDoc *unk201( void *pMemory, int nFlags, CModelDoc *pSource, CModelDoc *pParent );
+	void unk202();
+	// AMNOTE: Copies pSource with its children under the same parent, as the last child. An empty name takes the source's with
+	// "_copy"; the name is made unique. NULL when the node cannot be made. Opens no undo step and does not refuse a container
+	// list. The document it works on is the source's, not this one
+	CModelDocNode *unk203( CModelDocNode *pSource, const char *pszName );
+	// AMNOTE: Makes a node of the type in pNode's parent (the last child), copies the attributes both have, moves the children
+	// over, removes pNode and gives the new node its name. NULL when pNode is a container list, is not in this document, has no
+	// parent or the type cannot be made. Does not check that the parent or the children allow the type
+	CModelDocNode *unk204( CModelDocNode *pNode, const CToolNodeTypeName &typeName );
+	// AMNOTE: Copies the nodes with their children to pTarget: under its scratch area, a container list under its own kind. A
+	// node below another node of the set is skipped. Names are kept
+	void unk205( const CModelDocNodeSet *pNodes, CModelDoc *pTarget );
+	// AMNOTE: Copies nodes, of any document, with their children into this one, under pParent or, when it is NULL, under a node
+	// named like the source's parent or the type's default parent. The children of a container list go to this document's list
+	// of that type, whatever pParent is. nFlags is given to CreateNode with 2 set, so the names must be free. Stops at the
+	// first node that fails, with the reason in pError when it is not NULL; the nodes made before it stay
+	bool unk206( const CModelDocNodeSet *pNodes, CModelDocNode *pParent, int nFlags, CUtlString *pError, CModelDocNodeSet *pNewNodes );
+	// AMNOTE: Renames the nodes of this document whose names pTarget has in the same namespace; with nMode 1 a name that a
+	// prefab's node has is left
+	void unk207( CModelDoc *pTarget, int nMode );
+
 public:
 	// AMNOTE: The document modified event is posted to it too, while m_unk003 is not above 0
 	void *m_unk001;
