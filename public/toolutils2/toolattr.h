@@ -23,7 +23,39 @@ class IToolAttr_SaveLoad;
 class IToolAttr_Table;
 class IToolAttr_Value;
 class CToolEditContextQuery_Base;
-struct ToolAttrGenericChoice_t;
+
+// A choice of an attribute's value, IToolAttr_Value::unk003 fills a vector of them
+struct ToolAttrGenericChoice_t
+{
+	// AMNOTE: The value's text, what IToolAttr_Value::unk001 takes
+	CUtlString m_unk001;
+	// AMNOTE: The name the row shows
+	CUtlString m_unk002;
+	// AMNOTE: A second text the list of choices keeps for the choice
+	CUtlString m_unk003;
+	// AMNOTE: The description, shown as a tooltip
+	CUtlString m_unk004;
+	// AMNOTE: The value of a schema enum's choice
+	uint64 m_unk005;
+	// AMNOTE: A colour, 0 is none
+	uint32 m_unk006;
+	// AMNOTE: The order in the list, higher first
+	int m_unk007;
+};
+
+// A type of the items of an array, IToolAttr_Array::unk0010 fills a vector of them
+struct ToolAttrItemTypeUnk_t
+{
+	// AMNOTE: The name of the item's class
+	KeyValues3 m_unk001;
+	// AMNOTE: The name of the type
+	CUtlString m_unk002;
+	CUtlString m_unk003;
+	// AMNOTE: The description
+	CUtlString m_unk004;
+	uint64 m_unk005;
+	uint64 m_unk006;
+};
 
 // An object with an attribute table, the target the property editors show
 class HToolAttrTableInstance
@@ -91,10 +123,10 @@ public:
 	virtual void unk007() = 0;
 	virtual void unk008() = 0;
 	virtual void unk009() = 0;
-	// AMNOTE: Fills pTypes, a CUtlVector of 56-byte entries, with the item types
-	virtual bool unk0010( HToolAttrTableInstance target, void *pTypes ) = 0;
-	// AMNOTE: Inserts an item of the type pType, an entry of unk0010, before nIndex and returns its attribute
-	virtual IBaseToolAttr *unk0011( HToolAttrTableInstance target, int nIndex, void *pType ) = 0;
+	// AMNOTE: Appends the item types to pTypes, false when the items have no list of types
+	virtual bool unk0010( HToolAttrTableInstance target, CUtlVector< ToolAttrItemTypeUnk_t > *pTypes ) = 0;
+	// AMNOTE: Inserts an item of a type of unk0010 before nIndex and returns its attribute
+	virtual IBaseToolAttr *unk0011( HToolAttrTableInstance target, int nIndex, const ToolAttrItemTypeUnk_t &type ) = 0;
 	// AMNOTE: 0 a plain insert, 1 the items have a constructor but no list of types, 2 they have a list of item types
 	virtual int unk0012() = 0;
 };
