@@ -149,6 +149,17 @@ struct CModelDocNodeType
 	int m_unk1025;
 };
 
+// A button of a node, as the node editor shows it
+struct ModelDocNodeButtonUnk_t
+{
+	// AMNOTE: The title, the help and the icon
+	CUtlString m_unk001;
+	CUtlString m_unk002;
+	CUtlString m_unk003;
+	// AMNOTE: Which button it is for unk122
+	int m_unk004;
+};
+
 // AMNOTE: Incomplete class, only the document, the tree, the name, the note and the disabled flag are known
 class CModelDocNode : public CModelDocAtom, public IUndoable
 {
@@ -175,8 +186,11 @@ public:
 	virtual bool unk0213() = 0;
 	// Records the node for undo and sets m_bDisabled
 	virtual void SetDisabled( bool bDisabled ) = 0;
-	virtual void unk121( void *pUnk ) = 0;
-	virtual bool unk122( void *pUnk ) = 0;
+	// AMNOTE: Fills pButtons with the node's own buttons. Nine classes have some
+	virtual void unk121( CUtlVector< ModelDocNodeButtonUnk_t > *pButtons ) = 0;
+	// AMNOTE: Presses one of them; only its m_unk004 is read. False when the node does nothing for it: the node editor then
+	// does the work itself, or there was nothing to do. Most open an undo step of their own when they change something
+	virtual bool unk122( const ModelDocNodeButtonUnk_t *pButton ) = 0;
 	virtual bool unk123( const void *pUnk ) = 0;
 	// Whether pChild can be added under this node; false, with the reason in pError when it is not NULL, when pChild is
 	// this node or one of its ancestors or its type does not allow this node's type as its parent. A folder asks its
