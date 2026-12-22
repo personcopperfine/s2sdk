@@ -37,6 +37,10 @@ public:
 	// Starts a new undo step labelled by the formatted text in the history of the top parent document. There is no end
 	// call: the step stays open until the next one starts, and the changes recorded meanwhile belong to it
 	void BeginUndoStep( PRINTF_FORMAT_STRING const char *pszFormat, ... ) FMTFUNCTION( 2, 3 );
+	// Take the last step of the history back, or make the last undone one again; nothing in a read-only document.
+	// AMNOTE: An update of the document follows each step
+	void Undo();
+	void Redo();
 	// Sets the modified flag and posts the document modified event when it was clear
 	void SetModified();
 	// AMNOTE: The node holding the document's primary selection, found by its type
