@@ -194,7 +194,7 @@ public:
 	bool m_bVisible;
 	CLayerMask *m_pLayerMask;
 	// AMNOTE: Set by the constructor of the layer's class
-	LayerType_t m_unk101;
+	LayerType_t m_nType;
 };
 
 // AMNOTE: The black and white points are in 0..255, a gamma of 1 is neutral
@@ -477,7 +477,8 @@ public:
 	virtual const char *GetClassname();
 
 public:
-	// AMNOTE: The first layer is the top row of the editor's list and is applied last
+	// AMNOTE: The first layer is the top row of the editor's list and is applied last. Adding and pasting a layer make its
+	// name unique (a trailing number is counted up, a name without one gets " 1"); renaming does not
 	CUtlVector< CColorCorrectionLayer * > m_layers;
 };
 
@@ -499,30 +500,76 @@ public:
 	virtual void unk0012() override;
 
 public:
-	CPostProcessData m_unk001;
-	// AMNOTE: Parallel to m_unk001.m_layers: true for a selected layer
-	CUtlVectorFixedGrowable< bool, 32 > m_unk002;
-	// AMNOTE: Set by an edit, cleared by a save and a load; an undo restores it and sets the session's modified flag
-	// from it
-	bool m_unk003;
+	CPostProcessData m_Data;
+	// AMNOTE: Parallel to m_Data.m_layers: true for a selected layer
+	CUtlVectorFixedGrowable< bool, 32 > m_Selection;
+	// AMNOTE: Set by an edit, cleared by a save and a load; an undo or redo restores it and sets the session's modified
+	// flag from it
+	bool m_bModified;
 };
 
-// AMNOTE: Incomplete class, it adds no virtual of its own. The constructor starts the document with one tone mapping layer
+// AMNOTE: Incomplete class, it adds no virtual of its own. The constructor starts the document with one tone mapping layer.
+// Writing the .vpost, once the layers serialise, ignores the result of the file write, clears m_Doc.m_bModified and the
+// session's modified flag, and asks the asset system to recompile the file. Reading one clears both histories and empties
+// m_Doc before it opens the file, so a failed read leaves an empty document; a successful one selects no layer and clears
+// both flags.
+// The methods below that open an undo step also set m_Doc.m_bModified and the session's modified flag. The indices
+// MoveLayers and SelectLayers take must be valid. Showing, hiding and renaming a layer and editing its parameters have no
+// method here
 class CPostProcessEditorSession : public CUndoableEditorSessionBase, public IBindTarget, public IUndoListener
 {
 public:
-	CPostProcessEditorApp *m_unk051;
-	// AMNOTE: The preview viewport, which is given the preview resource and the 32^3 texture
-	CQToolSceneWidgetAutoUpdate *m_unk052;
-	// AMNOTE: The 16^3 and 32^3 colour lookup volumes of the preview, made from the visible layers; m_unk055 and m_unk056
-	// are their textures
-	uint32 m_unk053[4096];
-	uint32 m_unk054[32768];
-	CStrongHandle< InfoForResourceTypeCTextureBase > m_unk055;
-	CStrongHandle< InfoForResourceTypeCTextureBase > m_unk056;
-	// AMNOTE: The preview's resource, filled from the visible layers
-	PostProcessingResource_t m_unk057;
-	CPostProcessDoc m_unk058;
+	// AMNOTE: The command of the "PostProcessEditorSession" bind context, the same as DeleteSelectedLayers
+	void Delete();
+	// AMNOTE: Inserts a new layer of nType at nIndex (clamped to the layer count), makes it the only selected one and
+	// updates the preview and the panels. With bUndo false there is no undo step and no modified flag. Returns NULL for
+	// an unknown type
+	CColorCorrectionLayer *AddLayer( LayerType_t nType, int nIndex, bool bUndo );
+	// AMNOTE: Removes the selected layers in one undo step and leaves nothing selected; does nothing without a selection
+	void DeleteSelectedLayers();
+	// AMNOTE: Gives each selected layer without a mask a new one, in one undo step, which is opened even when all have one;
+	// does nothing without a selection
+	void AddLayerMasks();
+	// AMNOTE: Removes the masks of the selected layers, in one undo step, which is opened even when none has one; does
+	// nothing without a selection
+	void DeleteLayerMasks();
+	// AMNOTE: Sets the opacity of the selected layers, clamped to 0..100, in one undo step, opened even without a selection
+	void SetLayerOpacity( int nPercent );
+	// AMNOTE: Reorders the layers in one undo step: order has one entry per layer, the old index of the layer that moves
+	// to that position. selection holds the new indices of the layers to select
+	void MoveLayers( const CUtlVector< int > &order, const CUtlVector< int > &selection );
+	// AMNOTE: Makes the layers of these indices the selection and, for the active session, updates the panels, which needs
+	// the main window. Does nothing when they already are the selection. With bUndo it is an undo step named "Select"
+	void SelectLayers( const CUtlVector< int > &indices, bool bUndo );
+	// AMNOTE: Puts the selected layers on the system clipboard as the KV3 text of a .vpost; does nothing without a selection
+	void CopyLayersToClipboard();
+	// AMNOTE: Inserts the layers of a .vpost text on the system clipboard at the top, in one undo step, and selects them.
+	// A pasted tone mapping, bloom, vignette or local contrast layer first removes a layer of its type. Does nothing when
+	// the clipboard has no text or it does not load
+	void PasteLayersFromClipboard();
+	// AMNOTE: Remakes the preview volumes, textures and resource from the layers; with bUpdatePanels, and when this is the
+	// active session, also the layer list and the layer settings, which needs the main window. Opens no undo step and
+	// leaves the modified flags alone
+	void UpdatePreview( bool bUpdatePanels );
+
+public:
+	CPostProcessEditorApp *m_pApp;
+	// AMNOTE: The preview viewport, which is given m_PreviewResource and m_hPreviewTexture32; NULL until the session has
+	// a window
+	CQToolSceneWidgetAutoUpdate *m_pPreviewWidget;
+	// AMNOTE: The 16^3 and 32^3 colour lookup volumes of the preview. Red runs fastest, then green, then blue: the entry
+	// of (r, g, b) is at r + dim * (g + dim * b). Its bytes in memory are red, green, blue and 255.
+	// They start as the identity, then each visible layer with an opacity above 0 is applied, from the last index to the
+	// first, weighted by its opacity and its mask
+	uint32 m_PreviewVolume16[4096];
+	uint32 m_PreviewVolume32[32768];
+	// AMNOTE: The textures of the two volumes
+	CStrongHandle< InfoForResourceTypeCTextureBase > m_hPreviewTexture16;
+	CStrongHandle< InfoForResourceTypeCTextureBase > m_hPreviewTexture32;
+	// AMNOTE: The parameters of the visible layers, the last of each type winning. m_bHasColorCorrection is true, the
+	// volume members are left empty: the preview takes the volume as a texture
+	PostProcessingResource_t m_PreviewResource;
+	CPostProcessDoc m_Doc;
 };
 
 #endif // POSTPROCESSEDITORSESSION_H
