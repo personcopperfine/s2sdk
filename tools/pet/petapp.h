@@ -26,17 +26,6 @@
 class CPetSession;
 class CQPetMainWnd;
 
-// A control point or a named parameter of a particle system
-struct ParticleParamID_t
-{
-	// AMNOTE: The control point's number, -1 for a named parameter
-	int m_nIndex;
-	// AMNOTE: 0 for a control point
-	uint32 m_nNameHash;
-	// AMNOTE: NULL for a control point
-	CGlobalSymbolCaseSensitive m_Name;
-};
-
 // AMNOTE: Stub, the engine's hash is not declared: its tables can be iterated, not searched or changed
 struct ParticleParamIDHashFunctor
 {
@@ -111,7 +100,7 @@ public:
 	CPetSession *m_pSession;
 };
 
-// AMNOTE: Incomplete class, only the document, the control points, the preview rates and the asset are known
+// AMNOTE: Incomplete class, only the document, the control points, the preview state and the asset are known
 class CPetSession : public CSimpleSharedWindowEditorSession, public IBindTarget
 {
 public:
@@ -123,7 +112,11 @@ public:
 public:
 	// AMNOTE: The event target that receives the session's events after its own (CPetApp::m_unk031)
 	void *m_unk031;
-	uint8 m_unk032[128];
+	// AMNOTE: The session's own event target, it receives its events first
+	uint8 m_unk032[72];
+	// AMNOTE: The session posts its events only while this is 0
+	int m_unk033;
+	uint8 m_unk034[52];
 	CPetDoc *m_pDoc;
 	uint8 m_unk131[40];
 	// AMNOTE: The control points and named parameters the effect uses, resynced on the tool's frame
@@ -131,19 +124,14 @@ public:
 	CPetControlPointValues *m_pControlPointValues;
 	// AMNOTE: The selected control point of the preview, its m_nIndex is -1 for none
 	ParticleParamID_t m_SelectedControlPoint;
-	CUtlString m_unk231;
-	CUtlString m_unk232;
-	CUtlString m_unk233;
-	CUtlString m_unk234;
+	// AMNOTE: The name of the document's selected control point configuration
+	CUtlString m_ConfigurationName;
+	// AMNOTE: The preview's models by PetControlPointValue_t::m_nEntityScope
+	CUtlString m_ScopeModels[3];
 	uint8 m_unk235[24];
 	CUtlVector< CUtlString > m_unk236;
-	// AMNOTE: The preview state starts here, a control point configuration's m_previewState is a copy of it
-	uint8 m_unk237[72];
-	// AMNOTE: Both rates of the preview start at 1.0. Writing one posts nothing: the preview doesn't pick it up until
-	// PetEvent_PreviewStateChanged_t is posted
-	float m_flPlaybackSpeed;
-	float m_flParticleSimulationRate;
-	uint8 m_unk331[32];
+	// AMNOTE: Writing a member posts nothing: the preview doesn't pick it up until PetEvent_PreviewStateChanged_t is posted
+	PetPreviewState_t m_PreviewState;
 	// AMNOTE: The document's asset; the preview compiles the document into it as an in-memory replacement (unk503)
 	IAsset *m_unk332;
 	uint8 m_unk333[136];

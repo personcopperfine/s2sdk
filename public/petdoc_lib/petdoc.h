@@ -10,6 +10,7 @@
 #pragma once
 #endif
 
+#include "mathlib/vector.h"
 #include "tier0/keyvalues3.h"
 #include "tier0/utlvector.h"
 #include "tier0/utlstring.h"
@@ -101,6 +102,71 @@ public:
 	KeyValues3 m_unk003;
 };
 
+// A control point or a named parameter of a particle system
+struct ParticleParamID_t
+{
+	// AMNOTE: The control point's number, -1 for a named parameter
+	int m_nIndex;
+	// AMNOTE: 0 for a control point
+	uint32 m_nNameHash;
+	// AMNOTE: NULL for a control point
+	CGlobalSymbolCaseSensitive m_Name;
+};
+
+// AMNOTE: Name not known. What a control point follows in the preview, an entry of a configuration's m_drivers
+struct PetControlPointDriver_t
+{
+	ParticleParamID_t m_iControlPoint;
+	// AMNOTE: A ParticleAttachment_t
+	int m_iAttachType;
+	CUtlString m_attachmentName;
+	Vector m_vecOffset;
+	QAngle m_angOffset;
+	// AMNOTE: "self", "parent" or "self_with_wearables"
+	CUtlString m_entityName;
+};
+
+struct ParticlePreviewBodyGroup_t
+{
+	CUtlString m_bodyGroupName;
+	int m_nValue;
+};
+
+// AMNOTE: Name not known. What the preview shows the system on. A session has one, a configuration's m_previewState is
+// a copy of it
+struct PetPreviewState_t
+{
+	CUtlString m_previewModel;
+	// AMNOTE: The low 16 bits are an economy item's definition index, bit 31 leaves its display set out
+	int m_nModSpecificData;
+	// AMNOTE: 0 none, 1 grid, 2 plane
+	int m_groundType;
+	CUtlString m_sequenceName;
+	int m_nFireParticleOnSequenceFrame;
+	CUtlString m_hitboxSetName;
+	CUtlString m_materialGroupName;
+	// AMNOTE: Only the body groups whose value isn't 0
+	CUtlVector< ParticlePreviewBodyGroup_t > m_vecBodyGroups;
+	float m_flPlaybackSpeed;
+	float m_flParticleSimulationRate;
+	bool m_bShouldDrawHitboxes;
+	bool m_bShouldDrawAttachments;
+	bool m_bShouldDrawAttachmentNames;
+	bool m_bShouldDrawControlPointAxes;
+	bool m_bAnimationNonLooping;
+	bool m_bSequenceNameIsAnimClipPath;
+	Vector m_vecPreviewGravity;
+	Vector m_vecPreviewWind;
+};
+
+// AMNOTE: Name not known. An entry of the table's m_controlPointConfigurations
+struct PetControlPointConfiguration_t
+{
+	CUtlString m_name;
+	CUtlVector< PetControlPointDriver_t > m_drivers;
+	PetPreviewState_t m_previewState;
+};
+
 // AMNOTE: The particle system the document edits: its table holds the system's own properties, its nodes and
 // control point configurations are kept apart and written back into it on save
 class CPetRootNode : public CBasePetNode
@@ -109,8 +175,7 @@ public:
 	// AMNOTE: The nodes by kind (CBasePetNode::unk021), the file's m_PreEmissionOperators, m_Emitters,
 	// m_Initializers, m_Operators, m_ForceGenerators, m_Constraints, m_Renderers, m_Children and m_NamedValueLocals
 	CUtlVector< CBasePetNode * > m_unk011[9];
-	// AMNOTE: Pointers to 144-byte records read from and written to the table's m_controlPointConfigurations
-	CUtlVector< void * > m_controlPointConfigurations;
+	CUtlVector< PetControlPointConfiguration_t * > m_controlPointConfigurations;
 };
 
 // AMNOTE: A child system of the root's m_Children: its table is a ParticleChildrenInfo_t (m_ChildRef, m_flDelay, ...)
