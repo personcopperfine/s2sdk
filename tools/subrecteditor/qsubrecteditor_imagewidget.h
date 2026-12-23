@@ -14,21 +14,6 @@
 
 class QPoint;
 
-// AMNOTE: Placeholder name; how a selecting input changes the selection, from the held modifiers. The value is also
-// the index of the cursor shown
-enum SubrectEditorSelectionMode_t : int
-{
-	SUBRECT_EDITOR_SELECTION_REPLACE = 1,
-	SUBRECT_EDITOR_SELECTION_ADD = 2,
-	SUBRECT_EDITOR_SELECTION_REMOVE = 3,
-	// AMNOTE: Both the add and the remove modifier
-	SUBRECT_EDITOR_SELECTION_TOGGLE = 4,
-	// AMNOTE: Replaces the selection only with a rectangle that is not selected yet; the widget does not set it
-	SUBRECT_EDITOR_SELECTION_REPLACE_UNSELECTED = 5,
-	// AMNOTE: Adjust mode or its modifier; SelectUnderCursor selects nothing in it
-	SUBRECT_EDITOR_SELECTION_ADJUST = 6,
-};
-
 // AMNOTE: Placeholder name; the state of a Drag or AdjustDrag
 enum SubrectEditorDragState_t : int
 {
