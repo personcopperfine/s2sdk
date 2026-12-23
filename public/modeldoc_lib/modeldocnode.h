@@ -77,6 +77,14 @@ public:
 	virtual void unk211( void *pUnk ) {}
 
 public:
+	// AMNOTE: The atom's attribute of the key pszKey, compared with case; NULL when it has none or pszKey is NULL. The
+	// attribute is borrowed
+	IBaseToolAttr *unk212( const char *pszKey );
+	// AMNOTE: Writes the value text of the attribute pszKey into pText; false, with pText cleared, when there is no such
+	// attribute or it has no value interface
+	bool unk213( const char *pszKey, CUtlString *pText );
+
+public:
 	// AMNOTE: Owned, destroyed with the atom: the helpers unk211 adds
 	CUtlVector< void * > m_unk001;
 	int m_unk002;
@@ -92,6 +100,13 @@ public:
 // Incomplete struct, only the names, the base, the namespace and the flags are known
 struct CModelDocNodeType
 {
+	// AMNOTE: Whether this type or one of its base types is among the parents pChildType allows. Changes nothing; m_unk1016
+	// accepts a child without it
+	bool unk001( const CModelDocNodeType *pChildType ) const;
+	// AMNOTE: The types a node of pType can be replaced with: concrete, allowed in the document and with an m_unk1011 string in
+	// common. Whether the node's parent allows them is not checked
+	static void unk002( CModelDoc *pDoc, const CModelDocNodeType *pType, CUtlVector< const CModelDocNodeType * > *pTypes );
+
 	// The _class name of the type
 	CToolNodeTypeName m_Name;
 	CToolNodeTypeName m_BaseName;
@@ -111,6 +126,7 @@ struct CModelDocNodeType
 	// AMNOTE: The add menu labels, "Add %1" and "Add %1..." by default
 	const char *m_unk109;
 	const char *m_unk1010;
+	// AMNOTE: The groups of types that can replace each other
 	CUtlVector< const char * > m_unk1011;
 	int m_unk1012;
 	bool m_unk1013;
@@ -128,7 +144,20 @@ struct CModelDocNodeType
 	uint8 m_unk1023[64];
 	// AMNOTE: Whether the type is allowed in a document, per document sub type
 	bool m_unk1024[4];
+	// AMNOTE: 1: a document holds at most one node of the type, which has no name (the lists under the root); 2: CreateNode never
+	// makes one. The functions that copy a node do not check that a child could be created: one of these below it crashes
 	int m_unk1025;
+};
+
+// A button of a node, as the node editor shows it
+struct ModelDocNodeButtonUnk_t
+{
+	// AMNOTE: The title, the help and the icon
+	CUtlString m_unk001;
+	CUtlString m_unk002;
+	CUtlString m_unk003;
+	// AMNOTE: Which button it is for unk122
+	int m_unk004;
 };
 
 // AMNOTE: Incomplete class, only the document, the tree, the name, the note and the disabled flag are known
@@ -140,8 +169,9 @@ public:
 	virtual CToolNodeTypeName unk022() = 0;
 	// AMNOTE: m_unk104 and m_unk1025 of unk021()
 	virtual int unk023() = 0;
+	// AMNOTE: 1 for a node that is never removed or replaced (a container list)
 	virtual int unk024() = 0;
-	// AMNOTE: Whether the node's type is name: the tokens are compared
+	// AMNOTE: Whether the node's type is name or derives from it: the tokens are compared
 	virtual bool unk025( const CToolNodeTypeName &name ) = 0;
 	virtual void unk026( void *pUnk, int nUnk ) = 0;
 	virtual void unk027( void *pUnk ) = 0;
@@ -156,8 +186,11 @@ public:
 	virtual bool unk0213() = 0;
 	// Records the node for undo and sets m_bDisabled
 	virtual void SetDisabled( bool bDisabled ) = 0;
-	virtual void unk121( void *pUnk ) = 0;
-	virtual bool unk122( void *pUnk ) = 0;
+	// AMNOTE: Fills pButtons with the node's own buttons. Ten classes have some
+	virtual void unk121( CUtlVector< ModelDocNodeButtonUnk_t > *pButtons ) = 0;
+	// AMNOTE: Presses one of them; only its m_unk004 is read. False when the node does nothing for it: the node editor then
+	// does the work itself, or there was nothing to do. One that changes the node opens an undo step of its own
+	virtual bool unk122( const ModelDocNodeButtonUnk_t *pButton ) = 0;
 	virtual bool unk123( const void *pUnk ) = 0;
 	// Whether pChild can be added under this node; false, with the reason in pError when it is not NULL, when pChild is
 	// this node or one of its ancestors or its type does not allow this node's type as its parent. A folder asks its
@@ -192,6 +225,7 @@ public:
 	virtual bool unk2219() = 0;
 	// AMNOTE: Copies the note and, by nFlags, more of pSource into this node
 	virtual void unk2220( CModelDocNode *pSource, int nFlags ) = 0;
+	// AMNOTE: Copies the attributes both types have, for a node that replaces pSource
 	virtual void unk2221( CModelDocNode *pSource, void *pUnk ) = 0;
 	virtual bool unk2222() = 0;
 	virtual bool unk2223( CUtlString *pUnk ) = 0;
@@ -219,7 +253,8 @@ public:
 	CModelDoc *m_pDocument;
 	CModelDocNode *m_pParent;
 	uint8 m_unk101[8];
-	// AMNOTE: unk223 returns the pointer this object holds at m_pDocument's offset
+	// AMNOTE: The node this one shows, in a prefab's own document; NULL for a node of this document. A change to this node is
+	// made in that document, and a save of the model writes the prefab's file too. unk223 returns its document
 	void *m_unk102;
 	uint8 m_unk103[16];
 	CUtlVector< CModelDocNode * > m_Children;
@@ -228,6 +263,121 @@ public:
 	CUtlString m_Name;
 	bool m_bDisabled;
 	CUtlString m_Note;
+};
+
+// An ordered set of nodes
+class CModelDocNodeSet
+{
+public:
+	virtual ~CModelDocNodeSet() = 0;
+
+public:
+	CUtlVector< CModelDocNode * > m_Nodes;
+	// AMNOTE: The map from node to index. The document functions that take a set read m_Nodes only
+	uint8 m_unk001[40];
+};
+
+// AMNOTE: Placeholder name, the binary has none: a class a game data or animation event node can have, as the editor's
+// type picker lists it
+struct ModelDocSubtypeUnk_t
+{
+	CUtlString m_Name;
+	CUtlString m_DisplayName;
+	CUtlString m_unk001;
+	CUtlString m_Help;
+	uint8 m_unk002[16];
+};
+
+// The game data node: its class is one of the engine's game data classes
+class CModelDocGenericGameData : public CModelDocNode
+{
+public:
+	// AMNOTE: Records the node for undo and changes its class, carrying over the values both classes have. Does not check
+	// that the class exists; the result says nothing about it
+	bool unk031( const char *pszClass );
+	// AMNOTE: The classes the editor's type picker lists for it
+	static void unk032( CUtlVector< ModelDocSubtypeUnk_t > *pSubtypes );
+
+public:
+	// AMNOTE: The class, game_class in the document's text; no attribute holds it
+	CUtlString m_unk031;
+};
+
+// The break command node, a game data node of the engine's break command classes
+class CModelDocBreakCommand : public CModelDocGenericGameData
+{
+public:
+	static void unk041( CUtlVector< ModelDocSubtypeUnk_t > *pSubtypes );
+};
+
+// The animation event node: its class is one of the engine's animation event classes
+class CModelDocAnimEvent : public CModelDocNode
+{
+public:
+	// AMNOTE: As CModelDocGenericGameData::unk031
+	void unk031( const char *pszClass );
+	// AMNOTE: The classes the editor's type picker lists for it, without the deprecated ones
+	static void unk032( CUtlVector< ModelDocSubtypeUnk_t > *pSubtypes );
+};
+
+// AMNOTE: Placeholder name, the binary has none: a weak reference to an atom, the values of its m_unk004, m_unk005 and
+// m_unk006; -1, -1 and NULL for no atom
+struct ModelDocAtomHandleUnk_t
+{
+	int m_unk001;
+	int m_unk002;
+	void *m_unk003;
+};
+
+// AMNOTE: Placeholder name, the binary has none: an entry of a selection set
+struct ModelDocSelectionUnk_t
+{
+	// AMNOTE: The node of the entry; NULL when m_unk001 is not 0, the handle is stale or its atom is not a node. Does not
+	// check that the node is in a given document
+	CModelDocNode *unk001() const;
+
+	// AMNOTE: The kind of the entry, 0 for a node; the other values are not known
+	uint32 m_unk001;
+	ModelDocAtomHandleUnk_t m_unk002;
+	uint8 m_unk003[16];
+};
+
+// AMNOTE: Incomplete class, only the entries, the entries added and removed and the update depth are known
+class CModelDocSelectionSet : public CModelDocNode
+{
+public:
+	// AMNOTE: True for the primary selection set
+	virtual bool unk031() = 0;
+
+	// AMNOTE: Changes the selection by the nodes; nMode 1 replaces it, 2 adds, 3 removes, 4 toggles, 5 replaces unless all
+	// the nodes are already selected. Records the set for undo and posts the selection events during the call. Does not check
+	// that the nodes are in the set's document
+	bool unk032( CModelDocNode *const *ppNodes, int nCount, int nMode );
+
+	// AMNOTE: The bracket of an update (m_unk027): the changes between the two calls are posted once, by the last unk034. bRecord
+	// records the set for undo when it opens the outermost one. The editor removes selected nodes inside one: posted while the old
+	// nodes go, its property panel keeps a freed node
+	void unk033( bool bRecord );
+	void unk034();
+
+public:
+	// AMNOTE: The selected entries
+	CUtlVector< ModelDocSelectionUnk_t > m_unk021;
+	uint8 m_unk022[32];
+	// AMNOTE: Added since the last notification
+	CUtlVector< ModelDocSelectionUnk_t > m_unk023;
+	uint8 m_unk024[32];
+	// AMNOTE: Removed since the last notification
+	CUtlVector< ModelDocSelectionUnk_t > m_unk025;
+	uint8 m_unk026[32];
+	// AMNOTE: The update depth: the set is recorded for undo when it leaves 0, the changes are posted when it returns to 0
+	int m_unk027;
+	void *m_unk028;
+};
+
+// The set of the document's selection that the editor shows
+class CModelDocPrimarySelectionSet : public CModelDocSelectionSet
+{
 };
 
 #endif // MODELDOCNODE_H

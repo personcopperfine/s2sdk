@@ -24,6 +24,39 @@ class IToolAttr_Table;
 class IToolAttr_Value;
 class CToolEditContextQuery_Base;
 
+// A choice of an attribute's value, IToolAttr_Value::unk003 fills a vector of them
+struct ToolAttrGenericChoice_t
+{
+	// AMNOTE: The value's text, what IToolAttr_Value::unk001 takes
+	CUtlString m_unk001;
+	// AMNOTE: The name the row shows
+	CUtlString m_unk002;
+	// AMNOTE: A second text the list of choices keeps for the choice
+	CUtlString m_unk003;
+	// AMNOTE: The description, shown as a tooltip
+	CUtlString m_unk004;
+	// AMNOTE: The value of a schema enum's choice
+	uint64 m_unk005;
+	// AMNOTE: A colour, 0 is none
+	uint32 m_unk006;
+	// AMNOTE: The order in the list, higher first
+	int m_unk007;
+};
+
+// A type of the items of an array, IToolAttr_Array::unk0010 fills a vector of them
+struct ToolAttrItemTypeUnk_t
+{
+	// AMNOTE: The name of the item's class
+	KeyValues3 m_unk001;
+	// AMNOTE: The name of the type
+	CUtlString m_unk002;
+	CUtlString m_unk003;
+	// AMNOTE: The description
+	CUtlString m_unk004;
+	uint64 m_unk005;
+	uint64 m_unk006;
+};
+
 // An object with an attribute table, the target the property editors show
 class HToolAttrTableInstance
 {
@@ -54,6 +87,50 @@ public:
 	virtual void unk0011( const HToolAttrTableInstance &key, void *pUnk ) = 0;
 };
 
+// The value of one attribute, the target is the object it is read from or written to
+abstract_class IToolAttr_Value
+{
+public:
+	// Sets the value from pszText. AMNOTE: True when a value was stored; text that does not parse stores a default.
+	// nModify is a PropEdModifyType_t, an int here because its header includes this one
+	virtual bool unk001( HToolAttrTableInstance target, const char *pszText, int nModify ) = 0;
+	// AMNOTE: Writes the value's text into pText
+	virtual void unk002( HToolAttrTableInstance target, CUtlString *pText ) = 0;
+	// AMNOTE: The choices; pSource resolves named lists
+	virtual bool unk003( void *pSource, HToolAttrTableInstance target, CUtlVector< ToolAttrGenericChoice_t > *pChoices ) = 0;
+	// AMNOTE: The int range (min, max), NULL when it has none
+	virtual void *unk004() = 0;
+	// AMNOTE: The float range (min, max), NULL when it has none
+	virtual void *unk005() = 0;
+};
+
+// The elements of an array attribute. AMNOTE: Nothing checks the indices, a bad one corrupts memory
+abstract_class IToolAttr_Array
+{
+public:
+	// AMNOTE: The number of elements
+	virtual int unk001( HToolAttrTableInstance target ) = 0;
+	// AMNOTE: The attribute of the element at nIndex, owned by the array attribute
+	virtual IBaseToolAttr *unk002( HToolAttrTableInstance target, int nIndex ) = 0;
+	// AMNOTE: Inserts a default element before nIndex and returns its attribute
+	virtual IBaseToolAttr *unk003( HToolAttrTableInstance target, int nIndex ) = 0;
+	// AMNOTE: Removes nCount elements from nStart
+	virtual void unk004( HToolAttrTableInstance target, int nStart, int nCount ) = 0;
+	// AMNOTE: Swaps two elements
+	virtual void unk005( HToolAttrTableInstance target, int nIndexA, int nIndexB ) = 0;
+	// AMNOTE: unk006 to unk009: the arguments are not proven
+	virtual void unk006() = 0;
+	virtual void unk007() = 0;
+	virtual void unk008() = 0;
+	virtual void unk009() = 0;
+	// AMNOTE: Appends the item types to pTypes, false when the items have no list of types
+	virtual bool unk0010( HToolAttrTableInstance target, CUtlVector< ToolAttrItemTypeUnk_t > *pTypes ) = 0;
+	// AMNOTE: Inserts an item of a type of unk0010 before nIndex and returns its attribute
+	virtual IBaseToolAttr *unk0011( HToolAttrTableInstance target, int nIndex, const ToolAttrItemTypeUnk_t &type ) = 0;
+	// AMNOTE: 0 a plain insert, 1 the items have a constructor but no list of types, 2 they have a list of item types
+	virtual int unk0012() = 0;
+};
+
 // An attribute of an attribute table, what a property editor row shows and edits
 // AMNOTE: The target is the object the attribute is read from or written to
 abstract_class IBaseToolAttr
@@ -69,7 +146,9 @@ public:
 	virtual const char *unk103() { return ""; }
 	// AMNOTE: The second string unk1022 returns. No call site found, the arguments are not proven
 	virtual const char *unk104() { return ""; }
-	// AMNOTE: The attribute's type: 3 a float, 13 an array (unk1010), 14 a table (unk1011), 15 a map (unk1014)
+	// AMNOTE: The attribute's type: 0 bool, 1 an integer or an enum without names, 3 float, 4 Vector or DegreeEuler,
+	// 5 Vector2D, 6 Vector4D, 7 QAngle, 9 Color, 11 a string, a symbol or an enum with names, 13 an array (unk1010),
+	// 14 a table (unk1011), 15 a map (unk1014), 18 a piecewise curve or a range
 	virtual int unk105( HToolAttrTableInstance target ) = 0;
 	// AMNOTE: When this is 8, unk107 gives a name
 	virtual int unk106( HToolAttrTableInstance target ) { return 0; }
@@ -91,7 +170,7 @@ public:
 	virtual IToolAttr_Map *unk1014( HToolAttrTableInstance target ) { return nullptr; }
 	// AMNOTE: Returns NULL in every class; no call site found, the arguments and the return type are not proven
 	virtual void *unk1015() { return nullptr; }
-	// AMNOTE: False makes the row read-only
+	// AMNOTE: False makes the row read-only; a write would then call a missing setter
 	virtual bool unk1016( HToolAttrTableInstance target ) { return true; }
 	virtual bool unk1017( HToolAttrTableInstance target ) { return false; }
 	// AMNOTE: True hides the row
@@ -122,6 +201,7 @@ public:
 	virtual bool unk1033( HToolAttrTableInstance target, bool *pUnk ) { *pUnk = false; return false; }
 	// AMNOTE: Resets the value to its default, the row's "reset_attr" command
 	virtual bool unk1034( HToolAttrTableInstance target ) { return false; }
+	// AMNOTE: Overwrites the default every node of the class shares with the target's value; not a read
 	virtual bool unk1035( HToolAttrTableInstance target ) { return false; }
 	// AMNOTE: Copies the attribute's value from source to target
 	virtual bool unk1036( HToolAttrTableInstance source, HToolAttrTableInstance target ) { return false; }
@@ -160,13 +240,43 @@ public:
 	virtual int unk006() = 0;
 };
 
+// AMNOTE: Name not known. A member of a schema class as the tools' game data library describes it
+struct FGDSchemaField_t
+{
+	uint64 m_unk001;
+	CUtlString m_Name;
+	// AMNOTE: "MPropertyFriendlyName"
+	CUtlString m_FriendlyName;
+	uint64 m_unk002;
+	// AMNOTE: 68 for a type with an editor of its own ("MPropertyCustomEditor"), whose name is the "editor" of
+	// m_Metadata
+	int m_nType;
+	CUtlVector< int > m_unk003;
+	// AMNOTE: The type's name for a type the library does not know. The library leaves it empty for type 68, although
+	// the particle editor's "Convert Control Point to Variable" looks for the editor's name here
+	CUtlString m_TypeName;
+	uint8 m_unk101[40];
+	KeyValues3 m_Metadata;
+};
+
+// AMNOTE: Name not known, incomplete. A schema class as the tools' game data library describes it, one per class
+struct FGDSchemaClass_t
+{
+	uint8 m_unk101[24];
+	CUtlString m_Name;
+	uint8 m_unk102[16];
+	// AMNOTE: Those of the base classes included
+	CUtlVector< FGDSchemaField_t * > m_Fields;
+};
+
 // AMNOTE: Document object stored as KeyValues3 and described by a schema class
 class CBaseKV3DataWithFGDClass : public IToolAttr_Table
 {
 public:
 	virtual ~CBaseKV3DataWithFGDClass() = 0;
 	virtual void *unk111() = 0;
-	virtual void *unk112() = 0;
+	// AMNOTE: The class it is described by
+	virtual FGDSchemaClass_t *unk112() = 0;
 	virtual KeyValues3 *unk113() = 0;
 	// AMNOTE: Like unk113, for a change: notifies the document first
 	virtual KeyValues3 *unk114() = 0;
