@@ -40,37 +40,45 @@ public:
 
 	virtual bool unk101() = 0;
 	virtual void unk102( bool bUnk ) = 0;
+	// AMNOTE: The meshes go into the scene; ModelDoc's "Skeleton Only" export clears it
 	virtual bool unk103() = 0;
 	virtual void unk104( bool bUnk ) = 0;
+	// AMNOTE: The meshes get their materials, "Export Materials"
 	virtual bool unk105() = 0;
 	virtual void unk106( bool bUnk ) = 0;
 	virtual bool unk107() = 0;
 	virtual void unk108( bool bUnk ) = 0;
+	// AMNOTE: The textures of the materials are embedded in the file, "Embed Textures"
 	virtual bool unk109() = 0;
 	virtual void unk1010( bool bUnk ) = 0;
-	// AMNOTE: 2 while unk1014 holds a scale; 0 by default
+	// AMNOTE: 0 (the default) multiplies by 2.54, 1 leaves the size as it is, 2 multiplies by unk1014's scale: "Inches",
+	// "Centimeters" and "Custom Scale Factor" in the export dialog
 	virtual int unk1011() = 0;
 	virtual void unk1012( int nUnk ) = 0;
 	// AMNOTE: The scale unk1014 stored while unk1011 returns 2, otherwise 1.0
 	virtual float unk1013() = 0;
-	// AMNOTE: A scale other than 0 also sets unk1012( 2 )
+	// AMNOTE: A scale other than 0 also sets unk1012( 2 ): ModelDoc and the asset browser call this after unk1012 whatever the
+	// units are, so their "Units" have no effect while the custom scale is not 0
 	virtual void unk1014( float flScale ) = 0;
+	// AMNOTE: The LODs to export, a bit for each; ModelDoc and the asset browser pass a single one, 1 << n
 	virtual uint8 unk1015() = 0;
-	// AMNOTE: The asset browser passes a single bit, 1 << n
 	virtual void unk1016( uint8 nUnk ) = 0;
 	virtual uint64 unk1017() = 0;
 	virtual void unk1018( uint64 nUnk ) = 0;
 	virtual int unk1019() = 0;
 	// AMNOTE: Values below -1 are stored as -1
 	virtual void unk1020( int nUnk ) = 0;
+	// AMNOTE: The file is written as binary, not as text
 	virtual bool unk1021() = 0;
 	virtual void unk1022( bool bUnk ) = 0;
+	// AMNOTE: The scale of the model's ModelDoc_ScaleAndMirror is taken out of the skeleton, "Inverse ModelDoc Scale"
 	virtual bool unk1023() = 0;
 	virtual void unk1024( bool bUnk ) = 0;
-	// AMNOTE: Adds a filter: with nMode 0 a value matches when it has every bit of nValue set, with 1 when it equals nValue
-	virtual void unk1025( int nValue, int nMode ) = 0;
-	// AMNOTE: Whether nValue matches any filter unk1025 added
-	virtual bool unk1026( int nValue ) = 0;
+	// AMNOTE: Leaves out the bones whose flags match, and their children: with nMode 0 a bone matches when it has every flag of
+	// nFlags, with 1 when it has exactly those
+	virtual void unk1025( int nFlags, int nMode ) = 0;
+	// AMNOTE: Whether the bone flags nFlags match any filter unk1025 added
+	virtual bool unk1026( int nFlags ) = 0;
 	// AMNOTE: Stores the string IExportSystem::CreateExportModel or CreateExportAnim was given
 	virtual void unk1027( const char *pszName ) = 0;
 	// AMNOTE: Returns the string unk1027 stored, "" when there is none
@@ -129,7 +137,7 @@ public:
 	virtual bool unk012( CUtlBuffer &buf, const char *pFileName, const char *pPathID, IErrorListener *pErrorListener ) = 0;
 	// AMNOTE: Converts the sequence nSequence of hModel; false for a NULL hModel or an invalid sequence. pUnk is
 	// optional, a CUtlVector of 4-byte values (one per value the sequence's animation takes) whose type is not
-	// known. A DMX export converts one sequence at most
+	// known. bUnk is "export_apply_extracted_motion" in ModelDoc. A DMX export converts one sequence at most
 	virtual bool unk013( HModel hModel, int nSequence, const void *pUnk, bool bUnk, CUtlString *pError ) = 0;
 	// AMNOTE: Writes the export to pFileName in pPathID, as FBX or as DMX
 	virtual bool unk014( const char *pFileName, const char *pPathID, CUtlString *pError ) = 0;
