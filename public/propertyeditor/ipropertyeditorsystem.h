@@ -25,7 +25,6 @@ class IPropertyAttributeEditorFactory;
 class IPropertyCustomCommandFactory;
 class IPropertyEditDomain;
 class IPropertyEditor;
-struct PropEdSpecificAttr_t;
 struct ToolAttrGenericChoice_t;
 
 // How an edit reaches the domain: once, or as a drag that begins, continues and ends
@@ -39,12 +38,88 @@ enum PropEdModifyType_t
 	PROPEDMODIFY_END_INCREMENTAL,
 };
 
-// AMNOTE: An attribute of a target; the first member of PropEdSpecificAttr_t
+// AMNOTE: An attribute of a target
 struct PropEdAttrUnk_t
 {
 	// AMNOTE: The target
 	HToolAttrTableInstance m_unk001;
 	const IBaseToolAttr *m_unk002;
+};
+
+// AMNOTE: Answers the names a metadata expression ("suppress_expr", "readonly_expr") uses and the target has no attribute for,
+// such as "mod". The editor's row items implement it: they ask the rows above, then IPropertyEditDomain::unk501. A name it does
+// not answer counts as its own text, as an enumerator does
+abstract_class IPropEdExpressionGlobalsUnk
+{
+public:
+	virtual bool unk001( const char *pszName, KeyValues3 *pValue ) = 0;
+};
+
+// AMNOTE: What the editor shows for an attribute, filled by IPropertyEditDomain::unk106, which writes only what applies:
+// the editor clears it first (m_unk010 to -1, m_unk027 to true). For a hidden row only m_unk012 and m_unk021 are filled
+struct PropEdAttrInfoUnk_t
+{
+	// AMNOTE: The type, IPropertyEditDomain::unk105
+	int m_unk001;
+	// AMNOTE: 1 the value has a range (m_unk005 to m_unk008), 2 and 3 a list of choices
+	int m_unk002;
+	// AMNOTE: The array indices that lead to the element, the path the editor calls the domain with
+	CUtlVector< int > m_unk003;
+	// AMNOTE: One entry per array the attribute is nested in, 1 when its IToolAttr_Array::unk007 is false
+	CUtlVector< int > m_unk004;
+	// AMNOTE: The minimum and the maximum of the range, an int or a float by the type, and what follows them
+	uint32 m_unk005;
+	uint32 m_unk006;
+	uint32 m_unk007;
+	bool m_unk008;
+	// AMNOTE: IBaseToolAttr::unk1027
+	bool m_unk009;
+	int m_unk010;
+	// AMNOTE: IBaseToolAttr::unk1025; -10000 for a value the class does not expect
+	int m_unk011;
+	// AMNOTE: The attribute's name, and the name the row shows
+	CUtlString m_unk012;
+	CUtlString m_unk013;
+	// AMNOTE: A colour for the row, 0 is none
+	uint32 m_unk014;
+	// AMNOTE: IBaseToolAttr::unk1044
+	CUtlString m_unk015;
+	// AMNOTE: IBaseToolAttr::unk1017
+	bool m_unk016;
+	// AMNOTE: The value is not the default
+	bool m_unk017;
+	// AMNOTE: IBaseToolAttr::unk1020 is 1
+	bool m_unk018;
+	// AMNOTE: CToolAttrPropertyDomain::unk012
+	bool m_unk019;
+	// AMNOTE: The row is read-only: by the attribute, by the domain or by the metadata's "readonly_expr"
+	bool m_unk020;
+	// AMNOTE: The row is hidden: by IBaseToolAttr::unk1018 or by the metadata's "suppress_expr", evaluated on the target's values
+	bool m_unk021;
+	// AMNOTE: IBaseToolAttr::unk1021
+	CUtlString m_unk022;
+	// AMNOTE: The row's commands
+	CUtlVector< ToolAttrCommandUnk_t > m_unk023;
+	// AMNOTE: The two strings the help text is looked up with, IBaseToolAttr::unk1022
+	CUtlString m_unk024;
+	CUtlString m_unk025;
+	bool m_unk026;
+	// AMNOTE: IBaseToolAttr::unk1028
+	bool m_unk027;
+	// AMNOTE: IBaseToolAttr::unk1026
+	bool m_unk028;
+	bool m_unk029;
+	// AMNOTE: 1 with the metadata's "propattr_flatten_into_parent_row"; its stretch factor, and whether the label is kept
+	int m_unk030;
+	int m_unk031;
+	bool m_unk032;
+};
+
+// AMNOTE: An attribute and what the editor shows for it
+struct PropEdSpecificAttr_t
+{
+	PropEdAttrUnk_t m_unk001;
+	PropEdAttrInfoUnk_t m_unk002;
 };
 
 // AMNOTE: An attribute and the array indices that lead to the element below it
@@ -113,8 +188,9 @@ public:
 	virtual void unk104( const HToolAttrTableInstance &target, CUtlVector< PropEdAttrUnk_t > *pAttrs ) = 0;
 	// AMNOTE: The attribute's type, which picks its editor when nothing else does
 	virtual int unk105( const PropEdAttrUnk_t &attr ) = 0;
-	// AMNOTE: Fills the 184 bytes that follow the attribute in PropEdSpecificAttr_t: type, name, editor and commands
-	virtual bool unk106( const PropEdAttrUnk_t &attr, const CUtlVector< int > &nPath, void *pInfo ) = 0;
+	// AMNOTE: What the editor shows for the attribute: its type, name, editor and commands, and whether the row is hidden.
+	// pGlobals can be NULL
+	virtual bool unk106( const PropEdAttrUnk_t &attr, IPropEdExpressionGlobalsUnk *pGlobals, PropEdAttrInfoUnk_t *pInfo ) = 0;
 
 	// An edit of nAttrs attributes begins; the domain makes the undo label from pszDisplayName when bUndo is set
 	virtual void BeginModify( const PropEdAttrUnk_t *pAttrs, int nAttrs, const char *pszDisplayName, PropEdModifyType_t nType, bool bUndo ) = 0;
