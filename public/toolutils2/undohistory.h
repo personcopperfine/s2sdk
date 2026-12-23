@@ -90,6 +90,14 @@ public:
 	// AMNOTE: A step can be undone
 	virtual bool HasEntries() = 0;
 
+	// AMNOTE: Placeholder name; appends a step labelled pszLabel (up to 127 characters) and empties the redo history.
+	// Nothing closes a step: the next one ends it. Returns false, and does nothing, while m_bBeginningStep is set or
+	// m_nScopeDepth is not 0, and true also when the history records nothing. The editors pass no merge data
+	bool BeginStep( const char *pszLabel, void *pMergeData = NULL );
+	// AMNOTE: Placeholder name; stores a copy of pUndoable in the last step, opening an unnamed step when there is none;
+	// undoing the step restores it. Call it before changing pUndoable
+	void KeepState( IUndoable *pUndoable );
+
 public:
 	CUtlVector< UndoGroup_t * > m_unk001;
 	uint8 m_unk002[88];
@@ -97,7 +105,12 @@ public:
 	IUndoDoc *m_pDoc;
 	// AMNOTE: The history that receives the undone steps (the redo history of the undo history and back)
 	CUndoHistory *m_pPartner;
-	uint8 m_unk101[1064];
+	uint8 m_unk101[9];
+	// AMNOTE: Set while a step is being opened; no other one is opened meanwhile
+	bool m_bBeginningStep;
+	// AMNOTE: While above 0 no new step is opened
+	int m_nScopeDepth;
+	uint8 m_unk201[1048];
 };
 
 #endif // UNDOHISTORY_H
