@@ -11,17 +11,34 @@
 #endif
 
 #include "tier0/platform.h"
+#include "tier0/utlstring.h"
+#include "tier0/utlvector.h"
 #include "toolutils2/baseeditorapp.h"
 #include "subrecteditor/subrecteditor_session.h"
+
+// AMNOTE: Placeholder name; an entry of "RectangleFilePreferences" in the tool settings
+struct RectangleFilePreference_t
+{
+	// AMNOTE: The .rect file
+	CUtlString m_FileName;
+	CUtlString m_PreviewMaterial;
+};
 
 // AMNOTE: Incomplete class, it adds no virtual of its own
 class CSubrectEditorApp : public CBaseEditorSeparateWindowApp
 {
 public:
-	// AMNOTE: The event target the sessions post their events to after their own (CSubrectEditorSession::m_unk022)
-	void *m_unk021;
-	// AMNOTE: A CUtlVector of the preview material of each file: pairs of CUtlString, the .rect path and the material path
-	uint8 m_unk022[24];
+	// AMNOTE: The command of the "SubrectEditorApp" bind context: opens an untitled session
+	void NewEditorWindow();
+	// AMNOTE: Stores the material of a file and moves the file to the front of m_RectangleFilePreferences; an empty file
+	// name is ignored
+	void RememberPreviewMaterial( const char *pszFileName, const char *pszMaterial );
+
+public:
+	// AMNOTE: The root event target of the sessions and their documents
+	ToolEventTarget_t *m_pEventTarget;
+	// AMNOTE: Most recently set first; the first 100 are saved
+	CUtlVector< RectangleFilePreference_t > m_RectangleFilePreferences;
 };
 
 #endif // SUBRECTEDITOR_APP_H

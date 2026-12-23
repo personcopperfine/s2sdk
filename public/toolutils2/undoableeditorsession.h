@@ -36,9 +36,9 @@ public:
 	virtual void unk036() = 0;
 
 public:
-	// AMNOTE: 50 steps in the post-processing editor; the redo history is its partner
+	// AMNOTE: 50 steps in the post-processing editor; m_pRedoHistory is its partner
 	CUndoHistory *m_pUndoHistory;
-	CUndoHistory *m_unk131;
+	CUndoHistory *m_pRedoHistory;
 };
 
 // AMNOTE: Adds nothing to its base
@@ -51,6 +51,11 @@ class CUndoableEditorSessionBase : public CUndoableEditorSessionCommon< CSimpleS
 template < class TSession, class TMainWnd >
 class CEditorAppWithUndo : public CSimpleEditorSharedWindowApp< TSession, TMainWnd >, public IUndoListener
 {
+public:
+	// AMNOTE: Undoes or redoes one step of the active session; beeps when there is no session, its unk031 refuses or the
+	// history has no step
+	void Undo();
+	void Redo();
 };
 
 #endif // UNDOABLEEDITORSESSION_H
