@@ -57,6 +57,36 @@ struct ToolAttrItemTypeUnk_t
 	uint64 m_unk006;
 };
 
+// A command of an attribute's row, IBaseToolAttr::unk1037 fills a vector of them
+struct ToolAttrCommandUnk_t
+{
+	// AMNOTE: The command, what IPropertyEditDomain::ExecuteAttributeCommand takes, such as "reset_attr"
+	CUtlString m_unk001;
+	// AMNOTE: The tooltip
+	CUtlString m_unk002;
+	// AMNOTE: The icon, and the icon under the pointer
+	CUtlString m_unk003;
+	CUtlString m_unk004;
+	CUtlString m_unk005;
+	// AMNOTE: The name of the IPropertyCustomCommandFactory that makes the command's widget, empty for a button
+	CUtlString m_unk006;
+	bool m_unk007;
+	// AMNOTE: True shows the icon as a picture that takes no click
+	bool m_unk008;
+	bool m_unk009;
+	bool m_unk010;
+	// AMNOTE: True by default
+	bool m_unk011;
+	CUtlString m_unk012;
+	// AMNOTE: Where the row shows the command; 2 for the override, inherit, remove and alert icons
+	int m_unk013;
+	// AMNOTE: 3 for the icon that removes a value the class does not expect
+	int m_unk014;
+	bool m_unk015;
+	uint64 m_unk016;
+	uint64 m_unk017;
+};
+
 // An object with an attribute table, the target the property editors show
 class HToolAttrTableInstance
 {
@@ -205,8 +235,8 @@ public:
 	virtual bool unk1035( HToolAttrTableInstance target ) { return false; }
 	// AMNOTE: Copies the attribute's value from source to target
 	virtual bool unk1036( HToolAttrTableInstance source, HToolAttrTableInstance target ) { return false; }
-	// AMNOTE: Adds the row's commands to pCommands, a CUtlVector of 96-byte entries
-	virtual void unk1037( HToolAttrTableInstance target, void *pCommands ) {}
+	// AMNOTE: Adds the row's commands to pCommands
+	virtual void unk1037( HToolAttrTableInstance target, CUtlVector< ToolAttrCommandUnk_t > *pCommands ) {}
 	// AMNOTE: Runs one of the row's commands, 1 is success
 	virtual int unk1038( HToolAttrTableInstance target, const char *pszCommand ) { return 0; }
 	// AMNOTE: unk1038 for an element below an array, asked first when the path is not empty
