@@ -349,16 +349,15 @@ abstract_class IPhysicsBody
 {
 public:
 	virtual void unk001() = 0;
-
 	// NULL when the body is in no world
 	virtual IVPhysics2World *GetWorld() = 0;
 	virtual const IVPhysics2World *GetWorld() const = 0;
 	// AMNOTE: 0 does not move, likely 1 is keyframed and 2 dynamic
 	virtual void SetBodyType( int nBodyType ) = 0;
 	virtual int GetBodyType() = 0;
-
-	virtual void unk101() = 0;
-	virtual void unk102() = 0;
+	// A disabled body is not simulated and not found by queries
+	virtual void SetEnabled( bool bEnabled ) = 0;
+	virtual bool IsEnabled() = 0;
 
 	virtual int GetShapeCount() = 0;
 	// NULL when nIndex is not below GetShapeCount(); a negative index is not checked
@@ -367,162 +366,197 @@ public:
 	// -1 when the shape is not one of the body
 	virtual int GetShapeIndex( const IPhysicsShape *pShape ) = 0;
 
+	// The shape keeps a copy of the sphere or capsule, but only the pointer to a hull, mesh or compound. flScale scales it, bUpdateMass computes the
+	// mass properties of the body again. NULL for a hull, mesh or compound that is NULL or not valid
+	virtual IPhysicsShape *AddSphereShape( const RnSphere_t *pSphere, float flScale, bool bUpdateMass ) = 0;
+	virtual IPhysicsShape *AddCapsuleShape( const RnCapsule_t *pCapsule, float flScale, bool bUpdateMass ) = 0;
+	virtual IPhysicsShape *AddHullShape( const RnHull_t *pHull, float flScale, bool bUpdateMass ) = 0;
+	// AMNOTE: The use of the last argument is not known; it may be NULL
+	virtual IPhysicsShape *AddMeshShape( const RnMesh_t *pMesh, const Vector &vScale, bool bUpdateMass, const void *pUnk ) = 0;
+	// AMNOTE: As for the mesh
+	virtual IPhysicsShape *AddCompoundShape( const RnCompound_t *pCompound, float flScale, bool bUpdateMass, const void *pUnk ) = 0;
+	// Adds a copy of a shape of another body
+	virtual IPhysicsShape *AddShapeCopy( const IPhysicsShape *pShape ) = 0;
+	virtual void RemoveShape( IPhysicsShape *pShape ) = 0;
+	virtual void RemoveAllShapes() = 0;
+
+	// AMNOTE: Sets or clears bit 4 of the last byte of the collision attributes of every shape
+	virtual void unk101( bool bUnk ) = 0;
+	// Of every shape
+	virtual void SetCollisionAttributes( const RnCollisionAttr_t &attr ) = 0;
+	// Of every shape; the material is found by the hash of its name
+	virtual void SetSurfaceMaterial( CUtlStringToken nameHash ) = 0;
+	// Of all shapes
+	virtual float GetSurfaceArea() = 0;
 	virtual void unk201() = 0;
 	virtual void unk202() = 0;
 	virtual void unk203() = 0;
 	virtual void unk204() = 0;
-	virtual void unk205() = 0;
-	virtual void unk206() = 0;
-	virtual void unk207() = 0;
-	virtual void unk208() = 0;
-	virtual void unk209() = 0;
-	virtual void unk210() = 0;
-	virtual void unk211() = 0;
-	virtual void unk212() = 0;
-	virtual void unk213() = 0;
-	virtual void unk214() = 0;
-	virtual void unk215() = 0;
-	virtual void unk216() = 0;
-	virtual void unk217() = 0;
-	virtual void unk218() = 0;
-	virtual void unk219() = 0;
+	// Whether the sphere touches a shape of the body
+	virtual bool TestSphereOverlap( const Vector &vCenter, float flRadius ) = 0;
+	// On the shapes, in the space of the world
+	virtual Vector GetClosestPoint( const Vector &vPoint ) = 0;
+	virtual void unk301() = 0;
 
 	// The bounds of the shapes; inverted for a body without shapes
 	virtual AABB_t GetLocalBounds() = 0;
 	virtual AABB_t GetWorldBounds() = 0;
 
-	virtual void unk301() = 0;
-	virtual void unk302() = 0;
-	virtual void unk303() = 0;
-	virtual void unk304() = 0;
-	virtual void unk305() = 0;
-
+	// At most 1000000; 0 or less gives 500. AMNOTE: bUnk is handed on with the change
+	virtual void SetMass( float flMass, bool bUnk ) = 0;
+	// Replaces the center of mass that comes from the shapes
+	virtual void SetLocalCenterOfMass( const Vector &vCenter ) = 0;
+	virtual void unk401() = 0;
+	// AMNOTE: Bits of the body, set together with its mass properties
+	virtual bool unk402() = 0;
+	virtual bool unk403() = 0;
 	virtual float GetMass() = 0;
 	virtual float GetInvMass() = 0;
-
-	virtual void unk401() = 0;
-	virtual void unk402() = 0;
-
+	// Multiplies the scale of the inverse mass
+	virtual void ScaleInvMass( float flScale ) = 0;
+	// Sets it back to 1
+	virtual void ResetInvMassScale() = 0;
 	virtual Vector GetWorldCenterOfMass() = 0;
 	virtual Vector GetLocalCenterOfMass() = 0;
-
 	virtual void unk501() = 0;
-	virtual void unk502() = 0;
+	// AMNOTE: A bit like the two above
+	virtual bool unk502() = 0;
 	virtual void unk503() = 0;
 	virtual void unk504() = 0;
-	virtual void unk505() = 0;
-	virtual void unk506() = 0;
-	virtual void unk507() = 0;
-	virtual void unk508() = 0;
-	virtual void unk509() = 0;
+	// The same for the inverse inertia
+	virtual void ScaleInvInertia( float flScale ) = 0;
+	virtual void ResetInvInertiaScale() = 0;
 
+	virtual void SetPosition( const Vector &vPosition ) = 0;
+	virtual Vector GetPosition() = 0;
+	virtual void SetOrientation( const Quaternion &qOrientation ) = 0;
 	virtual Quaternion GetOrientation() = 0;
-
-	virtual void unk601() = 0;
-
+	// The scale of the transform is ignored
+	virtual void SetPositionAndOrientation( const CTransform &transform ) = 0;
+	// With a scale of 1
 	virtual CTransform GetTransform() = 0;
-
+	// With the scale, which must be above 0
+	virtual void SetScaledTransform( const CTransform &transform ) = 0;
+	virtual CTransform GetScaledTransform() = 0;
+	// AMNOTE: The target of the shadow controller when there is one, else GetTransform()
+	virtual CTransform unk601() = 0;
+	// Between the space of the world and of the body. Vectors are only rotated
+	virtual Vector WorldToLocalVector( const Vector &vVector ) = 0;
+	virtual Vector LocalToWorldVector( const Vector &vVector ) = 0;
+	virtual Vector WorldToLocalPoint( const Vector &vPoint ) = 0;
+	virtual Vector LocalToWorldPoint( const Vector &vPoint ) = 0;
 	virtual void unk701() = 0;
 	virtual void unk702() = 0;
-	virtual void unk703() = 0;
-	virtual void unk704() = 0;
-	virtual void unk705() = 0;
-	virtual void unk706() = 0;
-	virtual void unk707() = 0;
-	virtual void unk708() = 0;
-	virtual void unk709() = 0;
 
 	// Ignored for a body type of 0 and for a velocity that is not finite; wakes the body unless the velocity is very small
 	virtual void SetLinearVelocity( const Vector &vVelocity ) = 0;
 	virtual void AddLinearVelocity( const Vector &vVelocity ) = 0;
 	virtual Vector GetLinearVelocity() = 0;
-
-	virtual void unk801() = 0;
+	// Of a point in the space of the world
+	virtual Vector GetVelocityAtPoint( const Vector &vPoint ) = 0;
 
 	// In degrees per second around the axes; otherwise like the linear velocity
 	virtual void SetAngularVelocity( const Vector &vVelocity ) = 0;
 	virtual void AddAngularVelocity( const Vector &vVelocity ) = 0;
 	virtual Vector GetAngularVelocity() = 0;
+	// The same, around the axes of the body
+	virtual void SetLocalAngularVelocity( const Vector &vVelocity ) = 0;
+	virtual void AddLocalAngularVelocity( const Vector &vVelocity ) = 0;
+	virtual Vector GetLocalAngularVelocity() = 0;
+	virtual void unk801() = 0;
+	virtual void unk802() = 0;
+	virtual void unk803() = 0;
+	virtual void unk804() = 0;
+	virtual void unk805() = 0;
+	virtual void unk806() = 0;
+	virtual void unk807() = 0;
+	virtual void unk808() = 0;
+	virtual void unk809() = 0;
+	virtual void unk810() = 0;
+	virtual void unk811() = 0;
+	virtual void unk812() = 0;
 
+	// Whether the four drag scales are used; setting the linear or angular one turns it on
+	virtual void SetDragEnabled( bool bEnabled ) = 0;
+	virtual bool IsDragEnabled() = 0;
+	virtual void SetLinearDragScale( float flScale ) = 0;
+	virtual float GetLinearDragScale() = 0;
+	virtual void SetAngularDragScale( float flScale ) = 0;
+	virtual float GetAngularDragScale() = 0;
 	virtual void unk901() = 0;
 	virtual void unk902() = 0;
-	virtual void unk903() = 0;
-	virtual void unk904() = 0;
-	virtual void unk905() = 0;
-	virtual void unk906() = 0;
-	virtual void unk907() = 0;
-	virtual void unk908() = 0;
-	virtual void unk909() = 0;
-	virtual void unk910() = 0;
-	virtual void unk911() = 0;
-	virtual void unk912() = 0;
-	virtual void unk913() = 0;
-	virtual void unk914() = 0;
-	virtual void unk915() = 0;
-	virtual void unk916() = 0;
-	virtual void unk917() = 0;
-	virtual void unk918() = 0;
-	virtual void unk919() = 0;
-	virtual void unk920() = 0;
-	virtual void unk921() = 0;
-	virtual void unk922() = 0;
-	virtual void unk923() = 0;
-	virtual void unk924() = 0;
-	virtual void unk925() = 0;
-	virtual void unk926() = 0;
-	virtual void unk927() = 0;
-	virtual void unk928() = 0;
-	virtual void unk929() = 0;
-	virtual void unk930() = 0;
-	virtual void unk931() = 0;
-	virtual void unk932() = 0;
-	virtual void unk933() = 0;
-	virtual void unk934() = 0;
-	virtual void unk935() = 0;
-	virtual void unk936() = 0;
-	virtual void unk937() = 0;
-	virtual void unk938() = 0;
-	virtual void unk939() = 0;
-	virtual void unk940() = 0;
-	virtual void unk941() = 0;
-	virtual void unk942() = 0;
-	virtual void unk943() = 0;
-	virtual void unk944() = 0;
-	virtual void unk945() = 0;
-	virtual void unk946() = 0;
-	virtual void unk947() = 0;
-	virtual void unk948() = 0;
-	virtual void unk949() = 0;
-	virtual void unk950() = 0;
-	virtual void unk951() = 0;
-	virtual void unk952() = 0;
-	virtual void unk953() = 0;
-	virtual void unk954() = 0;
-	virtual void unk955() = 0;
-	virtual void unk956() = 0;
-	virtual void unk957() = 0;
-	virtual void unk958() = 0;
-	virtual void unk959() = 0;
-	virtual void unk960() = 0;
-	virtual void unk961() = 0;
-	virtual void unk962() = 0;
-	virtual void unk963() = 0;
-	virtual void unk964() = 0;
-	virtual void unk965() = 0;
-	virtual void unk966() = 0;
-	virtual void unk967() = 0;
-	virtual void unk968() = 0;
-	virtual void unk969() = 0;
-	virtual void unk970() = 0;
-	virtual void unk971() = 0;
-	virtual void unk972() = 0;
-	virtual void unk973() = 0;
-	virtual void unk974() = 0;
-	virtual void unk975() = 0;
-	virtual void unk976() = 0;
-	virtual void unk977() = 0;
-	virtual void unk978() = 0;
-	virtual void unk979() = 0;
+	// Not below 0
+	virtual void SetLinearDamping( float flDamping ) = 0;
+	virtual float GetLinearDamping() = 0;
+	virtual void SetAngularDamping( float flDamping ) = 0;
+	virtual float GetAngularDamping() = 0;
+	// AMNOTE: Set and get a float of the body, 1 for a new one
+	virtual void unk1001( float flUnk ) = 0;
+	virtual float unk1002() = 0;
+	virtual void SetLinearFluidDragScale( float flScale ) = 0;
+	virtual void SetAngularFluidDragScale( float flScale ) = 0;
+	virtual void SetBuoyancyScale( float flScale ) = 0;
+	virtual float GetBuoyancyScale() = 0;
+	virtual void unk1101() = 0;
+
+	virtual bool HasJoints() = 0;
+	virtual bool unk1201() = 0;
+	// NULL when there is none
+	virtual IPhysicsJoint *GetFirstJoint() = 0;
+	virtual IPhysicsJoint *GetNextJoint( IPhysicsJoint *pJoint ) = 0;
+	// The joint between the two bodies
+	virtual IPhysicsJoint *FindJoint( IPhysicsBody *pOther ) = 0;
+	virtual void unk1301() = 0;
+	virtual void unk1302() = 0;
+	virtual void unk1303() = 0;
+	virtual void unk1304() = 0;
+	virtual void *CreateFrictionSnapshot() = 0;
+	virtual void DestroyFrictionSnapshot( void *pSnapshot ) = 0;
+	virtual void *CreateShadowController() = 0;
+	virtual void DestroyShadowController() = 0;
+	virtual void unk1401() = 0;
+	virtual void *GetShadowController() = 0;
+	virtual void unk1501() = 0;
+	virtual void unk1502() = 0;
+	virtual void unk1503() = 0;
+	virtual void unk1504() = 0;
+	virtual void unk1505() = 0;
+
+	// AMNOTE: Set and get a bit of the body; false wakes a dynamic body, likely whether it may fall asleep
+	virtual void unk1506( bool bUnk ) = 0;
+	virtual bool unk1507() = 0;
+	virtual void Sleep() = 0;
+	virtual void WakeUp() = 0;
+	virtual bool IsSleeping() = 0;
+
+	virtual void SetGravityScale( float flScale ) = 0;
+	virtual float GetGravityScale() = 0;
+	// Used instead of the gravity of the world unless it is 0
+	virtual void SetGravity( const Vector &vGravity, bool bWakeUp ) = 0;
+	// The gravity that acts on the body: its own or that of the world, with the scale
+	virtual Vector GetGravity() = 0;
+	virtual float GetTimeScale() = 0;
+	// Below 0.01 gives 0
+	virtual void SetTimeScale( float flScale ) = 0;
+	virtual void SetMassPriority( int8 nPriority ) = 0;
+	virtual int8 GetMassPriority() = 0;
+
+	// A pointer the body only stores
+	virtual void SetUserData( void *pData ) = 0;
+	virtual void *GetUserData() = 0;
+	virtual uint32 GetGameFlags() = 0;
+	virtual void SetGameFlags( uint32 nFlags ) = 0;
+	// AMNOTE: Likely the handle of the entity
+	virtual void unk1601( uint32 nUnk ) = 0;
+	virtual uint32 unk1602() = 0;
+	virtual void SetGameIndex( uint16 nIndex ) = 0;
+	virtual uint16 GetGameIndex() = 0;
+	// AMNOTE: Set and get 8 bytes of the body
+	virtual void unk1701( uint64 nUnk ) = 0;
+	virtual uint64 unk1702() = 0;
+	// Empty in this build, setting it does nothing
+	virtual const char *GetDebugName() = 0;
+	virtual void SetDebugName( const char *pszName ) = 0;
 
 	virtual ~IPhysicsBody() {}
 };
@@ -534,45 +568,48 @@ public:
 abstract_class IPhysicsShape
 {
 public:
-	virtual void unk001() = 0;
-	virtual void unk002() = 0;
-
+	// AMNOTE: Whether the body finds the shape in queries and contacts; set and get
+	virtual bool unk001() = 0;
+	virtual void unk002( bool bUnk ) = 0;
 	// NULL when the shape has no body
 	virtual IPhysicsBody *GetBody() = 0;
-	// AMNOTE: 0 for a sphere, 1 for a capsule, 2 for a hull; likely 3 for a mesh and 4 for a compound
+	// 0 for a sphere, 1 for a capsule, 2 for a hull, 3 for a mesh, 4 for a compound
 	virtual int GetShapeType() = 0;
-
 	virtual void unk101() = 0;
 
 	// AMNOTE: bUpdateMass has an effect only when the density changes
 	virtual void SetSurfaceMaterial( const PhysicsSurfaceMaterial_t &material, bool bUpdateMass ) = 0;
 	virtual const PhysicsSurfaceMaterial_t &GetSurfaceMaterial() = 0;
-
-	virtual void unk201() = 0;
-
+	// The material is found by the hash of its name
+	virtual void SetSurfaceMaterialByName( CUtlStringToken nameHash ) = 0;
 	virtual CUtlStringToken GetSurfaceNameHash() = 0;
 
-	virtual void unk301() = 0;
-
+	// AMNOTE: The use of bUnk is not known
+	virtual void SetCollisionAttributes( const RnCollisionAttr_t &attr, bool bUnk ) = 0;
 	virtual const RnCollisionAttr_t &GetCollisionAttributes() = 0;
 	virtual uint8 GetCollisionGroup() = 0;
+	virtual void unk201() = 0;
+	virtual void unk202() = 0;
+	virtual void unk203() = 0;
+	virtual void unk204() = 0;
+	virtual void unk205() = 0;
 
-	virtual void unk401() = 0;
-	virtual void unk402() = 0;
-	virtual void unk403() = 0;
-	virtual void unk404() = 0;
-	virtual void unk405() = 0;
-	virtual void unk406() = 0;
-	virtual void unk407() = 0;
-	virtual void unk408() = 0;
-	virtual void unk409() = 0;
-	virtual void unk410() = 0;
-	virtual void unk411() = 0;
-	virtual void unk412() = 0;
+	// Whether the shape touches a sphere, box or other shape. The transform is that of the body
+	virtual bool TestOverlap( const Vector &vCenter, float flRadius ) = 0;
+	virtual bool TestOverlap( const matrix3x4_t &transform, const AABB_t &bounds ) = 0;
+	virtual bool TestOverlap( const CTransform &transform, const AABB_t &bounds ) = 0;
+	virtual bool TestOverlap( const CTransform &transform, const Ray_t &shape ) = 0;
+	virtual void unk301() = 0;
+	virtual void unk302() = 0;
+	virtual void unk303() = 0;
 
 	virtual AABB_t GetLocalBounds() = 0;
 	virtual AABB_t GetWorldBounds() = 0;
-
+	// The plane that touches the shape on the side of vDirection: normal and distance
+	virtual Vector4D GetSupportPlane( const Vector &vDirection ) = 0;
+	virtual Vector4D GetSupportPlane( const CTransform &transform, const Vector &vDirection ) = 0;
+	virtual void unk401() = 0;
+	virtual float GetVolume() = 0;
 	virtual void unk501() = 0;
 	virtual void unk502() = 0;
 	virtual void unk503() = 0;
@@ -580,28 +617,25 @@ public:
 	virtual void unk505() = 0;
 	virtual void unk506() = 0;
 	virtual void unk507() = 0;
-	virtual void unk508() = 0;
-	virtual void unk509() = 0;
+	// AMNOTE: Set and get a byte of the shape
+	virtual void unk508( uint8 nUnk ) = 0;
+	virtual uint8 unk509() = 0;
 	virtual void unk510() = 0;
 	virtual void unk511() = 0;
-	// AMNOTE: Set and get a byte of the shape
-	virtual void unk512( uint8 nUnk ) = 0;
-	virtual uint8 unk513() = 0;
-	virtual void unk514() = 0;
-	virtual void unk515() = 0;
-	// AMNOTE: Set and get a pointer the shape only stores
-	virtual void unk516( void *pUnk ) = 0;
-	virtual void *unk517() = 0;
-	virtual void unk518() = 0;
-	virtual void unk519() = 0;
-	virtual void unk520() = 0;
-	// AMNOTE: Set and get a second such pointer
-	virtual void unk521( void *pUnk ) = 0;
-	virtual void *unk522() = 0;
-	virtual void unk523() = 0;
+	// A pointer the shape only stores
+	virtual void SetUserData( void *pData ) = 0;
+	virtual void *GetUserData() = 0;
+	virtual void unk601() = 0;
+	virtual void unk602() = 0;
+	// Empty in this build
+	virtual const char *GetBodyDebugName() = 0;
+	// AMNOTE: Set and get a second pointer it only stores
+	virtual void unk701( void *pUnk ) = 0;
+	virtual void *unk702() = 0;
+	virtual void unk703() = 0;
 	// AMNOTE: Set and get a float of the shape
-	virtual void unk524( float flUnk ) = 0;
-	virtual float unk525() = 0;
+	virtual void unk704( float flUnk ) = 0;
+	virtual float unk705() = 0;
 
 	virtual ~IPhysicsShape() {}
 };
