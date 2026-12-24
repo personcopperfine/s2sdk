@@ -817,6 +817,178 @@ struct PhysicsTraceResult_t
 };
 
 //-----------------------------------------------------------------------------
+// A cloth in the world
+//-----------------------------------------------------------------------------
+// AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
+abstract_class IPhysicsSoftbody
+{
+public:
+	virtual ~IPhysicsSoftbody() {}
+
+	virtual void unk101() = 0;
+	virtual void unk102() = 0;
+	// AMNOTE: The scale of the cloth
+	virtual float GetScale() = 0;
+
+	virtual void unk201() = 0;
+	// The model it was made from
+	virtual const CFeModel *GetModel() = 0;
+	virtual const CFeModel *GetModel() const = 0;
+
+	virtual void unk301() = 0;
+	virtual void unk302() = 0;
+	virtual void unk303() = 0;
+	// AMNOTE: Moves the nodes that bones drive to a pose. pUnk maps the bones to the nodes, pBones are their transforms; does nothing
+	// when pBones is NULL
+	virtual void unk304( const void *pUnk, const CTransform *pBones ) = 0;
+	// AMNOTE: The transforms of the nodes, worked out from pPositions, or from the present positions when it is NULL
+	virtual const CTransform *unk305( const VectorAligned *pPositions, uint32 nFlags ) = 0;
+
+	virtual void unk401() = 0;
+	virtual void unk402() = 0;
+	virtual void unk403() = 0;
+	virtual void unk404() = 0;
+	virtual void unk405() = 0;
+	virtual void unk406() = 0;
+	virtual void unk407() = 0;
+	virtual void unk408() = 0;
+	// AMNOTE: Stores a number of two bits
+	virtual void unk409( int nUnk ) = 0;
+
+	virtual void unk501() = 0;
+	virtual void unk502() = 0;
+	virtual void unk503() = 0;
+	// AMNOTE: Like unk304, but also puts the previous positions there, so that nothing moves; pBones must not be NULL
+	virtual void unk504( const void *pUnk, const CTransform *pBones ) = 0;
+	// The positions of the nodes: 0 for those of the previous step, anything else for the present ones
+	virtual VectorAligned *GetNodePositions( int nUnk ) = 0;
+	virtual const VectorAligned *GetNodePositions( int nUnk ) const = 0;
+
+	virtual void unk601() = 0;
+	virtual void unk602() = 0;
+	virtual void unk603() = 0;
+	virtual void unk604() = 0;
+	virtual void unk605() = 0;
+	virtual void unk606() = 0;
+	virtual void unk607() = 0;
+	virtual void unk608() = 0;
+	// AMNOTE: Damps the motion: scales the last step of each node by flScale and limits it to flMaxDistance. Nothing moves when either is 0
+	virtual void unk609( float flMaxDistance, float flScale ) = 0;
+
+	virtual void unk701() = 0;
+	virtual void unk702() = 0;
+	virtual void unk703() = 0;
+	virtual void unk704() = 0;
+	virtual void unk705() = 0;
+	virtual void unk706() = 0;
+	virtual void unk707() = 0;
+	virtual void unk708() = 0;
+	virtual void unk709() = 0;
+	virtual void unk7010() = 0;
+	virtual void unk7011() = 0;
+	// AMNOTE: Sets a flag
+	virtual void unk7012( bool bUnk ) = 0;
+
+	virtual void unk801() = 0;
+	virtual void unk802() = 0;
+	virtual void unk803() = 0;
+	virtual void unk804() = 0;
+	virtual void unk805() = 0;
+	virtual void unk806() = 0;
+	virtual void unk807() = 0;
+	// AMNOTE: Likely wakes the cloth up when it sleeps
+	virtual void unk808() = 0;
+
+	virtual void unk901() = 0;
+	virtual void unk902() = 0;
+	virtual void unk903() = 0;
+	virtual void unk904() = 0;
+	virtual void unk905() = 0;
+	virtual void unk906() = 0;
+	virtual void unk907() = 0;
+	virtual void unk908() = 0;
+	virtual void unk909() = 0;
+	virtual void unk9010() = 0;
+	virtual void unk9011() = 0;
+	virtual void unk9012() = 0;
+	virtual void unk9013() = 0;
+	virtual void unk9014() = 0;
+	virtual void unk9015() = 0;
+	virtual void unk9016() = 0;
+	// AMNOTE: Stores a float
+	virtual void unk9017( float flUnk ) = 0;
+
+	virtual void unk1001() = 0;
+	virtual void unk1002() = 0;
+	virtual void unk1003() = 0;
+	virtual void unk1004() = 0;
+	virtual void unk1005() = 0;
+	virtual void unk1006() = 0;
+	// AMNOTE: Likely lets the cloth fall asleep. Counts its calls, false for the first four
+	virtual bool unk1007() = 0;
+	// AMNOTE: Sets a flag
+	virtual void unk1008( bool bUnk ) = 0;
+
+	virtual void unk1101() = 0;
+	virtual void unk1102() = 0;
+	virtual void unk1103() = 0;
+	virtual AABB_t GetBounds() = 0;
+
+	virtual void unk1201() = 0;
+	virtual void unk1202() = 0;
+	virtual void unk1203() = 0;
+	virtual void unk1204() = 0;
+	// AMNOTE: Clears or sets one bit of a byte
+	virtual void unk1205( int nBit, bool bClear ) = 0;
+
+	virtual void unk1301() = 0;
+	virtual void unk1302() = 0;
+	virtual void unk1303() = 0;
+	virtual void unk1304() = 0;
+	virtual void unk1305() = 0;
+	virtual void unk1306() = 0;
+	virtual void unk1307() = 0;
+	virtual void unk1308() = 0;
+	virtual void unk1309() = 0;
+	virtual void unk13010() = 0;
+	virtual void unk13011() = 0;
+	virtual void unk13012() = 0;
+	virtual void unk13013() = 0;
+	virtual void unk13014() = 0;
+	virtual void unk13015() = 0;
+	virtual void unk13016() = 0;
+	virtual void unk13017() = 0;
+	virtual void unk13018() = 0;
+	virtual void unk13019() = 0;
+	virtual void unk13020() = 0;
+	virtual void unk13021() = 0;
+	virtual void unk13022() = 0;
+	virtual void unk13023() = 0;
+	virtual void unk13024() = 0;
+	virtual void unk13025() = 0;
+	virtual void unk13026() = 0;
+	virtual void unk13027() = 0;
+	virtual void unk13028() = 0;
+	virtual void unk13029() = 0;
+	virtual void unk13030() = 0;
+	virtual void unk13031() = 0;
+	virtual void unk13032() = 0;
+	virtual void unk13033() = 0;
+	virtual void unk13034() = 0;
+	virtual void unk13035() = 0;
+	virtual void unk13036() = 0;
+	virtual void unk13037() = 0;
+	virtual void unk13038() = 0;
+	// Empty in this build
+	virtual void SetDebugName( const char *pszName ) = 0;
+
+	virtual void unk1401() = 0;
+	virtual void unk1402() = 0;
+	virtual void unk1403() = 0;
+	virtual void unk1404() = 0;
+};
+
+//-----------------------------------------------------------------------------
 // A world of bodies, joints and softbodies
 //-----------------------------------------------------------------------------
 // AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
