@@ -20,6 +20,14 @@
 
 class CBasePulseGraphInstance;
 
+// Weak handle to a graph definition's resource binding.
+// AMNOTE: The name follows the other weak handles. A class, not a pointer: it is returned through memory on Windows
+class HPulseGraphDefWeak
+{
+public:
+	const void *m_pBinding;
+};
+
 // The number of a graph instance. AMNOTE: The name is not known
 class PulseGraphInstanceID_t
 {
@@ -105,7 +113,7 @@ public:
 
 	// AMNOTE: The next ones are for tests: a graph resource "__test_graph_%d.vpulse" of a definition, and instances for the domains
 	// "TurtleGraphics" and "TestDomain"
-	virtual const void *unk601( void *pDefinition ) = 0;
+	virtual HPulseGraphDefWeak unk601( void *pDefinition ) = 0;
 	virtual void *unk602() = 0;
 	virtual int unk603() = 0;
 	virtual void unk604( int nUnk, bool bUnk ) = 0;
