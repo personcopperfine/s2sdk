@@ -29,6 +29,7 @@ struct vis_info_t
 };
 
 class CSceneObject;
+class HModelWeak; // meshsystem/imeshsystem.h, which includes this file
 class CSceneAnimatableObject;
 class CSceneLightObject;
 class CSceneBarnLightObject;
@@ -152,7 +153,8 @@ public:
 	virtual void RemoveTextureFromSet( HRenderTexture hTexture, int nSet ) = 0;
 	virtual HRenderTexture GetTextureInSet( int nIndex, int nSet ) = 0;
 	virtual int FindTextureInSet( HRenderTexture hTexture, int nSet ) = 0;
-	virtual int unk301( int nValue, int nSet ) = 0;
+	// AMNOTE: The index of the texture in the set by its name, or -1; the light cookies are set 0
+	virtual int unk301( CUtlStringToken name, int nSet ) = 0;
 	virtual HRenderTexture unk302( int nSet ) = 0;
 	virtual uint16 unk303( int nSet ) = 0;
 	virtual ISceneViewDebugOverlays *CreateSceneViewDebugOverlayList( int nTimingType, const char *pszName ) = 0;
@@ -269,14 +271,20 @@ public:
 	virtual void unk1401( const void *pUnk ) = 0;
 	virtual void unk1402( void *pUnk ) = 0;
 	virtual void unk1403( const void *pUnk ) = 0;
-	virtual int unk1404( void *pUnk ) = 0;
-	virtual void unk1405() = 0;
-	virtual void unk1406( void *pUnk ) = 0;
-	virtual int unk1407( int nIndex ) = 0;
-	virtual void unk1408( int nIndex, int *pOut1, int *pOut2 ) = 0;
+	// AMNOTE: The distance fields of the loaded models. unk1404 adds a model's to the scene's atlas, or a reference when they are there,
+	// and returns the version of its list, -1 without any; unk1405 removes a reference; unk1406 loads them again
+	virtual int unk1404( HModelWeak hModel ) = 0;
+	virtual void unk1405( HModelWeak hModel ) = 0;
+	virtual void unk1406( HModelWeak hModel ) = 0;
+	// AMNOTE: The bone a distance field moves with, or -1
+	virtual int unk1407( int nDistanceField ) = 0;
+	// AMNOTE: The body group and the choice of it a distance field belongs to, -1 for a bad index
+	virtual void unk1408( int nDistanceField, int *pBodyGroup, int *pBodyGroupChoice ) = 0;
 	virtual bool unk1409( int nIndex ) = 0;
 	virtual bool unk14010( int nIndex ) = 0;
-	virtual int unk14011( uint64 nKey, int nUnk, CUtlVector< int > &out ) = 0;
+	// AMNOTE: Returns the version of the model's list of distance fields, -1 without any; the list is copied to distanceFields when the
+	// version is not nKnownVersion
+	virtual int unk14011( HModelWeak hModel, int nKnownVersion, CUtlVector< int > &distanceFields ) = 0;
 	virtual CSceneObject *CreateDistanceFieldInstanceSceneObject( uint64 nFlags, uint64 nTypeFlags, ISceneWorld *pWorld ) = 0;
 	virtual void *GetDistanceFieldScene() = 0;
 	virtual void ResizeHairBuffers( int nCount ) = 0;
