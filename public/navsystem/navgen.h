@@ -35,8 +35,27 @@ public:
 class CNavGenParams
 {
 public:
-	// AMNOTE: The schema struct CNavHullVData (64 bytes) followed by the hull's name as a CUtlString, 72 bytes together
-	struct HullParams_t;
+	// One hull the mesh is generated for. AMNOTE: Holds the values of the schema class CNavHullVData in another order
+	struct HullParams_t
+	{
+		bool m_bAgentEnabled;
+		float m_flAgentRadius;
+		int m_nAgentBorderErosion;
+		float m_flAgentHeight;
+		bool m_bAgentShortHeightEnabled;
+		float m_flAgentShortHeight;
+		bool m_bAgentCrawlEnabled;
+		float m_flAgentCrawlHeight;
+		float m_flAgentMaxClimb;
+		int m_nAgentMaxSlope;
+		float m_flAgentMaxJumpDownDist;
+		float m_flAgentMaxJumpHorizDistBase;
+		float m_flAgentMaxJumpUpDist;
+		bool m_bFlowMapGenerationEnabled;
+		float m_flFlowMapNodeMaxRadius;
+		// AMNOTE: Likely the name of the hull
+		CUtlString m_unk101;
+	};
 
 	// The project's defaults are used instead of the values below
 	bool m_bUseProjectDefaults;
