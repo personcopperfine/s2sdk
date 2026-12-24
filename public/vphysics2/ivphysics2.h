@@ -989,6 +989,93 @@ public:
 };
 
 //-----------------------------------------------------------------------------
+// A joint between two bodies
+//-----------------------------------------------------------------------------
+// AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
+abstract_class IPhysicsJoint
+{
+public:
+	virtual void unk001() = 0;
+	virtual void unk002() = 0;
+	virtual void unk003() = 0;
+	virtual void unk004() = 0;
+	virtual void unk005() = 0;
+	virtual void unk006() = 0;
+	virtual void unk007() = 0;
+	virtual void unk008() = 0;
+	virtual void unk009() = 0;
+	virtual void unk0010() = 0;
+	virtual void unk0011() = 0;
+	virtual void unk0012() = 0;
+	virtual void unk0013() = 0;
+	virtual void unk0014() = 0;
+	virtual void unk0015() = 0;
+	virtual void unk0016() = 0;
+	virtual void unk0017() = 0;
+	virtual void unk0018() = 0;
+	virtual void unk0019() = 0;
+	virtual void unk0020() = 0;
+	virtual void unk0021() = 0;
+	virtual void unk0022() = 0;
+	virtual void unk0023() = 0;
+	virtual void unk0024() = 0;
+	virtual void unk0025() = 0;
+	virtual void unk0026() = 0;
+	virtual void unk0027() = 0;
+	virtual void unk0028() = 0;
+	virtual void unk0029() = 0;
+	virtual void unk0030() = 0;
+	virtual void unk0031() = 0;
+	virtual void unk0032() = 0;
+	virtual void unk0033() = 0;
+	virtual void unk0034() = 0;
+	virtual void unk0035() = 0;
+	virtual void unk0036() = 0;
+	virtual void unk0037() = 0;
+	virtual void unk0038() = 0;
+	virtual void unk0039() = 0;
+	virtual void unk0040() = 0;
+	virtual void unk0041() = 0;
+	virtual void unk0042() = 0;
+	virtual void unk0043() = 0;
+	virtual void unk0044() = 0;
+	virtual void unk0045() = 0;
+	virtual void unk0046() = 0;
+	virtual void unk0047() = 0;
+	// AMNOTE: Clears or sets a flag
+	virtual void unk0048( bool bUnk ) = 0;
+
+	virtual void unk101() = 0;
+	virtual void unk102() = 0;
+	virtual void unk103() = 0;
+	virtual void unk104() = 0;
+	virtual void unk105() = 0;
+	virtual void unk106() = 0;
+	virtual void unk107() = 0;
+	virtual void unk108() = 0;
+	virtual void unk109() = 0;
+	virtual void unk1010() = 0;
+	virtual void unk1011() = 0;
+	virtual void unk1012() = 0;
+	virtual void unk1013() = 0;
+	virtual void unk1014() = 0;
+	virtual void unk1015() = 0;
+	virtual void unk1016() = 0;
+	virtual void unk1017() = 0;
+	virtual void unk1018() = 0;
+	virtual void unk1019() = 0;
+	virtual void unk1020() = 0;
+	virtual void unk1021() = 0;
+	virtual void unk1022() = 0;
+	virtual void unk1023() = 0;
+	virtual void unk1024() = 0;
+	virtual void unk1025() = 0;
+	virtual void unk1026() = 0;
+	virtual void unk1027() = 0;
+	virtual ~IPhysicsJoint() {}
+};
+
+//-----------------------------------------------------------------------------
 // A world of bodies, joints and softbodies
 //-----------------------------------------------------------------------------
 // AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
