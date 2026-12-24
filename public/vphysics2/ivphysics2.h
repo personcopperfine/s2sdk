@@ -1,6 +1,7 @@
 //========= Copyright Valve Corporation, All rights reserved. ============//
 //
-// Purpose: The physics app system (vphysics2.dll), as far as the tools use it: the surface properties
+// Purpose: The physics app system (vphysics2.dll): worlds, shapes, hull and mesh cooking, collision
+//			attributes and surface properties
 //
 //=============================================================================//
 
@@ -17,6 +18,25 @@
 #include "tier0/utlvector.h"
 
 class CPhysSurfaceProperties;
+
+//-----------------------------------------------------------------------------
+// The values of a surface property the simulation uses
+//-----------------------------------------------------------------------------
+struct PhysicsSurfaceMaterial_t
+{
+	float m_flDensity;		// in kg per cubic inch
+	float m_flFriction;
+	float m_flElasticity;
+	float m_flThickness;	// the shape is hollow when greater than 0
+	float m_flSoftContactFrequency;
+	float m_flSoftContactDampingRatio;
+	float m_flWheelDrag;
+	float m_flWheelFrictionScale;
+	// AMNOTE: Not written by IPhysSurfacePropertyController
+	uint32 m_unk101;
+	uint32 m_nNameHash;
+	const CPhysSurfaceProperties *m_pSurfaceProperties;
+};
 
 //-----------------------------------------------------------------------------
 // The surface properties loaded from surfaceproperties/surfaceproperties.vsurf. The physics interface owns them
@@ -42,8 +62,8 @@ public:
 
 	// AMNOTE: Incremented every time the file is loaded again
 	virtual int unk101() = 0;
-	// AMNOTE: Copies the physics and vehicle values of pProperty, the default when NULL, into a 48-byte structure
-	virtual void unk102( const CPhysSurfaceProperties *pProperty, void *pOut ) = 0;
+	// Uses the default property when pProperty is NULL
+	virtual void GetSurfaceMaterial( const CPhysSurfaceProperties *pProperty, PhysicsSurfaceMaterial_t *pMaterial ) = 0;
 };
 
 // AMNOTE: Incomplete class: the declarations stop at the surface property controller
