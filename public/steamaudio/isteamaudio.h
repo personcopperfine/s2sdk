@@ -221,6 +221,46 @@ public:
 	virtual void unk004() = 0;
 };
 
+// AMNOTE: Called with the ends of a line, in inches, and whether something is in its way; likely
+typedef void ( *SteamAudioVisibilityCallback_t )( const Vector &vFrom, const Vector &vTo, bool bOccluded );
+
+// The sound that comes along the baked paths between two points
+struct SteamAudioPathResult_t
+{
+	// A gain for each band, 1 when they were not asked for
+	int m_nBands;
+	float *m_pflBandGains;
+	// The ambisonics coefficients
+	int m_nCoefficients;
+	float *m_pflCoefficients;
+	// AMNOTE: At most 1, and 1 for two points less than a meter apart
+	float m_flUnk20;
+	// AMNOTE: The direction the sound comes from
+	Vector m_vDirection;
+};
+
+struct SteamAudioDirectSettings_t
+{
+	// AMNOTE: 0 one ray, 1 a volume of m_flRadius with m_nSamples rays; likely
+	int m_nOcclusionType;
+	// 0 neither occlusion nor transmission, 1 occlusion, 2 both
+	uint32 m_nOcclusionMode;
+	float m_flRadius;
+	int m_nSamples;
+};
+
+// The gains of the sound that comes straight from one point to another
+struct SteamAudioDirectResult_t
+{
+	float m_flDistanceAttenuation;
+	float m_flAirAbsorption[3];
+	// AMNOTE: Always 0
+	float m_flUnk10;
+	float m_flOcclusion;
+	float m_flTransmission[3];
+	float m_flDirectivity;
+};
+
 //-----------------------------------------------------------------------------
 // The Steam Audio system ("SteamAudio001")
 //-----------------------------------------------------------------------------
@@ -283,12 +323,13 @@ public:
 	// Half of the processors, or all but one with a command line option
 	virtual int GetBakeThreadCount() = 0;
 
-	// AMNOTE: The gains of the paths between two points. The struct that is returned is not declared, so the function is not typed
-	virtual void unk501() = 0;
+	// AMNOTE: The sound that reaches vListener from vSource around corners. nSource is one unk208 made; the arrays of the result are the
+	// system's own and last until the next call. pfnVisibility, which may be NULL, is called for the lines that are tested
+	virtual SteamAudioPathResult_t unk501( const Vector &vSource, const Vector &vListener, bool bFindAlternatePaths, bool bEQ, bool bNormalize, int nSource, SteamAudioVisibilityCallback_t pfnVisibility, bool *pbFound ) = 0;
 	// AMNOTE: The part of the samples around two points that see each other, 1 without a scene
 	virtual float unk502( const Vector &vFrom, const Vector &vTo, float flRadius, int nSamples ) = 0;
-	// AMNOTE: The direct sound between two points; the same as unk501
-	virtual void unk503() = 0;
+	// AMNOTE: The direct sound between two points; every gain is 1 and the transmission 0 without a scene
+	virtual SteamAudioDirectResult_t unk503( const Vector &vSource, const Vector &vListener, const SteamAudioDirectSettings_t &settings ) = 0;
 	// AMNOTE: A pointer into the system
 	virtual void *unk504() = 0;
 
