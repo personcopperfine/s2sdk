@@ -1354,8 +1354,6 @@ public:
 	virtual void unk1103( const void *pUnk1, const void *pUnk2 ) = 0;
 	// AMNOTE: A description of a mass, like "really freaking heavy"
 	virtual const char *unk1104( float flMass ) = 0;
-	// AMNOTE: A member of the interface that manages the surface properties
-	virtual void *unk1105() = 0;
 
 public:
 	// Every CPhysAggregateData that exists. The constructor and destructor add and remove it, also from other modules
