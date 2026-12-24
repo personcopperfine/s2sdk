@@ -34,6 +34,12 @@ public:
 	const void *m_pBinding;
 };
 
+// AMNOTE: Handle to what a material's attributes hold for unk504. A class, not a pointer: it is returned through memory on Windows
+struct MeshSystemUnk2_t
+{
+	const void *m_unk001;
+};
+
 // AMNOTE: One mesh of a model
 struct MeshSystemUnk1_t
 {
@@ -124,8 +130,8 @@ public:
 	virtual int unk504( HMaterialWeak hMaterial, int nIndex ) = 0;
 	virtual int unk504( HMaterialWeak hMaterial, const char *pszName ) = 0;
 	virtual int unk504( HMaterialWeak hMaterial, CUtlStringToken nName ) = 0;
-	// AMNOTE: What unk504 looks in: a pointer from the material's attributes, NULL when it has none
-	virtual void *unk505( HMaterialWeak hMaterial ) = 0;
+	// AMNOTE: What unk504 looks in: a handle from the material's attributes, NULL when it has none
+	virtual MeshSystemUnk2_t unk505( HMaterialWeak hMaterial ) = 0;
 
 	virtual ~IMeshSystem() {}
 };
