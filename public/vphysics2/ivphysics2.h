@@ -12,12 +12,19 @@
 #pragma once
 #endif
 
+#include <span>
+
 #include "appframework/iappsystem.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlstringtoken.h"
 #include "tier0/utlvector.h"
 
 class CPhysSurfaceProperties;
+class IVPhysics2World;
+
+struct CollisionDetailLayerInfo_t;
+struct RnCollisionAttr_t;
+struct RnQueryShapeAttr_t;
 
 //-----------------------------------------------------------------------------
 // The values of a surface property the simulation uses
@@ -64,6 +71,122 @@ public:
 	virtual int unk101() = 0;
 	// Uses the default property when pProperty is NULL
 	virtual void GetSurfaceMaterial( const CPhysSurfaceProperties *pProperty, PhysicsSurfaceMaterial_t *pMaterial ) = 0;
+};
+
+//-----------------------------------------------------------------------------
+// Names registered for the bits of a mask (interaction layers, detail layers) or for small numbers (collision
+// groups). Name lists are separated by whitespace, ',', ';' or '|'
+//-----------------------------------------------------------------------------
+abstract_class IPhysNameIndex
+{
+public:
+	// The index of the name, registered when it is new
+	virtual int AcquireName( const CUtlStringToken &nameHash, const char *pName ) = 0;
+	// The mask of a list of names, registering the new ones
+	virtual uint64 AcquireNames( const char *pNames ) = 0;
+	// Registers a name at a fixed index
+	virtual bool AcquirePreindexedName( const CUtlStringToken &nameHash, const char *pName, int nIndex ) = 0;
+
+	virtual int GetCapacity() = 0;
+	// The mask of every registered name
+	virtual uint64 GetRegisteredMask() = 0;
+
+	// -1 when the name is not registered
+	virtual int FindIndex( CUtlStringToken nameHash ) = 0;
+
+	// These skip names that are not registered. The list also never includes the first name
+	virtual uint64 GetMaskFromNames( const char *pNames ) = 0;
+	virtual uint64 GetMaskFromTokens( std::span< const CUtlStringToken > nameHashes ) = 0;
+	virtual uint64 GetMaskFromToken( CUtlStringToken nameHash ) = 0;
+
+	// 0 when nothing is registered at nIndex
+	virtual CUtlStringToken GetNameHash( int nIndex ) = 0;
+	// NULL when nothing is registered at nIndex
+	virtual const char *GetName( int nIndex ) = 0;
+
+	virtual bool IsMaskRegistered( uint64 nMask ) = 0;
+	virtual bool IsIndexRegistered( int nIndex ) = 0;
+
+	// What the names are for, like "Interaction Layers"
+	virtual const char *GetDescription() = 0;
+
+	virtual ~IPhysNameIndex() {}
+};
+
+//-----------------------------------------------------------------------------
+// The interaction layers, detail layers and collision groups by name
+//-----------------------------------------------------------------------------
+abstract_class IPhysIntersectionDictionary
+{
+public:
+	virtual IPhysNameIndex *GetInteractionLayers() = 0;
+	virtual const IPhysNameIndex *GetInteractionLayers() const = 0;
+	virtual IPhysNameIndex *GetDetailLayers() = 0;
+	virtual const IPhysNameIndex *GetDetailLayers() const = 0;
+
+	virtual bool HasDetailLayerInfos() = 0;
+	// NULL when there is none
+	virtual const CollisionDetailLayerInfo_t *GetDetailLayerInfo( CUtlStringToken nameHash ) = 0;
+	// Replaces the vector's content; sorted by friendly name
+	virtual void GetDetailLayerInfos( CUtlVector< const CollisionDetailLayerInfo_t * > *pInfos ) = 0;
+
+	// Sets the detail layer mask and mask type
+	virtual void SetDetailLayers( std::span< const char * const > includedNames, std::span< const char * const > excludedNames, RnCollisionAttr_t *pAttr ) = 0;
+
+	virtual IPhysNameIndex *GetCollisionGroups() = 0;
+	virtual const IPhysNameIndex *GetCollisionGroups() const = 0;
+
+	// Sets the default collision group, and the default mask as both what the shape is and what it interacts with
+	virtual void SetDefaultInteraction( RnCollisionAttr_t *pAttr ) = 0;
+	virtual uint64 GetDefaultInteractionMask() = 0;
+
+	// AMNOTE: Adds nMask to a member
+	virtual void unk101( uint64 nMask ) = 0;
+	// AMNOTE: Sets the member after it, 8 bytes
+	virtual void unk102( uint64 nUnk ) = 0;
+
+	// 0 for the interaction layers, 1 for the detail layers, anything else for the collision groups
+	virtual IPhysNameIndex *GetNameIndex( int nType ) = 0;
+	virtual const IPhysNameIndex *GetNameIndex( int nType ) const = 0;
+
+	// Interaction masks with a name of their own, like "CONTENTS_SOLID"; -1 when there is none
+	virtual int FindNamedMask( CUtlStringToken nameHash ) = 0;
+	// Neither checks nIndex
+	virtual uint64 GetNamedMask( int nIndex ) = 0;
+	virtual void SetNamedMask( int nIndex, uint64 nMask ) = 0;
+	// Sets the mask when the name exists; returns its index
+	virtual int AddNamedMask( const CUtlStringToken &nameHash, std::span< const CUtlStringToken > layerNameHashes ) = 0;
+
+	// Prints the used and all names of the three lists
+	virtual void PrintNames() = 0;
+
+	virtual ~IPhysIntersectionDictionary() {}
+};
+
+//-----------------------------------------------------------------------------
+// What happens between each two of the 64 collision groups, as CollisionFunctionMask_t bits; the order of the
+// two groups does not matter
+//-----------------------------------------------------------------------------
+abstract_class IPhysIntersectionController
+{
+public:
+	virtual void SetGroupFlags( int nGroup1, int nGroup2, uint16 nFlags ) = 0;
+	virtual void AddGroupFlags( int nGroup1, int nGroup2, uint16 nFlags ) = 0;
+	virtual void RemoveGroupFlags( int nGroup1, int nGroup2, uint16 nFlags ) = 0;
+	// Gives nGroup the flags nSourceGroup has with every group
+	virtual void CopyGroupFlags( int nGroup, int nSourceGroup ) = 0;
+
+	// AMNOTE: The flags for two shapes
+	virtual uint16 unk101( const RnCollisionAttr_t &attr1, const RnCollisionAttr_t &attr2 ) = 0;
+	// AMNOTE: Whether a query hits a shape of the world
+	virtual bool unk102( const RnQueryShapeAttr_t &queryAttr, const RnCollisionAttr_t &attr, IVPhysics2World *pWorld ) = 0;
+
+	virtual uint16 GetGroupFlags( int nGroup1, int nGroup2 ) = 0;
+
+	// AMNOTE: Empty, arguments unknown
+	virtual void unk201() = 0;
+
+	virtual ~IPhysIntersectionController() {}
 };
 
 // AMNOTE: Incomplete class: the declarations stop at the surface property controller
