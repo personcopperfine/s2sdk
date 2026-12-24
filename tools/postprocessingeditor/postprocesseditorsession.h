@@ -23,6 +23,7 @@
 
 class CKV3TransferLoadContext;
 class CKV3TransferSaveContext;
+class CUtlBuffer;
 class CPostProcessEditorApp;
 class CQToolSceneWidgetAutoUpdate;
 struct InfoForResourceTypeCTextureBase;
@@ -412,6 +413,10 @@ public:
 	virtual ~CCurvesColorCorrectionLayer() override;
 	virtual bool unk101( Vector *pColors, int nCount ) override;
 
+	// AMNOTE: Placeholder name; replaces the points of a channel (0 RGB, 1 red, 2 green, 3 blue) with a copy of points
+	// and recomputes its spline. Another channel is ignored
+	void SetCurvePoints( int nChannel, const CUtlVector< Vector2D > &points );
+
 public:
 	CUtlVector< Vector2D > m_curvePointsRGB;
 	CUtlVector< Vector2D > m_curvePointsR;
@@ -551,6 +556,10 @@ public:
 	// active session, also the layer list and the layer settings, which needs the main window. Opens no undo step and
 	// leaves the modified flags alone
 	void UpdatePreview( bool bUpdatePanels );
+	// AMNOTE: Placeholder name; appends the .vpost text of pData to pOut. Returns false, with the reason in pError, when
+	// a layer fails to serialise. The first two arguments are not read
+	static bool SaveDataToKV3( void *pUnused1, void *pUnused2, const CPostProcessData *pData, CUtlString *pError,
+		CUtlBuffer *pOut );
 
 public:
 	CPostProcessEditorApp *m_pApp;

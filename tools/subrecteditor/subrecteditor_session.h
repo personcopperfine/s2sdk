@@ -34,6 +34,21 @@ enum SubrectEditorMode_t : uint8
 	SUBRECT_EDITOR_MODE_CREATE = 1,
 };
 
+// AMNOTE: Placeholder name; how a selecting input changes the selection, from the held modifiers. The value is also
+// the index of the cursor shown
+enum SubrectEditorSelectionMode_t : int
+{
+	SUBRECT_EDITOR_SELECTION_REPLACE = 1,
+	SUBRECT_EDITOR_SELECTION_ADD = 2,
+	SUBRECT_EDITOR_SELECTION_REMOVE = 3,
+	// AMNOTE: Both the add and the remove modifier
+	SUBRECT_EDITOR_SELECTION_TOGGLE = 4,
+	// AMNOTE: Replaces the selection only with a rectangle that is not selected yet; the widget does not set it
+	SUBRECT_EDITOR_SELECTION_REPLACE_UNSELECTED = 5,
+	// AMNOTE: Adjust mode or its modifier; SelectUnderCursor selects nothing in it
+	SUBRECT_EDITOR_SELECTION_ADJUST = 6,
+};
+
 // AMNOTE: Posted on the session when its background texture changes, when the texture system reports a residency change
 // of it, and with no texture when the session is destroyed
 struct SubrectEditorEvent_BackgroundTextureChanged_t
@@ -164,6 +179,9 @@ public:
 	SubrectRectangleId_t AddRectangle( const Vector2D &vecMin, const Vector2D &vecMax );
 	// AMNOTE: Removes the rectangles and drops them from the selection; unknown ids are skipped
 	void DeleteRectangles( const SubrectRectangleId_t *pIds, int nCount );
+	// AMNOTE: Placeholder name; changes the selection by nMode. The id must be in the active set: it is not checked, and
+	// SUBRECT_EDITOR_SELECTION_ADD adds it again when it is selected already
+	void SelectRectangle( SubrectRectangleId_t id, SubrectEditorSelectionMode_t nMode );
 	// AMNOTE: Replaces the contents of rectangles with those of the ids, skipping unknown handles; the set of every id
 	// must exist. The pointers are valid until a rectangle is added or removed
 	void GetRectangles( const SubrectRectangleId_t *pIds, int nCount, CUtlVector< SubrectRectangle_t * > &rectangles );
@@ -211,6 +229,8 @@ public:
 	// May load the material
 	int GetPreviewWidth();
 	int GetPreviewHeight();
+	// AMNOTE: Placeholder name; appends every vmat asset whose input files include this session's file
+	void FindReferringMaterials( CUtlVector< IAsset * > &materials );
 
 public:
 	// AMNOTE: The session's event bindings
