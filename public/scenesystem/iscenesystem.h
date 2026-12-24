@@ -251,7 +251,8 @@ public:
 	virtual ImageFormat GetBackBufferFormat() = 0;
 	virtual CSceneObject *CreateAOProxySceneObject( uint64 nFlags, uint64 nTypeFlags, ISceneWorld *pWorld ) = 0;
 	virtual bool LoadAOProxies( const void *pData, int *pCapsuleCount, int *pBoxCount, uint32 *pUnk ) = 0;
-	virtual void UpdateAOProxySceneObject( CSceneObject *pObject, const void *pUnk1, int *pUnk2, void *pUnk3, int *pUnk4, const void *pUnk5, void *pUnk6 ) = 0;
+	virtual void UpdateAOProxySceneObject( CSceneObject *pObject, const void *pUnk1, int *pUnk2, int *pUnk3, int *pUnk4, const void *pUnk5,
+		void ( *pfnUnk1 )( Vector *, Vector * ), void ( *pfnUnk2 )( Vector *, Vector * ) ) = 0;
 	// AMNOTE: nCullMode is likely 0 to cull inside the box, 1 outside.
 	virtual uint32 AddCullingBox( ISceneWorld *pWorld, int nCullMode, const Vector &vOrigin, const QAngle &vAngles, Vector vExtents ) = 0;
 	virtual void RemoveCullingBox( ISceneWorld *pWorld, uint32 nBoxId ) = 0;
