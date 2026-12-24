@@ -54,8 +54,8 @@ public:
 	virtual void unk202() = 0;
 
 	// AMNOTE: Likely sets one viewport of the given position and size (depth range 0 to 1), then
-	// forwards nUnk to another method.
-	virtual uint32 unk203( int nUnk, int nX, int nY, int nWidth, int nHeight ) = 0;
+	// forwards pUnk to another method. bUnk skips a count of the pixels outside the viewport.
+	virtual uint32 unk203( const void *pUnk, int nX, int nY, int nWidth, int nHeight, bool bUnk ) = 0;
 
 	// AMNOTE: Likely ends the current command buffer, then submits it.
 	virtual uint64 unk204() = 0;
@@ -298,7 +298,7 @@ public:
 	virtual bool unk3045( uint32 nSlot, VertexBufferHandle_t hBuffer, int nOffset, int nStride ) = 0;
 
 	// AMNOTE: pRegion may be null. nParam4 is not read.
-	virtual void unk3046( HRenderTexture hTexture, uint64 nParam1, uint64 nParam2, int nParam3, int nParam4, int nParam5, const Rect3D_t *pRegion ) = 0;
+	virtual void unk3046( HRenderTexture hTexture, uint64 nParam1, uint64 nParam2, int nParam3, int nParam4, int nParam5, const Rect3D_t *pRegion, int nParam6, uint64 nParam7, uint64 nParam8 ) = 0;
 
 	// AMNOTE: pData points to a 16-byte holder (pointer plus reference-count block) that the call releases; a null pRect selects the whole mip level (a negative nMip selects the full size).
 	virtual void unk3047( HRenderTexture hTexture, void *pData, uint32 nParam, int nMip, const Rect_t *pRect ) = 0;
@@ -364,7 +364,7 @@ public:
 	// nDrawCount is likely the draw count: DrawIndexedInstancedIndirect passes the constant 1 in its
 	// place to the same internal call.
 	// Logs "MultiDrawIndexedInstancedIndirect failed - invalid drawarg buffer" and draws nothing when pDrawArgs is null.
-	virtual void MultiDrawIndexedInstancedIndirect( int nPrimitiveType, int nDrawCount, void *pDrawArgs ) = 0;
+	virtual void MultiDrawIndexedInstancedIndirect( int nPrimitiveType, int nDrawCount, void *pDrawArgs, int nOffset ) = 0;
 
 	// AMNOTE: Needs driver support; otherwise it only logs "Vulkan driver doesn't support
 	// MultiDrawIndexedInstancedIndirectCount" and draws nothing. A null pDrawArgs or pDrawCount
