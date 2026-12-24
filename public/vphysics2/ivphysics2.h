@@ -23,6 +23,7 @@
 #include "mathlib/transform.h"
 #include "mathlib/vector4d.h"
 #include "tier0/smartptr.h"
+#include "tier0/utldelegate.h"
 #include "tier0/utlleanvector.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlstringtoken.h"
@@ -752,6 +753,51 @@ public:
 };
 
 //-----------------------------------------------------------------------------
+// What the functions of IVPhysics2World that create joints take
+//-----------------------------------------------------------------------------
+struct PhysicsJointDesc_t
+{
+	// AMNOTE: The type of the joint; not read when a weld joint is made
+	int m_nType = -1;
+	// They must differ. One may be NULL only with m_unk301
+	IPhysicsBody *m_pBody1 = NULL;
+	IPhysicsBody *m_pBody2 = NULL;
+	// The joint in the space of each body; the orientations x, y, z, w are normalized
+	Vector m_vPosition1 = Vector( 0.0f, 0.0f, 0.0f );
+	float m_flOrientation1[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+	Vector m_vPosition2 = Vector( 0.0f, 0.0f, 0.0f );
+	float m_flOrientation2[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+	bool m_unk101 = true;
+	bool m_unk102 = true;
+	bool m_unk103 = true;
+	bool m_unk104 = false;
+	bool m_unk105 = true;
+	// AMNOTE: Not below 0. The last two are used with m_unk206 when one is above 0
+	float m_unk201 = 0.0f;
+	float m_unk202 = 0.0f;
+	float m_unk203 = 0.0f;
+	float m_unk204 = 0.0f;
+	float m_unk205 = 0.0f;
+	// AMNOTE: The arguments are not known, likely called when the joint breaks
+	CUtlAbstractDelegate m_unk206;
+	CUtlString m_sName;
+	bool m_unk301 = false;
+};
+
+struct PhysicsWeldJointDesc_t : public PhysicsJointDesc_t
+{
+	// AMNOTE: Selects one of two weld joints, likely the one that solves all axes together
+	bool m_unk401 = false;
+	// AMNOTE: By the values that are used, likely frequency in Hz and damping ratio, first linear and then angular, each with a third value
+	float m_unk402 = 0.0f;
+	float m_unk403 = 0.0f;
+	float m_unk404 = 0.0f;
+	float m_unk405 = 0.0f;
+	float m_unk406 = 0.0f;
+	float m_unk407 = 0.0f;
+};
+
+//-----------------------------------------------------------------------------
 // The hit of a cast through the world
 //-----------------------------------------------------------------------------
 struct PhysicsTraceResult_t
@@ -782,6 +828,7 @@ public:
 	// AMNOTE: Ends the simulation of a tick; pUnk receives results when it is not NULL
 	virtual void unk002( void *pUnk ) = 0;
 	virtual void unk003() = 0;
+	// AMNOTE: Deletes the waiting objects that the last call of unk533 marked
 	virtual void unk004() = 0;
 	// AMNOTE: The id of the thread that simulated the last substep
 	virtual uint32 unk005() = 0;
@@ -869,70 +916,21 @@ public:
 	virtual void unk308() = 0;
 	virtual void unk309() = 0;
 	virtual void unk310() = 0;
-	virtual void unk311() = 0;
-	virtual void unk312() = 0;
-	virtual void unk313() = 0;
-	virtual void unk314() = 0;
-	virtual void unk315() = 0;
-	virtual void unk316() = 0;
-	virtual void unk317() = 0;
-	virtual void unk318() = 0;
-	virtual void unk319() = 0;
-	virtual void unk320() = 0;
-	virtual void unk321() = 0;
-	virtual void unk322() = 0;
-	virtual void unk323() = 0;
-	virtual void unk324() = 0;
-	virtual void unk325() = 0;
-	virtual void unk326() = 0;
-	virtual void unk327() = 0;
-	virtual void unk328() = 0;
-	virtual void unk329() = 0;
-	virtual void unk330() = 0;
-	virtual void unk331() = 0;
-	virtual void unk332() = 0;
-	virtual void unk333() = 0;
-	virtual void unk334() = 0;
-	virtual void unk335() = 0;
-	virtual void unk336() = 0;
-	virtual void unk337() = 0;
-	virtual void unk338() = 0;
-	virtual void unk339() = 0;
-	virtual void unk340() = 0;
-	virtual void unk341() = 0;
-	virtual void unk342() = 0;
-	virtual void unk343() = 0;
-	virtual void unk344() = 0;
-	virtual void unk345() = 0;
-	virtual void unk346() = 0;
-	virtual void unk347() = 0;
-	virtual void unk348() = 0;
-	virtual void unk349() = 0;
-	virtual void unk350() = 0;
-	virtual void unk351() = 0;
-	virtual void unk352() = 0;
-	virtual void unk353() = 0;
-	// AMNOTE: Clears several lists of the inner world
-	virtual void unk354() = 0;
-	virtual void unk355() = 0;
-	virtual void unk356() = 0;
-	virtual void unk357() = 0;
-	virtual void unk358() = 0;
-
-	virtual int GetAggregateInstanceCount() = 0;
-
+	// AMNOTE: These make a joint from a description of their own type, NULL when it is not valid
+	virtual IPhysicsJoint *CreatePrismaticJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateConicalJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateWeldJoint( const PhysicsWeldJointDesc_t *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateGenericJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateSpringJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreatePulleyJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateNullJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateSplineJoint( const void *pDesc ) = 0;
+	virtual IPhysicsJoint *CreateWheelJoint( const void *pDesc ) = 0;
 	virtual void unk401() = 0;
-
-	virtual IPhysAggregateInstance *GetAggregateInstance( int nIndex ) = 0;
-	// AMNOTE: NULL when pData has no parts. nEntityHandle and nMotionType are likely
-	virtual IPhysAggregateInstance *CreateAggregateInstance( const CPhysAggregateData *pData, const CTransform &transform, uint32 nEntityHandle, int nMotionType ) = 0;
-	virtual void DestroyAggregateInstance( IPhysAggregateInstance *pInstance ) = 0;
-
+	virtual void DestroyJoint( IPhysicsJoint *pJoint ) = 0;
 	virtual void unk501() = 0;
 	virtual void unk502() = 0;
-	// AMNOTE: Create a ragdoll control; the arguments are not certain
-	virtual IPhysicsRagdollControl *unk503( void *pRagdoll, void *const &pBoneMap ) = 0;
-	virtual IPhysicsRagdollControl *unk503( void *pRagdoll, const void *pBoneNames ) = 0;
+	virtual void unk503() = 0;
 	virtual void unk504() = 0;
 	virtual void unk505() = 0;
 	virtual void unk506() = 0;
@@ -946,34 +944,84 @@ public:
 	virtual void unk514() = 0;
 	virtual void unk515() = 0;
 	virtual void unk516() = 0;
-	// AMNOTE: Whether a query with attr hits the shape
-	virtual bool unk517( IPhysicsShape *pShape, const RnQueryAttr_t &attr ) = 0;
+	virtual void unk517() = 0;
 	virtual void unk518() = 0;
 	virtual void unk519() = 0;
 	virtual void unk520() = 0;
-	// AMNOTE: The bounds of everything in the world
-	virtual AABB_t unk521() = 0;
-	// AMNOTE: Other bounds of the world
-	virtual AABB_t unk522() = 0;
+	virtual void unk521() = 0;
+	virtual void unk522() = 0;
 	virtual void unk523() = 0;
 	virtual void unk524() = 0;
 	virtual void unk525() = 0;
+	virtual void unk526() = 0;
+	virtual void unk527() = 0;
+	virtual void unk528() = 0;
+	virtual void unk529() = 0;
+	virtual void unk530() = 0;
+	virtual void unk531() = 0;
+	virtual void unk532() = 0;
+	// AMNOTE: Clears the events of the simulation and marks the objects waiting to be deleted for unk004
+	virtual void unk533() = 0;
+	virtual void unk534() = 0;
+	virtual void unk535() = 0;
+	virtual void unk536() = 0;
+	virtual void unk537() = 0;
+
+	virtual int GetAggregateInstanceCount() = 0;
+
+	virtual void unk601() = 0;
+
+	virtual IPhysAggregateInstance *GetAggregateInstance( int nIndex ) = 0;
+	// AMNOTE: NULL when pData has no parts. nEntityHandle and nMotionType are likely
+	virtual IPhysAggregateInstance *CreateAggregateInstance( const CPhysAggregateData *pData, const CTransform &transform, uint32 nEntityHandle, int nMotionType ) = 0;
+	virtual void DestroyAggregateInstance( IPhysAggregateInstance *pInstance ) = 0;
+
+	virtual void unk701() = 0;
+	virtual void unk702() = 0;
+	// AMNOTE: Create a ragdoll control; the arguments are not certain
+	virtual IPhysicsRagdollControl *unk703( void *pRagdoll, void *const &pBoneMap ) = 0;
+	virtual IPhysicsRagdollControl *unk703( void *pRagdoll, const void *pBoneNames ) = 0;
+	virtual void unk704() = 0;
+	virtual void unk705() = 0;
+	virtual void unk706() = 0;
+	virtual void unk707() = 0;
+	virtual void unk708() = 0;
+	virtual void unk709() = 0;
+	virtual void unk710() = 0;
+	virtual void unk711() = 0;
+	virtual void unk712() = 0;
+	virtual void unk713() = 0;
+	virtual void unk714() = 0;
+	virtual void unk715() = 0;
+	virtual void unk716() = 0;
+	// AMNOTE: Whether a query with attr hits the shape
+	virtual bool unk717( IPhysicsShape *pShape, const RnQueryAttr_t &attr ) = 0;
+	virtual void unk718() = 0;
+	virtual void unk719() = 0;
+	virtual void unk720() = 0;
+	// AMNOTE: The bounds of everything in the world
+	virtual AABB_t unk721() = 0;
+	// AMNOTE: Other bounds of the world
+	virtual AABB_t unk722() = 0;
+	virtual void unk723() = 0;
+	virtual void unk724() = 0;
+	virtual void unk725() = 0;
 
 	// Cast against the shapes attr can hit. The first of each two finds the closest hit, m_flFraction is 1 when
 	// there is none; the second finds all
 	virtual void CastRayClosest( PhysicsTraceResult_t &result, const Vector &vStart, const Vector &vDelta, const RnQueryAttr_t &attr ) = 0;
 	virtual void CastRayAll( CUtlVectorFixedGrowable< PhysicsTraceResult_t, 128 > &results, const Vector &vStart, const Vector &vDelta, const RnQueryAttr_t &attr ) = 0;
 
-	virtual void unk601() = 0;
-	virtual void unk602() = 0;
-	virtual void unk603() = 0;
-	virtual void unk604() = 0;
-	virtual void unk605() = 0;
+	virtual void unk801() = 0;
+	virtual void unk802() = 0;
+	virtual void unk803() = 0;
+	virtual void unk804() = 0;
+	virtual void unk805() = 0;
 
 	virtual void CastSphereClosest( PhysicsTraceResult_t &result, const Vector &vStart, const Vector &vDelta, float flRadius, const RnQueryAttr_t &attr ) = 0;
 	virtual void CastSphereAll( CUtlVectorFixedGrowable< PhysicsTraceResult_t, 128 > &results, const Vector &vStart, const Vector &vDelta, float flRadius, const RnQueryAttr_t &attr ) = 0;
 
-	virtual void unk701() = 0;
+	virtual void unk901() = 0;
 
 	virtual void CastBoxClosest( PhysicsTraceResult_t &result, const Vector &vStart, const Vector &vDelta, const Vector &vHalfExtents, const RnQueryAttr_t &attr ) = 0;
 	virtual void CastBoxAll( CUtlVectorFixedGrowable< PhysicsTraceResult_t, 128 > &results, const Vector &vStart, const Vector &vDelta, const Vector &vHalfExtents, const RnQueryAttr_t &attr ) = 0;
@@ -981,13 +1029,13 @@ public:
 	virtual bool CastShapeClosest( PhysicsTraceResult_t &result, const Ray_t &shape, const Vector &vStart, const Vector &vDelta, const RnQueryAttr_t &attr ) = 0;
 	virtual bool CastShapeAll( CUtlVectorFixedGrowable< PhysicsTraceResult_t, 128 > &results, const Ray_t &shape, const Vector &vStart, const Vector &vDelta, const RnQueryAttr_t &attr ) = 0;
 
-	virtual void unk801() = 0;
-	virtual void unk802() = 0;
-	virtual void unk803() = 0;
-	virtual void unk804() = 0;
-	virtual void unk805() = 0;
-	virtual void unk806() = 0;
-	virtual void unk807() = 0;
+	virtual void unk1001() = 0;
+	virtual void unk1002() = 0;
+	virtual void unk1003() = 0;
+	virtual void unk1004() = 0;
+	virtual void unk1005() = 0;
+	virtual void unk1006() = 0;
+	virtual void unk1007() = 0;
 
 	// Append the shapes attr can hit
 	virtual void Query( CUtlVectorFixedGrowable< IPhysicsShape *, 128 > &shapes, const Vector &vCenter, float flRadius, const RnQueryAttr_t &attr, OverlapTest_t eOverlapTest ) = 0;
@@ -1001,81 +1049,81 @@ public:
 	virtual void Query( void *pUnk1, void *pUnk2 ) = 0;
 
 	// AMNOTE: Calls callback for the shapes in bounds; nUnk likely selects static, keyframed and dynamic ones
-	virtual void unk901( const AABB_t &bounds, uint8 nUnk, const std::function< void ( IPhysicsShape * ) > &callback ) = 0;
-	virtual void unk902() = 0;
-	virtual void unk903() = 0;
+	virtual void unk1101( const AABB_t &bounds, uint8 nUnk, const std::function< void ( IPhysicsShape * ) > &callback ) = 0;
+	virtual void unk1102() = 0;
+	virtual void unk1103() = 0;
 	// AMNOTE: The distance to the closest shape; the last two arguments are not certain
-	virtual float unk904( const Vector &vPoint, float flMaxDistance, const std::function< bool ( IPhysicsShape * ) > &filter, void *pUnk ) = 0;
-	virtual float unk904( const Vector &vPoint, float flMaxDistance, const std::function< bool ( IPhysicsShape * ) > &filter, Vector *pClosestPoint ) = 0;
-	virtual void unk905() = 0;
-	virtual void unk906() = 0;
-	virtual void unk907() = 0;
-	virtual void unk908() = 0;
+	virtual float unk1104( const Vector &vPoint, float flMaxDistance, const std::function< bool ( IPhysicsShape * ) > &filter, void *pUnk ) = 0;
+	virtual float unk1104( const Vector &vPoint, float flMaxDistance, const std::function< bool ( IPhysicsShape * ) > &filter, Vector *pClosestPoint ) = 0;
+	virtual void unk1105() = 0;
+	virtual void unk1106() = 0;
+	virtual void unk1107() = 0;
+	virtual void unk1108() = 0;
 
 	// The flags the world was created with
 	virtual uint32 GetFlags() = 0;
 
 	// AMNOTE: Set and get a pointer the world only stores
-	virtual void unk1001( void *pUnk ) = 0;
-	virtual void *unk1002() = 0;
-	virtual void unk1003() = 0;
-	virtual void unk1004() = 0;
-	virtual void unk1005() = 0;
-	virtual void unk1006() = 0;
-	virtual void unk1007() = 0;
+	virtual void unk1201( void *pUnk ) = 0;
+	virtual void *unk1202() = 0;
+	virtual void unk1203() = 0;
+	virtual void unk1204() = 0;
+	virtual void unk1205() = 0;
+	virtual void unk1206() = 0;
+	virtual void unk1207() = 0;
 	// AMNOTE: Does nothing in release builds
-	virtual void unk1008( const char *pUnk ) = 0;
-	virtual void unk1009() = 0;
-	virtual void unk1010() = 0;
-	virtual void unk1011() = 0;
-	virtual void unk1012() = 0;
-	virtual void unk1013() = 0;
-	virtual void unk1014() = 0;
-	virtual void unk1015() = 0;
-	virtual void unk1016() = 0;
-	virtual void unk1017() = 0;
+	virtual void unk1208( const char *pUnk ) = 0;
+	virtual void unk1209() = 0;
+	virtual void unk1210() = 0;
+	virtual void unk1211() = 0;
+	virtual void unk1212() = 0;
+	virtual void unk1213() = 0;
+	virtual void unk1214() = 0;
+	virtual void unk1215() = 0;
+	virtual void unk1216() = 0;
+	virtual void unk1217() = 0;
 
 	virtual IPhysReflContext *GetReflContext() = 0;
 
 	// AMNOTE: Likely updates debug drawing
-	virtual void unk1101( bool bUnk ) = 0;
-	virtual void unk1102() = 0;
-	virtual void unk1103() = 0;
-	virtual void unk1104() = 0;
-	virtual void unk1105() = 0;
-	virtual void unk1106() = 0;
-	virtual void unk1107() = 0;
-	virtual void unk1108() = 0;
-	virtual void unk1109() = 0;
-	virtual void unk1110() = 0;
-	virtual void unk1111() = 0;
+	virtual void unk1301( bool bUnk ) = 0;
+	virtual void unk1302() = 0;
+	virtual void unk1303() = 0;
+	virtual void unk1304() = 0;
+	virtual void unk1305() = 0;
+	virtual void unk1306() = 0;
+	virtual void unk1307() = 0;
+	virtual void unk1308() = 0;
+	virtual void unk1309() = 0;
+	virtual void unk1310() = 0;
+	virtual void unk1311() = 0;
 	// AMNOTE: Sets a pointer of the inner world, then updates debug drawing
-	virtual void unk1112( void *pUnk ) = 0;
-	virtual void unk1113() = 0;
-	virtual void unk1114() = 0;
-	virtual void unk1115() = 0;
-	virtual void unk1116() = 0;
-	virtual void unk1117() = 0;
-	virtual void unk1118() = 0;
-	virtual void unk1119() = 0;
+	virtual void unk1312( void *pUnk ) = 0;
+	virtual void unk1313() = 0;
+	virtual void unk1314() = 0;
+	virtual void unk1315() = 0;
+	virtual void unk1316() = 0;
+	virtual void unk1317() = 0;
+	virtual void unk1318() = 0;
+	virtual void unk1319() = 0;
 	// AMNOTE: Whether debug drawing includes these
-	virtual bool unk1120( const RnCollisionAttr_t &attr ) = 0;
-	virtual bool unk1120( IPhysicsShape *pShape ) = 0;
-	virtual bool unk1120( IPhysicsBody *pBody, bool bUnk ) = 0;
-	virtual bool unk1120( IPhysicsSoftbody *pSoftbody ) = 0;
-	virtual bool unk1120( IPhysicsJoint *pJoint ) = 0;
-	virtual void unk1121() = 0;
+	virtual bool unk1320( const RnCollisionAttr_t &attr ) = 0;
+	virtual bool unk1320( IPhysicsShape *pShape ) = 0;
+	virtual bool unk1320( IPhysicsBody *pBody, bool bUnk ) = 0;
+	virtual bool unk1320( IPhysicsSoftbody *pSoftbody ) = 0;
+	virtual bool unk1320( IPhysicsJoint *pJoint ) = 0;
+	virtual void unk1321() = 0;
 	// AMNOTE: Likely names the world for the physics debugger
-	virtual void unk1122( const char *pName ) = 0;
-	virtual void unk1123() = 0;
-	virtual void unk1124() = 0;
-	virtual void unk1125() = 0;
-	virtual void unk1126() = 0;
-	virtual void unk1127() = 0;
-	virtual void unk1128() = 0;
-	virtual void unk1129() = 0;
-	virtual void unk1130() = 0;
-	virtual void unk1131() = 0;
+	virtual void unk1322( const char *pName ) = 0;
+	virtual void unk1323() = 0;
+	virtual void unk1324() = 0;
+	virtual void unk1325() = 0;
+	virtual void unk1326() = 0;
+	virtual void unk1327() = 0;
+	virtual void unk1328() = 0;
+	virtual void unk1329() = 0;
+	virtual void unk1330() = 0;
+	virtual void unk1331() = 0;
 };
 
 // Counts the references of aggregate data through the physics interface
