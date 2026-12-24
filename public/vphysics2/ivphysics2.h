@@ -15,16 +15,48 @@
 #include <span>
 
 #include "appframework/iappsystem.h"
+#include "interfaces/interfaces.h"
+#include "mathlib/aabb.h"
+#include "mathlib/mathlib.h"
+#include "mathlib/ray.h"
+#include "mathlib/transform.h"
+#include "mathlib/vector4d.h"
+#include "tier0/smartptr.h"
+#include "tier0/utlleanvector.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlstringtoken.h"
 #include "tier0/utlvector.h"
 
+class CCommand;
+class CFeModel;
+class CGJKProxy;
+class CPhysAggregateData;
 class CPhysSurfaceProperties;
+class IDataDescConvertor;
+class IIkSolver;
+class IPhysicsShape;
+class IPhysicsSoftbody;
+class IPhysSerialStreamSnapshot;
+class ISceneViewDebugOverlays;
+class IVConComm;
 class IVPhysics2World;
 
 struct CollisionDetailLayerInfo_t;
+struct InfoForResourceTypeIMaterial2;
+struct PhysicsBodyDef_t;
+struct RnCapsule_t;
 struct RnCollisionAttr_t;
+struct RnCompound_t;
+struct RnHull_t;
+struct RnMesh_t;
+struct RnPlane_t;
 struct RnQueryShapeAttr_t;
+struct RnSphere_t;
+struct VPhysics2ShapeDef_t;
+struct VPhysXAggregateData_t;
+struct VPhysXBodyPart_t;
+
+template < typename T > class CWeakHandle;
 
 //-----------------------------------------------------------------------------
 // The values of a surface property the simulation uses
@@ -247,34 +279,302 @@ struct PhysicsMeshSource_t
 	int m_nIndexCount;
 };
 
-// AMNOTE: Incomplete class: the declarations stop at the surface property controller
+//-----------------------------------------------------------------------------
+// Results of the queries between two shapes
+//-----------------------------------------------------------------------------
+struct PhysicsShapeCastResult_t
+{
+	// AMNOTE: 2 when the shapes overlap at the start, 3 when they hit, 4 when they do not (m_flTime is 1)
+	int m_nState;
+	float m_flTime;
+	Vector m_vPoint1;
+	Vector m_vPoint2;
+	Vector m_vNormal;
+};
+
+struct PhysicsTimeOfImpact_t
+{
+	// AMNOTE: The values of PhysicsShapeCastResult_t::m_nState
+	int m_nState;
+	float m_flTime;
+};
+
+struct PhysicsClosestPoints_t
+{
+	float m_flDistance;
+	Vector m_vPoint1;
+	Vector m_vPoint2;
+};
+
+struct PhysicsHullFeaturePair_t
+{
+	// AMNOTE: Types are 0 for a vertex, 1 for an edge, 2 for a face
+	int m_nType1;
+	int m_nIndex1;
+	int m_nType2;
+	int m_nIndex2;
+};
+
+struct PhysicsSweep_t
+{
+	Vector m_vStart;
+	Vector m_vEnd;
+	// AMNOTE: Quaternions, but without Quaternion's alignment
+	Vector4D m_vStartRotation;
+	Vector4D m_vEndRotation;
+};
+
+struct PhysicsMassProperties_t
+{
+	float m_flInertia[3][4];
+	Vector m_vCenter;
+	float m_flMass;
+};
+
+// Counts the references of aggregate data through the physics interface
+class CPhysAggregateDataAccessor
+{
+public:
+	static void AddRef( CPhysAggregateData *pData );
+	static void Release( CPhysAggregateData *pData );
+};
+
+typedef CSmartPtr< CPhysAggregateData, CPhysAggregateDataAccessor > PhysAggregateDataPtr_t;
+
 abstract_class IVPhysics2 : public IAppSystem
 {
 public:
 	virtual ~IVPhysics2() {}
 
-	// AMNOTE: Creates a physics world and adds it to the interface's list
-	virtual void *unk001( uint32 nUnk ) = 0;
-	// AMNOTE: Removes a world from the list
-	virtual void unk002( void *pWorld ) = 0;
-	// AMNOTE: The number of worlds in the list
-	virtual int unk003() = 0;
-	// AMNOTE: The world at nIndex
-	virtual void *unk004( int nIndex ) = 0;
-	// AMNOTE: Arguments not read
-	virtual void unk005() = 0;
-	// AMNOTE: Arguments not read
-	virtual void unk006() = 0;
-	// AMNOTE: Arguments not read
-	virtual void unk007() = 0;
-	// AMNOTE: unk008 and unk010 read, unk009 and unk011 write one of two global flags
-	virtual bool unk008() = 0;
-	virtual void unk009( bool bValue ) = 0;
-	virtual bool unk010() = 0;
-	virtual void unk011( bool bValue ) = 0;
+	virtual IVPhysics2World *CreateWorld( uint32 nFlags ) = 0;
+	virtual void DestroyWorld( IVPhysics2World *pWorld ) = 0;
+	virtual int GetWorldCount() = 0;
+	virtual IVPhysics2World *GetWorld( int nIndex ) = 0;
+
+	// AMNOTE: Passes pUnk to every world after the last substep
+	virtual void SimulateWorlds( IVPhysics2World **ppWorlds, int nWorldCount, float flTimeStep, int nSubsteps, bool bThreaded, void *pUnk ) = 0;
+	// AMNOTE: nSubsteps is likely
+	virtual void SimulateSoftbodies( IVPhysics2World **ppWorlds, int nWorldCount, float flTimeStep, int nSubsteps ) = 0;
+
+	// AMNOTE: Clears the per-thread results of the last simulation in every world
+	virtual void unk101() = 0;
+
+	virtual bool IsMultithreadingEnabled() = 0;
+	virtual void SetMultithreadingEnabled( bool bEnabled ) = 0;
+	virtual bool IsSIMDEnabled() = 0;
+	virtual void SetSIMDEnabled( bool bEnabled ) = 0;
 
 	// The surface properties, loaded by Init
 	virtual IPhysSurfacePropertyController *GetSurfacePropertyController() = 0;
+
+	// AMNOTE: Keeps a copy of the intersection dictionary and resets its names
+	virtual void unk201() = 0;
+	// AMNOTE: Ends unk201: moves the collision attributes of all worlds and aggregate data from the copy's indices to
+	// the new ones and frees the copy. With bUnk only when the indices changed
+	virtual void unk202( bool bUnk ) = 0;
+
+	virtual IPhysIntersectionDictionary *GetIntersectionDictionary() = 0;
+	virtual const IPhysIntersectionDictionary *GetIntersectionDictionary() const = 0;
+	virtual IPhysIntersectionController *GetIntersectionController() = 0;
+	virtual const IPhysIntersectionController *GetIntersectionController() const = 0;
+
+	virtual IPhysicsShape *CreateSphereShape( const RnSphere_t &sphere, float flScale ) = 0;
+	virtual IPhysicsShape *CreateCapsuleShape( const RnCapsule_t &capsule, float flScale ) = 0;
+	virtual IPhysicsShape *CreateHullShape( const RnHull_t *pHull, float flScale ) = 0;
+	virtual IPhysicsShape *CreateMeshShape( const RnMesh_t *pMesh, const Vector &vScale ) = 0;
+	virtual IPhysicsShape *CreateCompoundShape( const RnCompound_t *pCompound, float flScale ) = 0;
+	virtual void DestroyShape( IPhysicsShape *pShape ) = 0;
+
+	// AMNOTE: Whether the shape type, the collision group and the three interaction masks are equal
+	virtual bool unk301( IPhysicsShape *pShape1, IPhysicsShape *pShape2 ) = 0;
+
+	// AMNOTE: Cast two moving proxies against each other
+	virtual PhysicsShapeCastResult_t unk302( const CTransform &transform1, const CGJKProxy &proxy1, const Vector &vDelta1, const CTransform &transform2, const CGJKProxy &proxy2, const Vector &vDelta2, float flUnk1, float flUnk2 ) = 0;
+	virtual PhysicsShapeCastResult_t unk302( const CTransform &transform1, const CGJKProxy &proxy1, float flRadius1, const Vector &vDelta1, const CTransform &transform2, const CGJKProxy &proxy2, float flRadius2, const Vector &vDelta2 ) = 0;
+
+	// AMNOTE: Time of impact of two shapes that move and turn
+	virtual PhysicsTimeOfImpact_t unk303( const PhysicsSweep_t &sweep1, IPhysicsShape *pShape1, const PhysicsSweep_t &sweep2, IPhysicsShape *pShape2 ) = 0;
+	virtual PhysicsTimeOfImpact_t unk303( const PhysicsSweep_t &sweep1, const RnHull_t *pHull1, const PhysicsSweep_t &sweep2, const RnHull_t *pHull2 ) = 0;
+	virtual PhysicsTimeOfImpact_t unk303( const PhysicsSweep_t &sweep1, const Ray_t &shape1, const PhysicsSweep_t &sweep2, const Ray_t &shape2 ) = 0;
+	virtual PhysicsTimeOfImpact_t unk303( const PhysicsSweep_t &sweep1, const CGJKProxy &proxy1, float flRadius1, const PhysicsSweep_t &sweep2, const CGJKProxy &proxy2, float flRadius2 ) = 0;
+
+	// AMNOTE: Cast a ray against a mesh and a hull
+	virtual bool unk304( void *pResult, const RnMesh_t *pMesh, const Vector &vScale, const Vector &vStart, const Vector &vDelta ) = 0;
+	virtual bool unk305( void *pResult, const RnHull_t *pHull, float flRadius, const Vector &vStart, const Vector &vDelta ) = 0;
+	// AMNOTE: Cast ray against shape; the return values are not certain. pShapeTransform may be NULL for unk307
+	virtual bool unk306( void *pResult, const Ray_t &ray, const Vector &vStart, const Vector &vDelta, const Ray_t &shape, const CTransform *pShapeTransform ) = 0;
+	virtual void unk307( void *pResult, const Ray_t &ray, const Vector &vStart, const Vector &vDelta, const Ray_t &shape, const CTransform *pShapeTransform ) = 0;
+
+	// AMNOTE: The closest points of two shapes
+	virtual PhysicsClosestPoints_t unk308( const CTransform &transform1, IPhysicsShape *pShape1, const CTransform &transform2, IPhysicsShape *pShape2 ) = 0;
+	virtual PhysicsClosestPoints_t unk308( const CTransform &transform1, const RnHull_t *pHull1, const CTransform &transform2, const RnHull_t *pHull2, void *pCache ) = 0;
+	virtual PhysicsClosestPoints_t unk308( const matrix3x4_t &transform1, const CGJKProxy &proxy1, const matrix3x4_t &transform2, const CGJKProxy &proxy2, void *pCache, int nMaxIterations ) = 0;
+
+	// AMNOTE: The distance between the convex hulls of two point sets; 0 when it is 0.125 or less
+	virtual float unk309( const Vector *pPoints1, int nPoints1, const Vector *pPoints2, int nPoints2 ) = 0;
+	virtual float unk309( const matrix3x4_t &transform1, const Vector *pPoints1, int nPoints1, const matrix3x4_t &transform2, const Vector *pPoints2, int nPoints2 ) = 0;
+	// AMNOTE: The distance between two shapes, less their radii
+	virtual float unk310( IPhysicsShape *pShape1, const matrix3x4_t &transform1, IPhysicsShape *pShape2, const matrix3x4_t &transform2 ) = 0;
+
+	// AMNOTE: The features of the two hulls that touch in a cache unk308 filled
+	virtual PhysicsHullFeaturePair_t unk311( const void *pCache, const RnHull_t *pHull1, const RnHull_t *pHull2 ) = 0;
+
+	// AMNOTE: Build the contact manifold of two shapes; the pointers are not certain
+	virtual bool unk312( void *pUnk1, void *pManifold, const matrix3x4_t &transform1, float flScale1, const void *pShape1, const matrix3x4_t &transform2, float flScale2, const RnHull_t *pHull2, void *pUnk2, int nUnk ) = 0;
+	virtual bool unk312( void *pUnk1, void *pManifold, const CTransform &transform1, const RnHull_t *pHull1, void *pUnk2, const CTransform &transform2, const RnHull_t *pHull2, void *pUnk3, void *pUnk4, int nUnk ) = 0;
+	virtual bool unk312( void *pUnk1, void *pManifold, const matrix3x4_t &transform1, float flScale1, const RnHull_t *pHull1, void *pUnk2, const matrix3x4_t &transform2, float flScale2, const RnHull_t *pHull2, void *pUnk3, void *pUnk4, int nUnk ) = 0;
+	virtual bool unk312( void *pUnk1, void *pManifold, const matrix3x4_t &transform1, const RnCapsule_t *pCapsule1, const matrix3x4_t &transform2, float flScale2, const RnHull_t *pHull2, int nUnk, float flUnk ) = 0;
+	virtual bool unk312( void *pUnk1, void *pManifold, const matrix3x4_t &transform1, const void *pShape1, const matrix3x4_t &transform2, float flScale2, const RnHull_t *pHull2, void *pUnk2, void *pUnk3, float flUnk ) = 0;
+
+	// Hulls. These fill pDestHull, or a new hull when it is NULL
+	virtual RnHull_t *CreateBoxHull( const Vector &vHalfExtents, const Vector &vCenter, RnHull_t *pDestHull ) = 0;
+	// NULL when vStart and vEnd are closer than 1/32
+	virtual RnHull_t *CreateConeHull( const Vector &vStart, const Vector &vEnd, float flRadius, RnHull_t *pDestHull ) = 0;
+	virtual RnHull_t *CreateCylinderHull( const Vector &vStart, const Vector &vEnd, float flRadius, RnHull_t *pDestHull ) = 0;
+	virtual RnHull_t *CreateHull( int nPoints, const Vector *pPoints, RnHull_t *pDestHull, const PhysicsHullBuildParams_t *pParams ) = 0;
+	virtual RnHull_t *CreateHull( const PhysicsMeshSource_t *pSource, RnHull_t *pDestHull, const PhysicsHullBuildParams_t *pParams ) = 0;
+	virtual RnHull_t *CreateRuntimeHull( int nPoints, const Vector *pPoints ) = 0;
+	virtual RnHull_t *CreateRuntimeHullFromPlanes( int nPlanes, const RnPlane_t *pPlanes, float flUnk, const Vector &vUnk ) = 0;
+	virtual RnHull_t *CreateRandomHull( int nPoints, float flRadius, float flMaxVolume ) = 0;
+	virtual RnHull_t *CloneHull( RnHull_t *pDestHull, const RnHull_t *pHull ) = 0;
+	virtual void DestroyHull( RnHull_t *pHull ) = 0;
+
+	// Meshes. CreateMesh fills pDestMesh, or a new mesh when it is NULL
+	virtual RnMesh_t *CreateGridMesh( int nHalfExtent, float flSpacing, float flHeight ) = 0;
+	// pMaterials has one index per triangle
+	virtual RnMesh_t *CreateMesh( int nTriangles, const int *pIndices, const uint8 *pMaterials, int nVertices, const Vector *pVertices, RnMesh_t *pDestMesh, const PhysicsMeshBuildParams_t *pParams ) = 0;
+	virtual RnMesh_t *CreateMesh( const PhysicsMeshSource_t *pSource, RnMesh_t *pDestMesh, const PhysicsMeshBuildParams_t *pParams ) = 0;
+	virtual RnMesh_t *CloneMesh( RnMesh_t *pDestMesh, const RnMesh_t *pMesh ) = 0;
+	virtual void DestroyMesh( RnMesh_t *pMesh ) = 0;
+	virtual void UpdateMeshChangedVertices( RnMesh_t *pMesh ) = 0;
+	virtual void UpdateMeshTriangleAABBs( RnMesh_t *pMesh, std::span< const AABB_t > triangleBounds ) = 0;
+	virtual void HideMeshTriangles( RnMesh_t *pMesh, std::span< const int > triangles ) = 0;
+
+	virtual RnCompound_t *CreateCompound( std::span< const RnSphere_t > spheres, std::span< const RnCapsule_t > capsules, std::span< const RnHull_t * const > hulls, std::span< const RnMesh_t * const > meshes, std::span< const uint8 > materials, RnCompound_t *pDestCompound ) = 0;
+	virtual RnCompound_t *CloneCompound( RnCompound_t *pDestCompound, const RnCompound_t *pCompound ) = 0;
+	virtual void DestroyCompound( RnCompound_t *pCompound ) = 0;
+
+	// AMNOTE: pParams holds the resource's loading state
+	virtual PhysAggregateDataPtr_t CreateAggregateDataFromResource( const void *pParams ) = 0;
+	virtual void ReplaceAggregateData( CPhysAggregateData *pOldData, CPhysAggregateData *pNewData ) = 0;
+	virtual void AddRefAggregateData( CPhysAggregateData *pData ) = 0;
+	virtual void ReleaseAggregateData( CPhysAggregateData *pData ) = 0;
+	// AMNOTE: pResult starts with a CUtlVector< PhysicsBodyDef_t >, more vectors follow
+	virtual bool ConvertAggregateData( void *pResult, const VPhysXAggregateData_t *pData ) = 0;
+	virtual void ConvertBodies( CUtlVector< PhysicsBodyDef_t > &bodies, const VPhysXAggregateData_t *pData ) = 0;
+	virtual void ConvertBody( PhysicsBodyDef_t &body, const VPhysXAggregateData_t *pData, int nPart ) = 0;
+
+	// AMNOTE: Combines the shapes into compounds when there are 20 or more and no compound yet; returns whether it did
+	virtual bool unk401( VPhysics2ShapeDef_t *pShapeDef ) = 0;
+	// AMNOTE: Rebuilds the part's list of collision attribute indices from its shapes, unless all use the part's own
+	virtual void unk402( VPhysXBodyPart_t *pPart ) = 0;
+
+	virtual PhysAggregateDataPtr_t CreateAggregateData( const VPhysXAggregateData_t *pData ) = 0;
+
+	virtual IPhysicsSoftbody *CreateSoftbody( const CFeModel *pModel ) = 0;
+	virtual void DestroySoftbody( IPhysicsSoftbody *pSoftbody ) = 0;
+	// AMNOTE: Create and destroy a softbody that is in the interface's own list
+	virtual IPhysicsSoftbody *unk501( const CFeModel *pModel ) = 0;
+	virtual void unk502( IPhysicsSoftbody *pSoftbody ) = 0;
+	// AMNOTE: The number of softbodies in the list and in all worlds
+	virtual int unk503() = 0;
+	// AMNOTE: Writes these softbodies and returns their number. Flags: 1 and 2 skip some, 4 skips the interface's own
+	virtual int unk504( uint32 nFlags, IPhysicsSoftbody **ppSoftbodies ) = 0;
+
+	// AMNOTE: The type of pDefinition is unknown
+	virtual IIkSolver *CreateIkSolver( const void *pDefinition ) = 0;
+	virtual void DestroyIkSolver( IIkSolver *pSolver ) = 0;
+
+	// AMNOTE: Two values about the manifolds of a contact
+	virtual Vector2D unk601( const void *pContact ) = 0;
+	// AMNOTE: Allocate and free an array of nCount elements; pooled when small
+	virtual void *unk602( int nCount ) = 0;
+	virtual void unk603( void *pArray ) = 0;
+
+	// The low two bits of nTaggedPointer are the type: 0 hull, 1 mesh, 2 compound
+	virtual void DestroyTaggedGeometry( uintp nTaggedPointer ) = 0;
+
+	virtual PhysicsMassProperties_t ComputeMassProperties( const RnSphere_t &sphere, const PhysicsSurfaceMaterial_t &material ) = 0;
+	virtual PhysicsMassProperties_t ComputeMassProperties( const RnCapsule_t &capsule, const PhysicsSurfaceMaterial_t &material ) = 0;
+	virtual PhysicsMassProperties_t ComputeMassProperties( const RnHull_t *pHull, float flScale, const PhysicsSurfaceMaterial_t &material ) = 0;
+
+	// AMNOTE: A material for drawing debug geometry; nType is 1 or 3
+	virtual CWeakHandle< InfoForResourceTypeIMaterial2 > unk701( int nType, uint32 nUnk ) = 0;
+
+	// Construct the script function tables in the caller's memory; NULL when nSize is too small
+	virtual void *ConstructFnPhysicsContact( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsAnyJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsWheelJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsWeldJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsPrismaticJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsRevoluteJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsConicalJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsSpringJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsSphericalJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsPulleyJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsGenericJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsSplineJoint( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsAnyShape( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsSphereShape( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsCapsuleShape( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsHullShape( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsMeshShape( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsCompoundShape( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsBody( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsSoftbody( void *pMemory, uint32 nSize ) = 0;
+	virtual void *ConstructFnPhysicsWorld( void *pMemory, uint32 nSize ) = 0;
+
+	// AMNOTE: Sets the log channel; returns whether the physics debugger is connected
+	virtual bool unk801( const uint32 *pChannel ) = 0;
+	virtual void SetVConComm( IVConComm *pVConComm ) = 0;
+	// AMNOTE: Updates the connection to the physics debugger
+	virtual void unk901() = 0;
+	// AMNOTE: Whether the state of the connection is not 0
+	virtual bool unk902() = 0;
+	virtual bool StreamToPhysicsDebugger( bool bStart ) = 0;
+	virtual bool IsStreamingToPhysicsDebugger() = 0;
+
+	// AMNOTE: Always NULL on Windows
+	virtual CSmartPtr< IPhysSerialStreamSnapshot > unk1001( const void *pUnk ) = 0;
+	// AMNOTE: Returns 0, arguments unknown
+	virtual int unk1002() = 0;
+	virtual CSmartPtr< IDataDescConvertor > unk1003( const void *pUnk ) = 0;
+	// AMNOTE: Empty in release builds
+	virtual void unk1004( int nUnk ) = 0;
+	virtual void unk1005( void *pUnk ) = 0;
+	// AMNOTE: Prints information about the physics; options -collision, -mem and -sdk
+	virtual void unk1006( const CCommand &args ) = 0;
+	// AMNOTE: Draws every world
+	virtual void unk1007( ISceneViewDebugOverlays *pDebugOverlays ) = 0;
+
+	// AMNOTE: Returns a scene object
+	virtual void *CreateDebugSceneObject( const void *pParams, void *pBuffers ) = 0;
+	virtual void DestroyDebugSceneObject( void *pSceneObject ) = 0;
+
+	// AMNOTE: Fills the vertices and indices of a debug mesh
+	virtual void unk1101( const void *pParams, void *pMeshBuilder1, void *pMeshBuilder2 ) = 0;
+	// AMNOTE: Empty, arguments unknown
+	virtual void unk1102() = 0;
+	// AMNOTE: Copies 1056 bytes from pUnk2 to every world; pUnk1 is not read
+	virtual void unk1103( const void *pUnk1, const void *pUnk2 ) = 0;
+	// AMNOTE: A description of a mass, like "really freaking heavy"
+	virtual const char *unk1104( float flMass ) = 0;
+	// AMNOTE: A member of the interface that manages the surface properties
+	virtual void *unk1105() = 0;
+
+public:
+	// Every CPhysAggregateData that exists. The constructor and destructor add and remove it, also from other modules
+	CUtlLeanVector< CPhysAggregateData * > m_AggregateData;
 };
+
+inline void CPhysAggregateDataAccessor::AddRef( CPhysAggregateData *pData )
+{
+	g_pVPhysics2->AddRefAggregateData( pData );
+}
+
+inline void CPhysAggregateDataAccessor::Release( CPhysAggregateData *pData )
+{
+	g_pVPhysics2->ReleaseAggregateData( pData );
+}
 
 #endif // IVPHYSICS2_H
