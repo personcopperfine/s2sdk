@@ -11,29 +11,24 @@
 #endif
 
 #include "appframework/iappsystem.h"
+#include "navsystem/navgen.h"
 
-class CNavGenInput;
-class CNavGenOutput;
 class IVPhysics2World;
+
+typedef void ( *NavGenProgressFn )( const char *pszStage, int nStage, int nStageCount );
 
 abstract_class INavSystem : public IAppSystem
 {
 public:
-	// AMNOTE: Likely runs a nav generation pass: it makes sure the nav settings are loaded first, then builds
-	// the nav data from the generation input and the physics world, and fills the generation output (the last
-	// argument), which is also written out as the nav node/connection data. In the resource compiler, another
-	// object also receives the output after this call; the output is then written as the .nav file, as the
-	// .navspace and .navflowmap files when those parts are present, and as .navdbg when the first bool is set.
-	// In the resource compiler's call the first pointer is null; the fourth argument is a CUtlVector of
-	// 120 byte entries, one per record (with a non-zero flag) of the container the physics world is taken
-	// from, which the caller destroys afterwards without reading it; the first bool is its "navdbg" option
-	// (likely: collect debug data), the second its "navrecastdbg" option and the third is false.
-	virtual void unk001( void *, const CNavGenInput &, const IVPhysics2World &, void *, bool, bool, bool, CNavGenOutput * ) = 0;
+	// Loads the settings, builds pOutput's mesh from the shapes of the physics worlds, then the nav space unless it is
+	// skipped, then the flow maps of the hulls that ask for them. The space and the flow maps stay empty when the input
+	// asks for none.
+	// AMNOTE: The progress function may be null, the generator only stores it and never calls it
+	virtual void GenerateNavMesh( NavGenProgressFn pfnProgress, const CNavGenInput &input, const IVPhysics2World &world, const CUtlVector< NavGenMovableMeshInput_t > &movableMeshes, bool bCollectDebugStages, bool bCollectRecastDebugStages, bool bSkipNavSpace, CNavGenOutput *pOutput ) = 0;
 
-	// AMNOTE: Loads the "NavSystem" settings block (tile/cell size, region sizes, edge limits, agent hulls
-	// and the "NavHullsPreset" from scripts/nav_hulls_presets.vdata) from the game's keyvalues; after one
-	// successful load, later calls do not load it again.
-	virtual void unk002() = 0;
+	// Loads the project's default generation settings from the "NavSystem" block of gameinfo.gi and the hulls of its
+	// "NavHullsPreset" from scripts/nav_hulls_presets.vdata and scripts/nav_hulls.vdata. Does nothing once they are loaded.
+	virtual void LoadNavSettings() = 0;
 };
 
 #endif // INAVSYSTEM_H
