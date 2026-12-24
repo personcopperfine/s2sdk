@@ -7,6 +7,7 @@
 
 #include "resourcefile/resourcestream.h"
 #include "resourcefile/resourcetype.h"
+#include "tier0/errorlistener.h"
 #include "tier0/keyvalues3.h"
 #include "tier0/platform.h"
 #include "tier0/utlstring.h"
@@ -118,8 +119,8 @@ public:
 	virtual void unk102( const char *pszNamespace, const char *pszSubasset, int nNumRefs ) = 0;
 };
 
-// AMNOTE: Passed to IResourceTypeCompiler::CompileResource
-abstract_class IResourceCompilerContext : public IRegisterResourceReference
+// AMNOTE: Passed to IResourceTypeCompiler::CompileResource. As an IErrorListener it reports the messages of the compile
+abstract_class IResourceCompilerContext : public IRegisterResourceReference, public IErrorListener
 {
 public:
 	// AMNOTE: nFlags 1 accepts a missing file. nFlags 2 looks the file up as a game file instead of a content file;
