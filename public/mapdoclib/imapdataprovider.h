@@ -25,6 +25,7 @@
 class CMesh;
 class IMapNodeDataProvider;
 struct AuxiliaryFileDesc_t;
+struct FgdClass_t;
 
 enum HammerMeshPhysicsType_t : int
 {
@@ -227,8 +228,8 @@ public:
 	virtual const MapLattice_t *GetLattice() = 0;
 	virtual const char *GetName() = 0;
 
-	// AMNOTE: The entity's FGD class, or NULL
-	virtual void *unk201() = 0;
+	// The entity's FGD class, or NULL
+	virtual FgdClass_t *unk201() = 0;
 	// NULL for a node that is no entity
 	virtual const char *GetClassname() = 0;
 	// With NULL: whether the entity has an FGD class at all
@@ -272,8 +273,8 @@ public:
 	virtual float GetPhysicsSimplificationError() = 0;
 	virtual HammerMeshPhysicsType_t GetPhysicsType() = 0;
 
-	// AMNOTE: 0 when the node is part of the world, 1 when it belongs to an entity (its children included), 2 when only
-	// its physics does (the FGD key render_as_world_but_physics_as_entity)
+	// AMNOTE: 1 for an entity of a solid class or with a mesh tied to it, 2 when only the physics of its solid class belongs to
+	// the entity (the FGD key render_as_world_but_physics_as_entity), 0 for every other node
 	virtual int unk401() = 0;
 	// AMNOTE: Appends the node's own meshes, returns false without any. nMode 1 gets the meshes for the physics;
 	// 0 and 2 likely get
@@ -284,25 +285,32 @@ public:
 	virtual bool unk502( void * ) = 0;
 	// Appends the node's entity, whether it has a model or not, or the props of a smart prop. The caller deletes them
 	virtual void GetProps( CUtlVector< MapPropData_t * > *pProps ) = 0;
-	virtual void unk601() = 0;
-	// AMNOTE: Fills the description an entity lump entry is made from (class, key values, connections)
+	// AMNOTE: Replaces the contents with the detail props of the map, elements of 56 bytes; only the map world does it
+	virtual void unk601( void *pDetailProps ) = 0;
+	// AMNOTE: Fills the description an entity lump entry is made from (class, key values, connections); false when its FGD class is
+	// editor_only
 	virtual bool unk602( void *pEntity ) = 0;
 	virtual void unk603( void * ) = 0;
 	virtual void unk604( CUtlVector< CUtlString > * ) = 0;
+	// AMNOTE: Replaces the contents with the names of the materials of a mesh, likely
 	virtual void unk605( CUtlVector< CUtlString > * ) = 0;
-	// AMNOTE: The names of the entity lumps the node's entities go into, when it has its own
+	// AMNOTE: The entity lump the node's entities go into (create_entity_template_lumps of its FGD class), when it has its own
 	virtual bool unk606( CUtlString *pName ) = 0;
+	// AMNOTE: Always false and an empty name in the node classes known
 	virtual bool unk607( CUtlString *pName ) = 0;
+	// AMNOTE: Always false in the node classes known
 	virtual bool unk608() = 0;
+	// AMNOTE: Sets a flag of the map document; the world builder sets it before it walks the nodes and clears it afterwards
 	virtual void unk609( bool ) = 0;
-	virtual void unk6010( void *, CUtlVector< AuxiliaryFileDesc_t > *pFiles, bool ) = 0;
-	virtual bool unk6011( void * ) = 0;
-	virtual bool unk6012( void * ) = 0;
+	// Appends the files the node hands to the build, a particle snapshot for example; bSkip appends nothing
+	virtual void SerializeAuxiliaryDataFiles( const CUtlString *pMapPath, CUtlVector< AuxiliaryFileDesc_t > *pFiles, bool bSkip ) = 0;
+	virtual bool unk701( void * ) = 0;
+	virtual bool unk702( void * ) = 0;
 	// AMNOTE: Collects what is inside bounds: the node and those below it
-	virtual void unk6013( const AABB_t *pBounds, uint32 nFlags, void *, void *, void *, void * ) = 0;
+	virtual void unk703( const AABB_t *pBounds, uint32 nFlags, void *, void *, void *, void * ) = 0;
 	virtual AABB_t GetBounds() = 0;
 	// AMNOTE: Always true
-	virtual bool unk701() = 0;
+	virtual bool unk801() = 0;
 };
 
 //-----------------------------------------------------------------------------
@@ -319,7 +327,7 @@ public:
 	// With pszValue NULL: every entity that has the key
 	virtual void FindEntitiesByKeyValue( CUtlVector< IMapNodeDataProvider * > *pEntities, const char *pszKey, const char *pszValue ) = 0;
 	virtual AABB_t GetBounds() = 0;
-	// AMNOTE: IMapNodeDataProvider::unk6013 for the world node
+	// AMNOTE: IMapNodeDataProvider::unk703 for the world node
 	virtual void unk001( const AABB_t *pBounds, uint32 nFlags, void *, void *, void *, void * ) = 0;
 	// Appends the nodes that touch the bounds
 	virtual void FindNodesInBounds( const AABB_t *pBounds, CUtlVector< IMapNodeDataProvider * > *pNodes ) = 0;

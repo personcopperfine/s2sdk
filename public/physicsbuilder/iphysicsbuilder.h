@@ -15,7 +15,7 @@
 #include "resourcecompiler/imapbuilder.h"
 
 // The map a builder reads, IMapBuilderContext::unk002
-#include "physicsbuilder/imapdataprovider.h"
+#include "mapdoclib/imapdataprovider.h"
 
 // Name of the custom compile argument that carries the CModelDoc the physics builder made to the .vmdl compile,
 // which then doesn't read a source file
