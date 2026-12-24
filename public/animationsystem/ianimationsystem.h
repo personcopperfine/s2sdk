@@ -24,6 +24,7 @@ class CNmGraphInstance;
 class CUtlBuffer;
 class IAnimationHelper;
 class IAnimGraphDebugReplay;
+class IAnimGraphModelBinding;
 
 // AMNOTE: What unk701 makes the graph instance from; 56 bytes that are read, there may be more
 struct AnimGraphInstanceDesc_t
@@ -104,9 +105,9 @@ public:
 	virtual const char *GetActivityName( int nIndex ) = 0;
 	virtual int GetHighestActivityIndex() = 0;
 
-	// Writes the data of an animation graph as KeyValues3, false and a message when that fails. AMNOTE: The type of the first argument is
-	// not known, the resource compiler gives what it compiled a .vanmgrph to
-	virtual bool SaveAnimGraph( void *pAnimGraph, CUtlBuffer *pBuffer, CUtlString *pError ) = 0;
+	// Writes a compiled animation graph as KeyValues3 (encoding binary_auto, format animgraph32), false and a message when that fails.
+	// This is all of the DATA block of a compiled .vanmgrph
+	virtual bool SaveAnimGraph( IAnimGraphModelBinding *pAnimGraph, CUtlBuffer *pBuffer, CUtlString *pError ) = 0;
 
 	virtual CRefPtr< IAnimGraphDebugReplay > CreateAnimGraphDebugReplay() = 0;
 	// AMNOTE: Files under DEFAULT_WRITE_PATH; what is wrong is written to the last argument
