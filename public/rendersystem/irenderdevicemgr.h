@@ -28,8 +28,9 @@ public:
 	// Copies the 552 byte record of graphics adapter nAdapter into pRecord.
 	virtual void unk003( int nAdapter, void *pRecord ) = 0;
 
-	// A value; 0 when the rendersystemdx11 manager is not in use, -1 when it is in use but missing.
-	virtual int unk004() = 0;
+	// The graphics adapter whose monitors show the largest part of the given rectangle, -1 when none does;
+	// 0 when the rendersystemdx11 manager is not in use, -1 when it is in use but missing.
+	virtual int unk004( int nX, int nY, int nWidth, int nHeight ) = 0;
 
 	// Returns the number of entries an SDL query gives for monitor nMonitor (likely its fullscreen
 	// display modes).
