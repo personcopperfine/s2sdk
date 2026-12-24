@@ -641,6 +641,117 @@ public:
 };
 
 //-----------------------------------------------------------------------------
+// A list of bodies
+//-----------------------------------------------------------------------------
+abstract_class IPhysicsBodyList
+{
+public:
+	virtual void unk001() = 0;
+	virtual ~IPhysicsBodyList() {}
+	virtual int GetBodyCount() = 0;
+	// NULL when nIndex is not one of a body
+	virtual IPhysicsBody *GetBody( int nIndex ) = 0;
+	virtual const IPhysicsBody *GetBody( int nIndex ) const = 0;
+};
+
+//-----------------------------------------------------------------------------
+// The bodies and joints made from one CPhysAggregateData
+//-----------------------------------------------------------------------------
+// AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
+abstract_class IPhysAggregateInstance : public IPhysicsBodyList
+{
+public:
+	virtual IVPhysics2World *GetWorld() = 0;
+	// Changes the type of every body. AMNOTE: nMotionType as in IVPhysics2World::CreateAggregateInstance; 1 follows the flags of the data
+	virtual void SetMotionType( int nMotionType ) = 0;
+	virtual void unk101() = 0;
+	virtual void unk102() = 0;
+	virtual const CPhysAggregateData *GetData() = 0;
+	virtual void unk201() = 0;
+	// No bodies and no joints
+	virtual bool IsEmpty() = 0;
+	// Of the first body, 0 0 0 without bodies
+	virtual Vector GetPosition() = 0;
+	// AMNOTE: False after unk302, which makes the next functions that set transforms do nothing
+	virtual bool unk301() = 0;
+	virtual void unk302() = 0;
+	virtual void unk303() = 0;
+	virtual void unk304() = 0;
+	virtual void unk305() = 0;
+	virtual float GetScale() = 0;
+	// A change below 0.001 and a scale of 0 or less are ignored
+	virtual void SetScale( float flScale ) = 0;
+	virtual void unk401() = 0;
+	virtual void unk402() = 0;
+	virtual void unk403() = 0;
+
+	// Overrides of IPhysicsBodyList call these
+	virtual IPhysicsBody *GetAggregateBody( int nIndex ) = 0;
+	virtual const IPhysicsBody *GetAggregateBody( int nIndex ) const = 0;
+	// -1 when the body is not one of it
+	virtual int GetBodyIndex( const IPhysicsBody *pBody ) = 0;
+	// An empty string when nIndex is too large
+	virtual const char *GetBodyName( int nIndex ) = 0;
+	// The hash of that name
+	virtual uint32 GetBodyNameHash( int nIndex ) = 0;
+	// The first body for 0, else NULL when there is none with that name
+	virtual IPhysicsBody *FindBody( uint32 nNameHash ) = 0;
+
+	// Those of the data; also copied to pAttr unless it is NULL. AMNOTE: Returns the first 8 bytes, the layers it interacts as
+	virtual uint64 GetCollisionAttributes( RnCollisionAttr_t *pAttr ) = 0;
+	// Of every body
+	virtual void SetCollisionAttributes( const RnCollisionAttr_t &attr ) = 0;
+	// Of every shape; the material is found by the hash of its name
+	virtual void SetSurfaceMaterial( CUtlStringToken nameHash ) = 0;
+	virtual void unk501() = 0;
+	virtual void unk502() = 0;
+	virtual void unk503() = 0;
+	virtual int GetJointCount() = 0;
+	virtual IPhysicsJoint *GetJoint( int nIndex ) = 0;
+	virtual const IPhysicsJoint *GetJoint( int nIndex ) const = 0;
+	virtual void unk601() = 0;
+	virtual void unk602() = 0;
+	// Of the dynamic bodies
+	virtual Vector GetWorldCenterOfMass() = 0;
+	virtual float GetMass() = 0;
+	virtual void unk701() = 0;
+	virtual void unk702() = 0;
+
+	// These set the value of every body, see IPhysicsBody
+	virtual void SetMassPriority( int8 nPriority ) = 0;
+	// AMNOTE: IPhysicsBody::unk1506
+	virtual void unk801( bool bUnk ) = 0;
+	virtual void WakeUp() = 0;
+	virtual void Sleep() = 0;
+	// Whether every body sleeps
+	virtual bool IsSleeping() = 0;
+	virtual void SetDragEnabled( bool bEnabled ) = 0;
+	virtual void SetLinearDragScale( float flScale ) = 0;
+	virtual void SetAngularDragScale( float flScale ) = 0;
+	virtual void SetLinearDamping( float flDamping ) = 0;
+	virtual void SetAngularDamping( float flDamping ) = 0;
+	virtual void unk901() = 0;
+	virtual void SetBuoyancyScale( float flScale ) = 0;
+	virtual void SetLinearFluidDragScale( float flScale ) = 0;
+	virtual void SetAngularFluidDragScale( float flScale ) = 0;
+	virtual void unk1001() = 0;
+	virtual void unk1002() = 0;
+	virtual void unk1003() = 0;
+	virtual void unk1004() = 0;
+	virtual void unk1005() = 0;
+	virtual void unk1006() = 0;
+	virtual void unk1007() = 0;
+	virtual void unk1008() = 0;
+	// AMNOTE: Set and get the value IPhysicsBody::unk1601 sets for one body
+	virtual void unk1009( uint32 nUnk ) = 0;
+	virtual uint32 unk1010() = 0;
+	// Does nothing for the bodies in this build
+	virtual void SetDebugName( const char *pszName ) = 0;
+	// AMNOTE: Appends a text about the bodies
+	virtual void unk1101( CUtlString *pText ) = 0;
+};
+
+//-----------------------------------------------------------------------------
 // The hit of a cast through the world
 //-----------------------------------------------------------------------------
 struct PhysicsTraceResult_t
