@@ -5,6 +5,7 @@
 #pragma once
 #endif
 
+#include "resourcefile/resourcestream.h"
 #include "resourcefile/resourcetype.h"
 #include "tier0/buffer_string.h"
 #include "tier0/keyvalues3.h"
@@ -85,6 +86,89 @@ public:
 	KeyValues3 m_SubassetDefinitions;
 	// AMNOTE: Set when the data was converted from a legacy 'REDI' block; not saved
 	bool m_unk101;
+};
+
+// AMNOTE: The start of a legacy 'REDI' block, older than 'RED2'. No longer written, but still converted into a CResourceEditInfo on load.
+// A resource that has a 'RED2' block is read from that one alone
+struct ResourceEditInfoBlock_t
+{
+	struct InputDependency_t
+	{
+		enum Flags_t : uint32
+		{
+			FLAG_OPTIONAL = ( 1 << 0 ),
+			FLAG_FILE_EXISTS = ( 1 << 1 ),
+			FLAG_IS_GAME_FILE = ( 1 << 2 ),
+		};
+
+		CResourceString m_RelativeFilename;
+		CResourceString m_SearchPath;
+		uint32 m_nFileCRC;
+		uint32 m_nFlags;
+	};
+
+	struct ArgumentDependency_t
+	{
+		CResourceString m_ParameterName;
+		CResourceString m_ParameterType;
+		uint32 m_nFingerprint;
+		uint32 m_nFingerprintDefault;
+	};
+
+	struct SpecialDependency_t
+	{
+		CResourceString m_String;
+		CResourceString m_CompilerIdentifier;
+		uint32 m_nFingerprint;
+		uint32 m_nUserData;
+	};
+
+	struct AdditionalRelatedFile_t
+	{
+		CResourceString m_RelativeFilename;
+		// AMNOTE: Starts with a '*', which is not part of the path, for a game file
+		CResourceString m_SearchPath;
+	};
+
+	struct ChildResource_t
+	{
+		// AMNOTE: Not read, likely the resource id
+		uint64 m_unk001;
+		CResourceString m_Name;
+		uint32 m_unk002;
+	};
+
+	struct UserDataInt_t
+	{
+		CResourceString m_Name;
+		int32 m_nValue;
+	};
+
+	struct UserDataFloat_t
+	{
+		CResourceString m_Name;
+		float32 m_flValue;
+	};
+
+	struct UserDataString_t
+	{
+		CResourceString m_Name;
+		CResourceString m_Value;
+	};
+
+	CResourceArray<InputDependency_t> m_InputDependencies;
+	CResourceArray<InputDependency_t> m_AdditionalInputDependencies;
+	CResourceArray<ArgumentDependency_t> m_ArgumentDependencies;
+	CResourceArray<SpecialDependency_t> m_SpecialDependencies;
+	// AMNOTE: Not read, the type of the elements is not known
+	CResourceArray<uint8> m_unk101;
+	CResourceArray<AdditionalRelatedFile_t> m_AdditionalRelatedFiles;
+	CResourceArray<ChildResource_t> m_ChildResourceList;
+	// The three tables go into CResourceEditInfo::m_SearchableUserData
+	CResourceArray<UserDataInt_t> m_UserDataInt;
+	CResourceArray<UserDataFloat_t> m_UserDataFloat;
+	// AMNOTE: "VSInputSignature" is left out of the conversion
+	CResourceArray<UserDataString_t> m_UserDataString;
 };
 
 #endif // RESOURCEEDITINFO_H
