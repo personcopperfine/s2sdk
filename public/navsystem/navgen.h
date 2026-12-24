@@ -282,6 +282,38 @@ struct NavGenRecastDebugStage_t
 	CUtlVector< Poly_t > m_Polys;
 };
 
+// AMNOTE: The names of the block and the cell are not known. All their memory comes from g_pMemAlloc, the cells are deleted by the nav space
+
+// A convex part of the space that is free to move in
+struct NavGenSpaceBlock_t
+{
+	AABB_t m_Bounds;
+	Vector *m_pVertices;
+	int m_nVertices;
+};
+
+struct NavGenSpaceCell_t
+{
+	int m_nBlocks;
+	// AMNOTE: The nodes of a tree the cell is split by, likely true for one that is split
+	CUtlVector< bool > m_unk001;
+	// The mean of the vertices of each block
+	CUtlVector< Vector > m_BlockCenters;
+	CUtlVector< NavGenSpaceBlock_t > m_Blocks;
+};
+
+// The space for flying agents, a grid of cells. Saved as the map's .navspace file
+struct Space_t
+{
+	AABB_t m_Bounds;
+	float m_flCellSize;
+	int m_nCellsX;
+	int m_nCellsY;
+	int m_nCellsZ;
+	// One for each cell of the grid: x, then y, then z
+	CUtlVector< NavGenSpaceCell_t * > m_Cells;
+};
+
 class CNavGenOutput
 {
 public:
@@ -290,8 +322,8 @@ public:
 	// Filled when debug data is asked for, allocated by the caller
 	CUtlVector< NavGenRecastDebugStage_t > *m_pDebugStages;
 	CUtlVector< NavGenRecastDebugStage_t > *m_pRecastDebugStages;
-	// AMNOTE: The cells of the nav space, allocated by the caller, 64 bytes. Owned by the nav space below once that exists.
-	void *m_unk101;
+	// AMNOTE: Allocated by the caller, empty with a cell size of -1; the generator fills it. Owned by the nav space below once that exists.
+	Space_t *m_pSpace;
 	// Allocated by the generator, null when no space was generated
 	CNavSpace *m_pNavSpace;
 	// The flow maps are written into its root, allocated by the caller
