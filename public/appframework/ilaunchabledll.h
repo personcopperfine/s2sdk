@@ -14,8 +14,9 @@
 abstract_class ILaunchableDLL
 {
 public:
-	// AMNOTE: Runs the tool's main with the process command line and returns the exit code
-	virtual int unk001( int argc, char **argv, bool bUnk ) = 0;
+	// AMNOTE: Runs the tool's main with the process command line and returns the exit code. The resource compiler adds
+	// -consoleapp to the command line when bConsoleApp is set, unless the tool runs as a game
+	virtual int unk001( int argc, char **argv, bool bConsoleApp ) = 0;
 };
 
 #endif // ILAUNCHABLEDLL_H
