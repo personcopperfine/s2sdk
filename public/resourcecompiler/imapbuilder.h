@@ -11,10 +11,61 @@
 #endif
 
 #include "appframework/iappsystem.h"
+#include "mathlib/aabb.h"
+#include "tier0/utlbuffer.h"
+#include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
 
 class CBufferString;
-struct AuxiliaryFileDesc_t;
+class CDeformableSurfaceRemeshingContext;
+class CMapDoc;
+class IMapDataProvider;
+class IResourceCompilerContext;
+class IVPhysics2World;
+class RayTracingEnvironment;
+
+// AMNOTE: The "mapUsageType" of a map, a string in the map file
+enum MapUsageType_t : int
+{
+	MAP_USAGE_STANDARD = 0,
+	MAP_USAGE_BACKGROUND = 1,
+	MAP_USAGE_SKYBOX = 2,
+	MAP_USAGE_MINIGAME = 3,
+	MAP_USAGE_SHARED_ENVIRONMENT = 4,
+};
+
+// AMNOTE: The steps of a map build in the order they run, named after the compile arguments that ask for them
+enum MapBuildStep_t : int
+{
+	MAP_BUILD_STEP_WORLD = 0,
+	MAP_BUILD_STEP_PHYS = 1,
+	// AMNOTE: The world step runs the visibility builder when this step is on; it does nothing on its own
+	MAP_BUILD_STEP_VIS = 2,
+	MAP_BUILD_STEP_LOD = 3,
+	MAP_BUILD_STEP_GRIDNAV = 4,
+	MAP_BUILD_STEP_NAV = 5,
+	MAP_BUILD_STEP_BAKEDLIGHTING = 6,
+	MAP_BUILD_STEP_SAREVERB = 7,
+	MAP_BUILD_STEP_SAPATHS = 8,
+	MAP_BUILD_STEP_SACUSTOMDATA = 9,
+	MAP_BUILD_STEP_COUNT,
+};
+
+// A file a build step hands to IMapBuilderContext::ProcessAuxiliaryFiles
+struct AuxiliaryFileDesc_t
+{
+	// AMNOTE: The kind of file, "snapshot_file" for a particle snapshot
+	CUtlString m_unk001;
+	// AMNOTE: Appended to the map's path without its extension; ProcessAuxiliaryFiles replaces it with the whole path
+	CUtlString m_unk002;
+	CUtlBuffer m_unk003;
+	// AMNOTE: 0 writes the buffer as a finished game file, any other value as an intermediate file that is then compiled
+	int m_unk004;
+	// AMNOTE: With an empty buffer: compiles the intermediate file when it exists
+	bool m_unk005;
+	// AMNOTE: Deletes the files in the output directory that no descriptor with this flag names
+	bool m_unk006;
+};
 
 //-----------------------------------------------------------------------------
 // Passed to IMapBuilder::Build. Implemented by the resource compiler (CMapBuilderContext).
@@ -24,33 +75,29 @@ struct AuxiliaryFileDesc_t;
 abstract_class IMapBuilderContext
 {
 public:
-	// AMNOTE: Returns a stored pointer, likely the compile job object (a log line calls it the resource
-	// compiler context). Builders use it for the compile options, which they query by name (for example
-	// sabakestrictmode, sacustombake_threads), for temporary and output paths and to open writers for the
-	// output data.
-	virtual void *unk001() = 0;
+	// AMNOTE: The compile of the .vmap file. Builders read the compile arguments from it, which they query by name
+	// (for example sabakestrictmode, sacustombake_threads), and create the child compiles of their output with it
+	virtual IResourceCompilerContext *unk001() = 0;
 
-	// AMNOTE: Returns a pointer to an object held inside the context. Builders make a virtual call on it
-	// to get the object that lists the world's entities.
-	virtual void *unk002() = 0;
+	// AMNOTE: Read access to the map; its first method returns the map world, the root of the node tree
+	virtual IMapDataProvider *unk002() = 0;
 
-	// AMNOTE: Returns a stored pointer, likely the map document being compiled. A pointer member of the
-	// returned object is the map world: the Steam Audio path bake passes it on as the map world (and logs
-	// that no map world was found when it is null), and the world renderer builder enumerates the light
-	// entities (light_barn, light_rect, light_omni2) through it.
-	virtual void *unk003() = 0;
+	// AMNOTE: The map document being compiled. It is empty when the skipmapload argument is set
+	virtual CMapDoc *unk003() = 0;
 
-	// AMNOTE: Returns a stored pointer, likely the physics world of the map being compiled: when it is
-	// null, the Steam Audio path bake logs that no physics world was found.
-	virtual void *unk004() = 0;
+	// AMNOTE: A physics world with the collision of the map, built when the game has the nav step enabled; otherwise NULL
+	virtual IVPhysics2World *unk004() = 0;
 
-	// AMNOTE: Stores an integer.
+	// AMNOTE: Stores an integer. The world builder passes whether the vis step is on, before it fills the environment
+	// unk006 returns for the same value
 	virtual void unk005( int ) = 0;
 
-	// AMNOTE: Returns a stored pointer when the argument is not zero, otherwise a shared default object.
-	virtual void *unk006( int ) = 0;
+	// AMNOTE: A ray tracing environment, empty at first: the context's own one when the argument is not zero, otherwise
+	// one shared by all contexts. The world builder fills it and saves it as the input of the visibility compile
+	virtual RayTracingEnvironment *unk006( int ) = 0;
 
-	// AMNOTE: Returns a stored pointer.
+	// AMNOTE: The data collected for the nav step, 32 bytes: a vector of 72 byte elements, which become avoid areas of the
+	// nav mesh, and a pointer to the collision of the map, NULL when unk004 is
 	virtual void *unk007() = 0;
 
 	// AMNOTE: Collects the func_deformable_density volumes of the world (and, when the world's own key
@@ -59,7 +106,7 @@ public:
 	virtual void unk008() = 0;
 
 	// AMNOTE: Returns the stored deformable surface remeshing context filled by unk008.
-	virtual void *unk009() = 0;
+	virtual CDeformableSurfaceRemeshingContext *unk009() = 0;
 
 	// AMNOTE: Replaces the contents of an internal vector of 8 byte elements with a copy of the given vector.
 	virtual void unk0010( void * ) = 0;
@@ -67,43 +114,39 @@ public:
 	// AMNOTE: Returns the internal vector of 8 byte elements that unk0010 fills.
 	virtual void *unk0011() = 0;
 
-	// AMNOTE: Returns a value from the object unk003 returns, when it exists and its member is
-	// set, otherwise 0. Its result is a small selector (1 to 4) that picks which per step flag column the step queries use.
-	virtual int unk0012() = 0;
+	// AMNOTE: The usage type of the map; which steps a build may run depends on it
+	virtual MapUsageType_t unk0012() = 0;
 
-	// AMNOTE: Returns a flag from the object unk003 returns, when it exists and its member is
-	// set, otherwise false.
+	// AMNOTE: Whether the map is a standard one whose tile grid names another map (unk0014); only the world and lod steps
+	// run then
 	virtual bool unk0013() = 0;
 
-	// AMNOTE: Returns a value from the object unk003 returns, when it exists and its member is
-	// set, otherwise 0.
-	virtual int64 unk0014() = 0;
+	// AMNOTE: The other map the tile grid names, "" or NULL without one. When it is set, unk0015
+	// is its path without the extension
+	virtual const char *unk0014() = 0;
 
-	// AMNOTE: Returns the first of two path strings stored in the context. Builders format it into
-	// file names and it is likely the content side path of the map being compiled.
+	// AMNOTE: The path of the map below its content directory, without the extension (maps\<name>)
 	virtual const char *unk0015() = 0;
 
-	// AMNOTE: Returns the second of the two path strings stored in the context; likely the game side path
-	// of the map being compiled.
+	// AMNOTE: The directory of the map's intermediate files (<temp>\valve\rc_mapbld_<process id>\content\<mod>\<unk0015>).
+	// It is created for the build, is on the CONTENT search path during it and is deleted at its end
 	virtual const char *unk0016() = 0;
 
-	// AMNOTE: Takes a file name or path, makes it relative to the context's paths and appends it to
-	// the second (likely game side) path string. The result is written to the buffer.
+	// AMNOTE: Writes the full path of a file in the directory unk0016 returns into the buffer. A path below that directory
+	// or below unk0015 is made relative first
 	virtual void unk0017( const char *, CBufferString * ) = 0;
 
-	// AMNOTE: Writes the path made relative to the second (likely game side) path string, or else to the
-	// first (likely content side) one, into the buffer. A path under neither is copied unchanged.
+	// AMNOTE: Writes the path made relative to unk0016, or else to unk0015, into the buffer. A path under neither is copied unchanged.
 	virtual const char *unk0018( const char *, CBufferString * ) = 0;
 
-	// AMNOTE: Same as unk0017, but appends to the first (likely content side) path string.
+	// AMNOTE: Same as unk0017 for unk0015: the resource name of a file of the map.
 	virtual void unk0019( const char *, CBufferString * ) = 0;
 
-	// AMNOTE: Takes a path and, under a lock, records it in an internal string list when the flag is set.
-	virtual void unk0020( const char *, bool ) = 0;
+	// AMNOTE: With flag 1, queues a file in the directory unk0016 returns for compiling; the queue is compiled after the step.
+	// Can be called from several threads. No other flag is known
+	virtual void unk0020( const char *, uint32 nFlags ) = 0;
 
-	// AMNOTE: Resolves the path against the second (likely game side) path string and hands it to a global
-	// service together with a zero. Likely creates that directory: the auxiliary file handling calls it with
-	// the directory part of a file path before writing the file.
+	// AMNOTE: Creates a directory below the one unk0016 returns
 	virtual void unk0021( const char * ) = 0;
 
 	// AMNOTE: Removes the intermediate build files in the directory belonging to the given path.
@@ -114,65 +157,65 @@ public:
 	virtual void ClearIntermediateFilesExcludingFileType( const char *, const char * ) = 0;
 
 	// AMNOTE: Writes a resource manifest (.vrman) for the given file name. The array holds the paths of
-	// the resources to list and its length is the count. The manifest path is then recorded through
-	// unk0020, and a failed save is logged.
-	virtual void AddManifest( const char *, const char **, int, uint32 ) = 0;
+	// the resources to list and its length is the count. The manifest path and the flags are then
+	// passed to unk0020; a failed save is logged.
+	virtual void AddManifest( const char *, const char **, int, uint32 nFlags ) = 0;
 
-	// AMNOTE: Appends a string to an internal list of strings.
+	// AMNOTE: Appends a resource name to the resources that the map's manifest (world.vrman) lists besides those of the steps.
 	virtual void unk301( const char * ) = 0;
 
-	// AMNOTE: Returns how many strings the internal list holds.
+	// AMNOTE: Returns how many resource names were added with unk301.
 	virtual int unk302() = 0;
 
-	// AMNOTE: Returns the string stored at the index in that list, or an empty string when that entry is null.
+	// AMNOTE: Returns the resource name with the index, or an empty string when that entry is null.
 	virtual const char *unk303( int ) = 0;
 
-	// AMNOTE: Likely tells whether the build step with the given index is enabled for the current compile
-	// mode. False when a check on another stored object fails for the index; true when the mode is not
-	// one of the four it distinguishes.
-	virtual bool unk304( int ) = 0;
+	// AMNOTE: Whether the game (ResourceCompiler/DefaultMapBuilders in gameinfo.gi) and the usage type of the map allow
+	// the step
+	virtual bool unk304( int nStep ) = 0;
 
-	// AMNOTE: Likely a stricter variant of unk304: false when unk304 is false, otherwise
-	// may check a further per step flag.
-	virtual bool unk305( int ) = 0;
+	// AMNOTE: Same as unk304, and when unk0013 is true only for the steps such a map runs
+	virtual bool unk305( int nStep ) = 0;
 
-	// AMNOTE: Returns a stored flag byte selected by the index.
-	virtual uint8 unk306( int ) = 0;
+	// AMNOTE: Whether the step runs in this build: asked for by its compile argument (all steps when none is, or with "all")
+	// and allowed by unk305
+	virtual bool unk306( int nStep ) = 0;
 
-	// AMNOTE: Returns a stored flag byte.
-	virtual uint8 unk307() = 0;
+	// AMNOTE: Whether the compile arguments name single steps
+	virtual bool unk307() = 0;
 
-	// AMNOTE: Returns a stored flag byte.
-	virtual uint8 unk308() = 0;
+	// AMNOTE: Whether only the entities are built ("entities" without "world" or "all")
+	virtual bool unk308() = 0;
 
-	// AMNOTE: Returns a stored flag byte.
-	virtual uint8 unk309() = 0;
+	// AMNOTE: Whether this build bakes the lighting
+	virtual bool unk309() = 0;
 
-	// AMNOTE: Returns a stored flag byte. The baked shadow index assignment does nothing when it is zero, and
+	// AMNOTE: Whether the map has baked lighting, from this build or in lightmaps an earlier one left. The baked
+	// shadow index assignment does nothing when it is false, and
 	// the world renderer builder's light vis membership precompute runs only when it is set (and the
 	// setting ResourceCompiler/BakedLighting/LightmapChannels/direct_light_shadows, likely a game info key,
 	// is non-zero).
-	virtual uint8 unk3010() = 0;
+	virtual bool unk3010() = 0;
 
-	// AMNOTE: Returns a stored 32 bit value.
-	virtual uint32 unk3011() = 0;
+	// AMNOTE: The "deformables" argument: 0 none, 1 ifdirty, 2 forced; 2 without it
+	virtual int unk3011() = 0;
 
-	// AMNOTE: Stores a pointer. Likely the data the visibility builder saves as FlatVisClusterVector,
-	// which it reads back with unk3013.
-	virtual void unk3012( void * ) = 0;
+	// AMNOTE: Sets the boxes of each vis cluster, which the visibility compile gets as its FlatVisClusterVector argument and
+	// fills. The world builder passes a new empty vector before it runs the visibility builder, or NULL without the vis step.
+	// The context deletes it
+	virtual void unk3012( CUtlVector< CUtlVector< AABB_t > > * ) = 0;
 
 	// AMNOTE: Returns the pointer stored by unk3012. The world renderer builder skips the light vis
 	// membership precompute when it is null; otherwise it captures it in the callback it runs on each
 	// light's bounding box, whose output, likely the vis cluster indices, it writes under
 	// precomputed_vis_clusters.
-	virtual void *unk3013() = 0;
+	virtual CUtlVector< CUtlVector< AABB_t > > *unk3013() = 0;
 
-	// AMNOTE: Stores a pointer. Likely the data the visibility builder saves as MutualVisibilityMatrix,
-	// which it reads back with unk3015.
-	virtual void unk3014( void * ) = 0;
+	// AMNOTE: Sets the matrix the visibility compile gets as its MutualVisibilityMatrix argument, in the same way
+	virtual void unk3014( CUtlVector< CUtlVector< float > > * ) = 0;
 
 	// AMNOTE: Returns the pointer stored by unk3014.
-	virtual void *unk3015() = 0;
+	virtual CUtlVector< CUtlVector< float > > *unk3015() = 0;
 
 	// AMNOTE: Sets a stored flag to true.
 	virtual void unk3016() = 0;
@@ -180,7 +223,7 @@ public:
 	// AMNOTE: Returns the flag set by unk3016.
 	virtual bool unk3017() = 0;
 
-	// AMNOTE: Returns a pointer to an object held inside the context.
+	// AMNOTE: The FGD data of the game, 336 bytes
 	virtual void *unk3018() = 0;
 
 	// AMNOTE: Returns the same pointer as unk3018.
@@ -198,12 +241,10 @@ public:
 	// AMNOTE: Returns the internal vector of 1208 byte elements.
 	virtual void *unk3023() = 0;
 
-	// AMNOTE: Builds a path from the argument and asks a global service (likely the file system) about
-	// it. Returns that answer; likely tells whether the file exists.
+	// AMNOTE: Whether the compiled file of a resource of the map exists in the output directory
 	virtual bool unk3024( const char * ) = 0;
 
-	// AMNOTE: Takes the auxiliary files a build step produced. Likely, for each entry, it prepares the
-	// output directory, writes the file or checks that it exists, and registers it as an output file.
+	// AMNOTE: Writes the files a build step produced or queues them for compiling, and removes stale ones
 	virtual void ProcessAuxiliaryFiles( CUtlVector<AuxiliaryFileDesc_t> * ) = 0;
 };
 
@@ -215,7 +256,7 @@ abstract_class IMapBuilder
 public:
 	virtual ~IMapBuilder() {}
 
-	// AMNOTE: Runs the build step on the map the context supplies. Returns true on success.
+	// AMNOTE: Runs the build step on the map the context supplies. Returning false fails the map build
 	virtual bool Build( IMapBuilderContext *pContext ) = 0;
 };
 
