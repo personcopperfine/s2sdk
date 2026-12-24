@@ -342,6 +342,271 @@ struct PhysicsMassProperties_t
 };
 
 //-----------------------------------------------------------------------------
+// A rigid body of a world
+//-----------------------------------------------------------------------------
+// AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
+abstract_class IPhysicsBody
+{
+public:
+	virtual void unk001() = 0;
+
+	// NULL when the body is in no world
+	virtual IVPhysics2World *GetWorld() = 0;
+	virtual const IVPhysics2World *GetWorld() const = 0;
+	// AMNOTE: 0 does not move, likely 1 is keyframed and 2 dynamic
+	virtual void SetBodyType( int nBodyType ) = 0;
+	virtual int GetBodyType() = 0;
+
+	virtual void unk101() = 0;
+	virtual void unk102() = 0;
+
+	virtual int GetShapeCount() = 0;
+	// NULL when nIndex is not below GetShapeCount(); a negative index is not checked
+	virtual IPhysicsShape *GetShape( int nIndex ) = 0;
+	virtual const IPhysicsShape *GetShape( int nIndex ) const = 0;
+	// -1 when the shape is not one of the body
+	virtual int GetShapeIndex( const IPhysicsShape *pShape ) = 0;
+
+	virtual void unk201() = 0;
+	virtual void unk202() = 0;
+	virtual void unk203() = 0;
+	virtual void unk204() = 0;
+	virtual void unk205() = 0;
+	virtual void unk206() = 0;
+	virtual void unk207() = 0;
+	virtual void unk208() = 0;
+	virtual void unk209() = 0;
+	virtual void unk210() = 0;
+	virtual void unk211() = 0;
+	virtual void unk212() = 0;
+	virtual void unk213() = 0;
+	virtual void unk214() = 0;
+	virtual void unk215() = 0;
+	virtual void unk216() = 0;
+	virtual void unk217() = 0;
+	virtual void unk218() = 0;
+	virtual void unk219() = 0;
+
+	// The bounds of the shapes; inverted for a body without shapes
+	virtual AABB_t GetLocalBounds() = 0;
+	virtual AABB_t GetWorldBounds() = 0;
+
+	virtual void unk301() = 0;
+	virtual void unk302() = 0;
+	virtual void unk303() = 0;
+	virtual void unk304() = 0;
+	virtual void unk305() = 0;
+
+	virtual float GetMass() = 0;
+	virtual float GetInvMass() = 0;
+
+	virtual void unk401() = 0;
+	virtual void unk402() = 0;
+
+	virtual Vector GetWorldCenterOfMass() = 0;
+	virtual Vector GetLocalCenterOfMass() = 0;
+
+	virtual void unk501() = 0;
+	virtual void unk502() = 0;
+	virtual void unk503() = 0;
+	virtual void unk504() = 0;
+	virtual void unk505() = 0;
+	virtual void unk506() = 0;
+	virtual void unk507() = 0;
+	virtual void unk508() = 0;
+	virtual void unk509() = 0;
+
+	virtual Quaternion GetOrientation() = 0;
+
+	virtual void unk601() = 0;
+
+	virtual CTransform GetTransform() = 0;
+
+	virtual void unk701() = 0;
+	virtual void unk702() = 0;
+	virtual void unk703() = 0;
+	virtual void unk704() = 0;
+	virtual void unk705() = 0;
+	virtual void unk706() = 0;
+	virtual void unk707() = 0;
+	virtual void unk708() = 0;
+	virtual void unk709() = 0;
+
+	// Ignored for a body type of 0 and for a velocity that is not finite; wakes the body unless the velocity is very small
+	virtual void SetLinearVelocity( const Vector &vVelocity ) = 0;
+	virtual void AddLinearVelocity( const Vector &vVelocity ) = 0;
+	virtual Vector GetLinearVelocity() = 0;
+
+	virtual void unk801() = 0;
+
+	// In degrees per second around the axes; otherwise like the linear velocity
+	virtual void SetAngularVelocity( const Vector &vVelocity ) = 0;
+	virtual void AddAngularVelocity( const Vector &vVelocity ) = 0;
+	virtual Vector GetAngularVelocity() = 0;
+
+	virtual void unk901() = 0;
+	virtual void unk902() = 0;
+	virtual void unk903() = 0;
+	virtual void unk904() = 0;
+	virtual void unk905() = 0;
+	virtual void unk906() = 0;
+	virtual void unk907() = 0;
+	virtual void unk908() = 0;
+	virtual void unk909() = 0;
+	virtual void unk910() = 0;
+	virtual void unk911() = 0;
+	virtual void unk912() = 0;
+	virtual void unk913() = 0;
+	virtual void unk914() = 0;
+	virtual void unk915() = 0;
+	virtual void unk916() = 0;
+	virtual void unk917() = 0;
+	virtual void unk918() = 0;
+	virtual void unk919() = 0;
+	virtual void unk920() = 0;
+	virtual void unk921() = 0;
+	virtual void unk922() = 0;
+	virtual void unk923() = 0;
+	virtual void unk924() = 0;
+	virtual void unk925() = 0;
+	virtual void unk926() = 0;
+	virtual void unk927() = 0;
+	virtual void unk928() = 0;
+	virtual void unk929() = 0;
+	virtual void unk930() = 0;
+	virtual void unk931() = 0;
+	virtual void unk932() = 0;
+	virtual void unk933() = 0;
+	virtual void unk934() = 0;
+	virtual void unk935() = 0;
+	virtual void unk936() = 0;
+	virtual void unk937() = 0;
+	virtual void unk938() = 0;
+	virtual void unk939() = 0;
+	virtual void unk940() = 0;
+	virtual void unk941() = 0;
+	virtual void unk942() = 0;
+	virtual void unk943() = 0;
+	virtual void unk944() = 0;
+	virtual void unk945() = 0;
+	virtual void unk946() = 0;
+	virtual void unk947() = 0;
+	virtual void unk948() = 0;
+	virtual void unk949() = 0;
+	virtual void unk950() = 0;
+	virtual void unk951() = 0;
+	virtual void unk952() = 0;
+	virtual void unk953() = 0;
+	virtual void unk954() = 0;
+	virtual void unk955() = 0;
+	virtual void unk956() = 0;
+	virtual void unk957() = 0;
+	virtual void unk958() = 0;
+	virtual void unk959() = 0;
+	virtual void unk960() = 0;
+	virtual void unk961() = 0;
+	virtual void unk962() = 0;
+	virtual void unk963() = 0;
+	virtual void unk964() = 0;
+	virtual void unk965() = 0;
+	virtual void unk966() = 0;
+	virtual void unk967() = 0;
+	virtual void unk968() = 0;
+	virtual void unk969() = 0;
+	virtual void unk970() = 0;
+	virtual void unk971() = 0;
+	virtual void unk972() = 0;
+	virtual void unk973() = 0;
+	virtual void unk974() = 0;
+	virtual void unk975() = 0;
+	virtual void unk976() = 0;
+	virtual void unk977() = 0;
+	virtual void unk978() = 0;
+	virtual void unk979() = 0;
+
+	virtual ~IPhysicsBody() {}
+};
+
+//-----------------------------------------------------------------------------
+// A shape of a body
+//-----------------------------------------------------------------------------
+// AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
+abstract_class IPhysicsShape
+{
+public:
+	virtual void unk001() = 0;
+	virtual void unk002() = 0;
+
+	// NULL when the shape has no body
+	virtual IPhysicsBody *GetBody() = 0;
+	// AMNOTE: 0 for a sphere, 1 for a capsule, 2 for a hull; likely 3 for a mesh and 4 for a compound
+	virtual int GetShapeType() = 0;
+
+	virtual void unk101() = 0;
+
+	// AMNOTE: bUpdateMass has an effect only when the density changes
+	virtual void SetSurfaceMaterial( const PhysicsSurfaceMaterial_t &material, bool bUpdateMass ) = 0;
+	virtual const PhysicsSurfaceMaterial_t &GetSurfaceMaterial() = 0;
+
+	virtual void unk201() = 0;
+
+	virtual CUtlStringToken GetSurfaceNameHash() = 0;
+
+	virtual void unk301() = 0;
+
+	virtual const RnCollisionAttr_t &GetCollisionAttributes() = 0;
+	virtual uint8 GetCollisionGroup() = 0;
+
+	virtual void unk401() = 0;
+	virtual void unk402() = 0;
+	virtual void unk403() = 0;
+	virtual void unk404() = 0;
+	virtual void unk405() = 0;
+	virtual void unk406() = 0;
+	virtual void unk407() = 0;
+	virtual void unk408() = 0;
+	virtual void unk409() = 0;
+	virtual void unk410() = 0;
+	virtual void unk411() = 0;
+	virtual void unk412() = 0;
+
+	virtual AABB_t GetLocalBounds() = 0;
+	virtual AABB_t GetWorldBounds() = 0;
+
+	virtual void unk501() = 0;
+	virtual void unk502() = 0;
+	virtual void unk503() = 0;
+	virtual void unk504() = 0;
+	virtual void unk505() = 0;
+	virtual void unk506() = 0;
+	virtual void unk507() = 0;
+	virtual void unk508() = 0;
+	virtual void unk509() = 0;
+	virtual void unk510() = 0;
+	virtual void unk511() = 0;
+	// AMNOTE: Set and get a byte of the shape
+	virtual void unk512( uint8 nUnk ) = 0;
+	virtual uint8 unk513() = 0;
+	virtual void unk514() = 0;
+	virtual void unk515() = 0;
+	// AMNOTE: Set and get a pointer the shape only stores
+	virtual void unk516( void *pUnk ) = 0;
+	virtual void *unk517() = 0;
+	virtual void unk518() = 0;
+	virtual void unk519() = 0;
+	virtual void unk520() = 0;
+	// AMNOTE: Set and get a second such pointer
+	virtual void unk521( void *pUnk ) = 0;
+	virtual void *unk522() = 0;
+	virtual void unk523() = 0;
+	// AMNOTE: Set and get a float of the shape
+	virtual void unk524( float flUnk ) = 0;
+	virtual float unk525() = 0;
+
+	virtual ~IPhysicsShape() {}
+};
+
+//-----------------------------------------------------------------------------
 // The hit of a cast through the world
 //-----------------------------------------------------------------------------
 struct PhysicsTraceResult_t
