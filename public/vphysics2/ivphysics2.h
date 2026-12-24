@@ -189,6 +189,64 @@ public:
 	virtual ~IPhysIntersectionController() {}
 };
 
+//-----------------------------------------------------------------------------
+// How CreateHull simplifies a hull
+//-----------------------------------------------------------------------------
+enum PhysicsHullSimplificationAlgorithm_t
+{
+	PHYSICS_HULL_SIMPLIFICATION_QEM = 0,	// quadric error metric
+	PHYSICS_HULL_SIMPLIFICATION_IVR,		// incremental vertex reduction
+	PHYSICS_HULL_SIMPLIFICATION_IFR,		// incremental face reduction
+};
+
+//-----------------------------------------------------------------------------
+// The defaults are the ones CreateHull uses without parameters
+//-----------------------------------------------------------------------------
+struct PhysicsHullBuildParams_t
+{
+	float m_flFaceMergeAngle = 5.0f;	// in degrees
+	// AMNOTE: Vertex weld distance or shortest edge
+	float m_flTolerance = 0.0f;
+	int m_nMaxFaces = 256;
+	int m_nMaxHalfEdges = 256;
+	int m_nMaxVertices = 256;
+	// AMNOTE: Additional simplification passes
+	int m_unk101 = 0;
+	PhysicsHullSimplificationAlgorithm_t m_eSimplificationAlgorithm = PHYSICS_HULL_SIMPLIFICATION_QEM;
+	// AMNOTE: Runs another pass over the hull, then applies the limits of 256
+	bool m_unk102 = true;
+	bool m_bRelativeTolerance = true;	// m_flTolerance is relative to the size of the hull
+	bool m_bWarnOnFailure = false;		// when the simplification fails
+};
+
+//-----------------------------------------------------------------------------
+// The defaults are the ones CreateMesh uses without parameters
+//-----------------------------------------------------------------------------
+struct PhysicsMeshBuildParams_t
+{
+	bool m_bWeldVertices = true;
+	float m_flWeldTolerance = -1.0f;	// 1/32 when negative
+	float m_flSimplifyError = 0.0f;		// simplifies when greater than 0
+	// AMNOTE: Target of the simplification, which 0 turns off
+	int m_nSimplifyTarget = -1;
+};
+
+//-----------------------------------------------------------------------------
+// A triangle list over vertices of any layout that starts with the position
+//-----------------------------------------------------------------------------
+struct PhysicsMeshSource_t
+{
+	const float *m_pVertices;
+	// AMNOTE: Not read by CreateHull and CreateMesh
+	void *m_unk101;
+	const int *m_pIndices;
+	int m_nVertexCount;
+	int m_nVertexStride;	// in floats
+	// AMNOTE: Not read by CreateHull and CreateMesh
+	int m_unk201;
+	int m_nIndexCount;
+};
+
 // AMNOTE: Incomplete class: the declarations stop at the surface property controller
 abstract_class IVPhysics2 : public IAppSystem
 {
