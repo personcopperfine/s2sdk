@@ -1176,6 +1176,23 @@ public:
 };
 
 //-----------------------------------------------------------------------------
+// Access to a shape through functions, made in the caller's memory by IVPhysics2::ConstructFnPhysicsAnyShape.
+// AMNOTE: Incomplete class, more methods follow
+//-----------------------------------------------------------------------------
+abstract_class IFnPhysicsShape
+{
+public:
+	virtual void unk001( void *pUnk ) = 0;
+	// pShape may be NULL
+	virtual void Set( IPhysicsShape *pShape ) = 0;
+	virtual IPhysicsShape *Get() = 0;
+	// Appends the shape's triangles, three indices each, in the shape's own space. Spheres and capsules are made into
+	// triangles, compounds come in the order of their parts.
+	// AMNOTE: The last argument is a vector with an element per triangle, or NULL
+	virtual void AppendTriangles( CUtlVector< Vector > *pVertices, CUtlVector< int > *pIndices, void *pPerTriangle ) = 0;
+};
+
+//-----------------------------------------------------------------------------
 // A world of bodies, joints and softbodies
 //-----------------------------------------------------------------------------
 // AMNOTE: Incomplete class: the arguments and results of unknown functions without a comment were not read
@@ -1670,7 +1687,7 @@ public:
 	virtual void *ConstructFnPhysicsPulleyJoint( void *pMemory, uint32 nSize ) = 0;
 	virtual void *ConstructFnPhysicsGenericJoint( void *pMemory, uint32 nSize ) = 0;
 	virtual void *ConstructFnPhysicsSplineJoint( void *pMemory, uint32 nSize ) = 0;
-	virtual void *ConstructFnPhysicsAnyShape( void *pMemory, uint32 nSize ) = 0;
+	virtual IFnPhysicsShape *ConstructFnPhysicsAnyShape( void *pMemory, uint32 nSize ) = 0;
 	virtual void *ConstructFnPhysicsSphereShape( void *pMemory, uint32 nSize ) = 0;
 	virtual void *ConstructFnPhysicsCapsuleShape( void *pMemory, uint32 nSize ) = 0;
 	virtual void *ConstructFnPhysicsHullShape( void *pMemory, uint32 nSize ) = 0;
