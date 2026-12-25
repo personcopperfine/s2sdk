@@ -70,14 +70,15 @@ public:
 	float m_flEdgeMaxError;
 	int m_nVertsPerPoly;
 	float m_flSmallAreaOnEdgeRemovalSize;
-	// AMNOTE: When it is not empty, only the hulls, both strings and both bools at the end are taken from these
-	// settings, the other values from the project's defaults
-	CUtlString m_unk101;
-	CUtlString m_unk102;
+	// Entry of scripts/nav_hulls_presets.vdata. AMNOTE: When it is not empty, only the hulls, both strings and both bools
+	// at the end are taken from these settings, the other values from the project's defaults
+	CUtlString m_AgentHullPreset;
+	// Hulls file used instead of scripts/nav_hulls.vdata and the preset. AMNOTE: Ignored with the project's defaults
+	CUtlString m_AgentHullsVDataOverride;
 	CUtlVector< HullParams_t > m_HullParams;
-	// AMNOTE: Read by the generator's removal of islands and of small areas on edges
-	bool m_unk201;
-	bool m_unk202;
+	// AMNOTE: Islands and small areas on edges are kept when it is set, the resource compiler always clears it
+	bool m_unk101;
+	bool m_unk102;
 };
 
 // Name and value of a property a markup volume refers to
