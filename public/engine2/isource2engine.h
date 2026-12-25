@@ -106,8 +106,8 @@ public:
 	}
 
 	CUtlString m_sWorldName; // map path eg. 'maps/prefabs/de_dust2/de_dust2_skybox' or 'de_mirage'
-	CUtlString m_sWorldMountName;
-	CUtlString m_sEntityLumpName;
+	CUtlString m_sWorldMountName; // AMNOTE: maps/<name>.vpk is mounted into GAME, empty means the world name; the world fails to load when the vpk is missing
+	CUtlString m_sEntityLumpName; // AMNOTE: Empty selects the world's first entity lump; otherwise matched case-insensitively against the lump names
 	CUtlString m_sEntityFilterName;
 	CUtlString m_sDescriptiveName;
 	CUtlString m_sParentNameFixup;
@@ -246,6 +246,7 @@ public:
 	virtual void AllocateSpawnGroup(SpawnGroupHandle_t h, ISpawnGroup *pSpawnGroup) = 0;
 	virtual void ReleaseSpawnGroup(SpawnGroupHandle_t h) = 0;
 	virtual void SpawnGroupInit(SpawnGroupHandle_t handle, IEntityResourceManifest *pManifest, IEntityPrecacheConfiguration *pConfig, ISpawnGroupPrerequisiteRegistry *pRegistry) = 0;
+	// AMNOTE: pKeyValues may be NULL (no entities). Every entry that is not client side must have a non-empty string classname, else the server exits with a fatal error
 	virtual ILoadingSpawnGroup *CreateLoadingSpawnGroup(SpawnGroupHandle_t handle, bool bSynchronouslySpawnEntities, bool bConfirmResourcesLoaded, const CUtlVector<const CEntityKeyValues *> *pKeyValues) = 0;
 	virtual ILoadingSpawnGroup *CreateLoadingSpawnGroupForSaveFile(SpawnGroupHandle_t handle, const void *pSaveData, size_t nSaveDataSize) = 0;
 	virtual void SpawnGroupSpawnEntities(SpawnGroupHandle_t handle) = 0;

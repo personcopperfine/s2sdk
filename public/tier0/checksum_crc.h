@@ -30,6 +30,9 @@ inline void CRC32_Final( CRC32_t *pulCRC )
 PLATFORM_INTERFACE void CRC32_ProcessBuffer( CRC32_t *pulCRC, const void *p, int len );
 PLATFORM_INTERFACE CRC32_t CRC32_GetTableEntry( unsigned int slot );
 
+// The caller sets the starting value of *pulCRC, nothing is applied at the end
+PLATFORM_INTERFACE void CRC64_ProcessBuffer( uint64 *pulCRC, const void *p, int len );
+
 inline CRC32_t CRC32_ProcessSingleBuffer( const void *p, int len )
 {
 	CRC32_t crc;

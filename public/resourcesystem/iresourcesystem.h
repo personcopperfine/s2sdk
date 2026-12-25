@@ -7,7 +7,9 @@
 
 #include "appframework/iappsystem.h"
 #include "resourcefile/resourcetype.h"
+#include "resourcesystem/resourcemanifesthelpers.h"
 #include "resourcesystem/resourcesystemtypes.h"
+#include "resourcecompiler/iresourcecompilefilesystem.h"
 #include "filesystem/iasyncfilesystem.h"
 #include "tier0/utlstring.h"
 #include "tier0/utlvector.h"
@@ -15,17 +17,9 @@
 #include <memory>
 
 class CBufferString;
-class IAsyncResourceDataRequest;
-class ICodeResourceManifestManager;
-class IFileSystem;
-class IRD_RegisterResourceDataUtils;
-class IResourceDeallocatorUtils;
 class IResourceSystemLeakTracker;
 class IResourceSystemProfiler;
-class IResourceUpdater;
 class IToolsResourceListener;
-class IToolsResourcePreReloadListener;
-class IVDataTypeManager;
 struct ResourceFileHeader_t;
 
 enum ResourceManifestLoadBehavior_t : int8
@@ -71,6 +65,115 @@ public:
 	virtual ~IAsyncProcessedDataResult() {}
 };
 
+// Made by IResourceSystemUtils::CreateAsyncResourceDataRequest(), started by IResourceSystemUtils::SubmitAsyncResourceDataRequest().
+// Set the callbacks before submitting it
+abstract_class IAsyncResourceDataRequest
+{
+public:
+	// AMNOTE: ASYNC_REQUEST_STATUS_ABORTED once cancelled, else the status of the read
+	virtual AsyncRequestStatus_t unk001() = 0;
+	// AMNOTE: Name of the file read
+	virtual const char *unk002() = 0;
+
+	// Valid in the callbacks; the buffer belongs to the request and is freed after the unk101 callback unless
+	// KeepResultBuffer() was called
+	virtual void *GetResultBuffer() const = 0;
+	virtual size_t GetResultSize() const = 0;
+	// Takes over the result buffer, free it with IAsyncFileSystem2::ReleaseBuffer() when done.
+	// pOutMemoryMap is not written to
+	virtual void KeepResultBuffer( IMemoryMappedFile **pOutMemoryMap ) = 0;
+
+	// AMNOTE: Runs on the thread that processes finished requests, once the request has finished (failed and cancelled too),
+	// with what the unk102 callback returned (NULL without one). The callback is released after it ran
+	virtual void unk101( std::function<void( IAsyncResourceDataRequest *pRequest, std::unique_ptr<IAsyncProcessedDataResult> pResult )> &&fnCallback ) = 0;
+	// AMNOTE: Runs from a job on a worker thread once the data was read successfully, before the unk101 callback
+	virtual void unk102( std::function<std::unique_ptr<IAsyncProcessedDataResult>( IAsyncResourceDataRequest *pRequest )> &&fnCallback ) = 0;
+
+	// Profiling isn't available, this zeroes 5 uint64s of pOutEventTimesArrayUS whatever nBufferSizeBytes is, and returns false
+	virtual bool GetProfilingInfo( uint64 *pOutEventTimesArrayUS, int nBufferSizeBytes ) = 0;
+
+	// AMNOTE: Cancels the request
+	virtual void unk201() = 0;
+	// AMNOTE: Error text, or the text of the status when there is none
+	virtual const char *unk202() = 0;
+};
+
+abstract_class IRD_ResourceExtrefUtils
+{
+public:
+	// AMNOTE: Resolves a reference of hReferrer by name: releases what *phResource held and stores the resource found or
+	// registered for the name, with a reference added. Returns false when it can't be registered or is hReferrer itself
+	virtual bool unk001( ResourceHandle_t hReferrer, const CResourceName &name, ResourceHandle_t *phResource ) = 0;
+};
+
+// Passed to IResourceTypeManager::AsyncProcessData()
+abstract_class IRD_AsyncProcessDataUtils : public IRD_ResourceExtrefUtils
+{
+public:
+	// AMNOTE: Number of bytes read from the file
+	virtual size_t unk011() = 0;
+};
+
+// Passed to IResourceTypeManager::AllocateResource()
+abstract_class IRD_RegisterResourceDataUtils : public IRD_ResourceExtrefUtils
+{
+public:
+	// AMNOTE: Fails the load; the data registered with unk013 is then given to IResourceTypeManager::DeallocateResource()
+	virtual void unk011() = 0;
+	// AMNOTE: True when the resource is being reloaded; its current data stays in m_pData of the handle until AllocateResource() returns
+	virtual bool unk012() = 0;
+	// AMNOTE: Registers pData as the resource's data
+	virtual void unk013( void *pData ) = 0;
+	// AMNOTE: True once unk011 was called
+	virtual bool unk014() = 0;
+	// AMNOTE: The data registered with unk013
+	virtual void *unk015() = 0;
+	// AMNOTE: Number of bytes read from the file, 0 when the type uses no data
+	virtual size_t unk016() = 0;
+	// AMNOTE: What IResourceTypeManager::AsyncProcessData() returned, can be NULL
+	virtual IAsyncProcessedDataResult *unk017() = 0;
+
+	// Takes over the buffer the file was read into, free it with IAsyncFileSystem2::ReleaseBuffer() when done.
+	// Does nothing when the type uses no data. pOutMemoryMap is not written to
+	virtual void KeepResultBuffer( IMemoryMappedFile **pOutMemoryMap ) = 0;
+
+	// AMNOTE: On a reload, keeps the resource's current data and doesn't deallocate it
+	virtual void unk111() = 0;
+};
+
+// Passed to IResourceTypeManager::DeallocateResource()
+abstract_class IResourceDeallocatorUtils
+{
+public:
+	// AMNOTE: Stores a pointer that unk005 returns, the resource system doesn't read it
+	virtual void unk001( void *pData ) = 0;
+	// AMNOTE: 0 when the resource has RESOURCE_BINDING_ERROR, else 2 when it has RESOURCE_BINDING_LOADED, else 1
+	virtual int unk002() = 0;
+	// AMNOTE: The resource whose data is deallocated
+	virtual ResourceHandle_t unk003() = 0;
+	// AMNOTE: True when pData is the data a successful reload replaced
+	virtual bool unk004() = 0;
+	// AMNOTE: The pointer stored with unk001, NULL until then
+	virtual void *unk005() = 0;
+	// AMNOTE: The id of the resource when unk004 or unk007 is true
+	virtual ResourceId_t unk006() = 0;
+	// AMNOTE: True when pData is deallocated because its load or reload failed
+	virtual bool unk007() = 0;
+};
+
+// Installed with IResourceSystem::InstallResourceUpdater()
+abstract_class IResourceUpdater
+{
+public:
+	// AMNOTE: Called before each read of a resource's file, streaming data reads included, unless the read has a file name
+	// override; name is the resource name without the "_c" suffix. Return values: 0 and 3 = read the file as usual,
+	// 1 = use *ppData and *pnSize as the whole file, the part wanted is copied right after the call
+	// and the buffer stays the updater's to free, 2 = fail the load. With 1 and *ppData NULL or *pnSize 0 the load fails too.
+	// It runs inside the resource system's frame update or a blocking manifest load, so it must not call Update(), UpdateSimple()
+	// or anything that blocks until a manifest is loaded
+	virtual int unk001( const CBufferString &name, void **ppData, int64 *pnSize ) = 0;
+};
+
 abstract_class IResourceSystemUtils
 {
 public:
@@ -112,7 +215,7 @@ public:
 	virtual bool UsesData() const = 0;
 	virtual bool IsStreamingDataAlreadyLoaded( ResourceHandle_t hResource ) = 0;
 	virtual bool WantsAsyncProcessData() const = 0;
-	virtual std::unique_ptr<IAsyncProcessedDataResult> AsyncProcessData( ResourceHandle_t hResource, const ResourceFileHeader_t *pHeader ) = 0;
+	virtual std::unique_ptr<IAsyncProcessedDataResult> AsyncProcessData( ResourceHandle_t hResource, const ResourceFileHeader_t *pHeader, IRD_AsyncProcessDataUtils *pUtils ) = 0;
 	// Cached when the type manager is installed; true makes the resource system call PostFinalizeResources at the end of
 	// each update, only for the vdata type. The vdata type manager calls its listeners there for the vdata finalized
 	// since the last call
@@ -142,7 +245,10 @@ enum ResourceSystemDebugMode_t
 enum ResourceManifestType_t : int8
 {
 	RESOURCE_MANIFEST_TYPE_DEFAULT = 0,
+	// Blocks in CreateResourceManifest() until loaded
 	RESOURCE_MANIFEST_TYPE_BLOCKING_LOAD,
+	// Blocks like BLOCKING_LOAD and loads the resources again even when they are loaded. The handles stay the same:
+	// a handle points to the new data once its type manager's AllocateResource() returned, and FinalizeResource() gets RESOURCE_LOAD_RELOAD
 	RESOURCE_MANIFEST_TYPE_BLOCKING_RELOAD,
 };
 
@@ -246,6 +352,58 @@ enum ResourceSystemGetResourcesFlags_t
 	RESOURCE_SYSTEM_INCLUDE_ALL_RESOURCES = RESOURCE_SYSTEM_INCLUDE_PENDING_RESOURCES | RESOURCE_SYSTEM_INCLUDE_NAMED_AND_ANONYMOUS_RESOURCES,
 };
 
+// Returned by IResourceSystem::GetCodeResourceManifestManager()
+abstract_class ICodeResourceManifestManager
+{
+public:
+	virtual bool IsResourceManifestGroupKnown( const char *pszGroupName ) = 0;
+	// AMNOTE: Same as IsResourceManifestGroupKnown for a named manifest
+	virtual bool unk101( const char *pszManifestName ) = 0;
+
+	// AMNOTE: Takes references on the named manifest's resources and appends their names to resources.
+	// Returns an index to release them with unk202, 0xffff on failure
+	virtual uint16 GetNamedManifestResources( const char *pszManifestName, CUtlVector<CUtlString> &resources ) = 0;
+	// AMNOTE: Same as GetNamedManifestResources for a manifest group
+	virtual uint16 unk201( const char *pszGroupName, CUtlVector<CUtlString> &resources ) = 0;
+	// AMNOTE: Releases what GetNamedManifestResources or unk201 took, 0xffff is ignored
+	virtual void unk202( uint16 nIndex ) = 0;
+
+	virtual void RegisterNamedManifest( ResourceManifestDesc_t *pDesc ) = 0;
+	virtual void UnregisterNamedManifest( ResourceManifestDesc_t *pDesc ) = 0;
+};
+
+// Registered with IResourceSystem::RegisterToolsResourcePreReloadListener()
+abstract_class IToolsResourcePreReloadListener
+{
+public:
+	virtual void NotifyResourcePreReload( ResourceHandle_t hResource, ResourceType_t nType ) = 0;
+};
+
+// Registered by resource name with IVDataTypeManager
+// AMNOTE: m_pData of a loaded vdata resource starts with the generic_data_type as a CUtlSymbolLarge, followed by
+// the CKV3Arena that holds the file's other members
+abstract_class IVDataResourceListener
+{
+public:
+	// AMNOTE: Called once the vdata resource was loaded; not called for a resource that was already loaded when the listener was added
+	virtual void unk001( ResourceHandle_t hResource ) = 0;
+	// AMNOTE: Called once the vdata resource was reloaded
+	virtual void unk002( ResourceHandle_t hResource ) = 0;
+	// AMNOTE: Called before the resource's data is deallocated, except when a reload replaces it
+	virtual void unk003( ResourceHandle_t hResource ) = 0;
+};
+
+// Returned by IResourceSystem::GetGenericDataTypeManager()
+abstract_class IVDataTypeManager
+{
+public:
+	// AMNOTE: Adds pListener to the listeners of the vdata resource called name, unless it is one already.
+	// Doesn't load the resource
+	virtual void unk001( const CResourceName &name, IVDataResourceListener *pListener ) = 0;
+	// AMNOTE: Removes pListener from the listeners of the vdata resource called name
+	virtual void unk002( const CResourceName &name, IVDataResourceListener *pListener ) = 0;
+};
+
 /*
 	Resources are compiled assets (the "_c" files) addressed by their source name, like "models/foo.vmdl". The resource
 	system binds a ResourceHandle_t to a name as soon as it is known, and loads the data when a manifest listing it
@@ -253,7 +411,10 @@ enum ResourceSystemGetResourcesFlags_t
 
 	A manifest (HResourceManifest) is a set of resources loaded and kept together:
 	* CreateResourceManifest() (or LoadResourceManifestFile/Named/Group()) queues its resources and returns right away,
-	  the data is streamed in during the resource system's frame update;
+	  the data is streamed in during the resource system's frame update. With a type other than RESOURCE_MANIFEST_TYPE_DEFAULT
+	  or with RESOURCE_MANIFEST_LOAD_PRIORITY_IMMEDIATE it blocks until they are loaded instead.
+	  Blocking while the resource system is in its frame update (IsInFrameUpdate()) is a fatal error, and so is calling
+	  Update() or UpdateSimple() then;
 	* once loaded, ResourceManifestCreationInfo_t::m_pfnCallback runs and IsManifestLoaded() returns true,
 	  ForceSynchronizationAndBlockUntilManifestLoaded() blocks until then instead;
 	* DestroyResourceManifest() drops its references, the resources no other manifest references get deallocated.
@@ -371,6 +532,7 @@ public:
 
 	virtual void SetManifestCompletionCallback( HResourceManifest hManifest, ResourceManifestLoadCompletionCallback_t pfnCallback, void *pContext ) = 0;
 	virtual bool IsManifestLoaded( HResourceManifest hManifest ) = 0;
+	// The completion callback no longer runs once this is called
 	virtual void DestroyResourceManifest( HResourceManifest hManifest ) = 0;
 	virtual const char *GetResourceManifestDebugName( HResourceManifest hManifest ) = 0;
 	virtual void ForceSynchronizationAndBlockUntilManifestLoaded( HResourceManifest hManifest ) = 0;
@@ -394,6 +556,7 @@ public:
 
 	virtual void MarkErrorResourcesReloaded() = 0;
 
+	// The manifest it loads the resource with is destroyed before it returns, so nothing keeps the resource loaded
 	virtual ResourceHandle_t BlockingLoadResourceByName( const CResourceName &name, const char *pszDebugName ) = 0;
 	virtual ResourceHandle_t BlockingLoadResourceByNameIntoJustInTimeManifest( const CResourceName &name, const char *pszDebugName ) = 0;
 
@@ -403,7 +566,9 @@ public:
 
 	virtual bool IsInFrameUpdate() = 0;
 
+	// Replaces the installed updater, there is only one
 	virtual void InstallResourceUpdater( IResourceUpdater *pUpdater ) = 0;
+	// Removes the installed updater whatever pUpdater is
 	virtual void UninstallResourceUpdater( IResourceUpdater *pUpdater ) = 0;
 
 	virtual void GetActualFileName( ResourceHandle_t hResource, CBufferString *pFileName, bool bAppend ) = 0;
@@ -443,10 +608,11 @@ public:
 	virtual void RegisterToolsResourcePreReloadListener( IToolsResourcePreReloadListener *pListener ) = 0;
 	virtual void UnregisterToolsResourcePreReloadListener( IToolsResourcePreReloadListener *pListener ) = 0;
 
-	virtual void InstallTestFilesystem( IFileSystem *pTestFS ) = 0;
-	virtual void UninstallTestFilesystem( IFileSystem *pTestFS ) = 0;
+	// AMNOTE: Only one can be installed. A resource's file is read from it, on path "GAME", when its unk101 returns true for the file name
+	virtual void InstallTestFilesystem( IResourceCompileFileSystemInterface *pTestFS ) = 0;
+	virtual void UninstallTestFilesystem( IResourceCompileFileSystemInterface *pTestFS ) = 0;
 
-	// A recursive mutex for callers, the resource system doesn't take it itself
+	// A recursive mutex, ForceSynchronizationAndBlockUntilManifestLoaded() holds it while it blocks
 	virtual void Lock() = 0;
 	virtual void Unlock() = 0;
 	virtual bool IsLockedByCurrentThread() = 0;

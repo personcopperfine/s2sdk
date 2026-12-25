@@ -181,7 +181,7 @@ public:
 
 	// AMNOTE: Loads a model source file and serializes it as binary DMX into pOut; the other arguments are handed to the model
 	// file loader, which subtracts the vector pUnk from the model
-	virtual bool unk201( const char *pFileName, float flUnk, const Vector *pUnk, int nUnk, CUtlBuffer *pOut ) = 0;
+	virtual bool unk201( const char *pFileName, float flUnk1, const Vector *pUnk, float flUnk2, CUtlBuffer *pOut ) = 0;
 	// AMNOTE: A value read from the animation pNode's source file loads; flDefault when the file does not load
 	virtual float unk202( CModelDocNode *pNode, float flDefault ) = 0;
 

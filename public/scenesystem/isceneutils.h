@@ -11,6 +11,7 @@
 #include "color.h"
 #include <memory>
 
+class CModel;
 class ITonemapSystem;
 class IVolumetricFog;
 class CWindController;
@@ -65,15 +66,20 @@ public:
 	virtual void Compute3DSkyboxFrustum( const CFrustum &inFrustum, const Vector &vSkyboxOrigin, const QAngle &vSkyboxAngles, const Vector &vSkyboxCameraOrigin, float flSkyboxScale, CFrustum *pOutSkyboxFrustum ) = 0;
 	virtual void unk201( void *pUnk1, int nUnk1, uint8 nUnk2, uint8 nUnk3 ) = 0;
 	virtual bool FindClipSpaceRectForObject( const CSceneObject *pObject, const ISceneView *pView, Vector4D &vRect ) = 0;
-	virtual void unk301( void *pUnk1, uint8 nUnk1, float *pUnk2, void *pUnk3 ) = 0;
-	virtual void unk302( CSceneObject *pObject, const void *pUnk1 ) = 0;
+	// AMNOTE: Creates the visible shape of a light source. nShape: 1 rectangle, 2 disc, 3 sphere, 4 tube, 5 capsule; vSize holds the half
+	// sizes of a rectangle or a disc, or the radius and the half length. NULL for any other shape
+	virtual CSceneObject *unk301( const Vector &vColor, uint8 nShape, const Vector &vSize, ISceneWorld *pWorld ) = 0;
+	// AMNOTE: Sets the color of an object unk301 made; the brightness is scaled by the area of the shape
+	virtual void unk302( CSceneObject *pObject, const Vector &vColor ) = 0;
 	virtual void unk303( void *pUnk1, int nUnk1 ) = 0;
 	virtual void GPUSort( void *pUnk1, void *pUnk2, void *pUnk3, uint32 nUnk1, void *pUnk4, uint32 nUnk2, uint32 nUnk3 ) = 0;
 	virtual void unk401() = 0;
 	virtual std::shared_ptr< CRenderGraphBuilder > CreateRenderGraphBuilder( void *pUnk ) = 0;
 	virtual IProceduralLayerRenderer *CreateSimplePostProcessingLayerRenderer( const void *pUnk, bool bUnk ) = 0;
 	virtual IProceduralLayerRenderer *CreateQuadRenderer( HMaterialWeak hMaterial, const Color &modulationColor, const RenderViewport_t &viewport ) = 0;
-	virtual void unk501( void *pUnk1, const void *pUnk2, char *pUnk3 ) = 0;
+	// AMNOTE: Sets the attributes the eye shader reads from the model's "eye_data_list" and its eye attachments; returns the
+	// constant buffer it made (EyeBallDataConstants_t), if any. pHasEyes may be NULL
+	virtual ConstantBufferHandle_t unk501( const CModel *pModel, CRenderAttributes *pAttributes, bool *pHasEyes ) = 0;
 	virtual void unk502( ISceneView *pView, void *pUnk1, const char *pszName, bool bUnk ) = 0;
 	virtual void unk503( ISceneView *pView, void *pUnk1, const char *pszName, bool bUnk ) = 0;
 	virtual void unk504( void *pUnk1, const void *pUnk2, void *pUnk3, int nUnk1, int nUnk2 ) = 0;

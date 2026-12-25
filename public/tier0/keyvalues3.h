@@ -60,6 +60,9 @@ struct KV3ID_t
 };
 
 // encodings
+// The binary encodings all write the same version 5 layout, which records whether LZ4 or zstd was applied but not the encoding id.
+// binary_bc writes uncompressed data, binary_auto uses LZ4 for up to 512 KiB of data and zstd above that.
+// AMNOTE: LZ4 and zstd output is kept uncompressed when the data is under 256 bytes or compressing saves less than 5%
 const KV3ID_t g_KV3Encoding_Text 		= { "text", 0x41C58A33E21C7F3Cull, 0xDAA323A6DA77799ull };
 const KV3ID_t g_KV3Encoding_Binary 		= { "binary", 0x40C1F7D81B860500ull, 0x14E76782A47582ADull };
 const KV3ID_t g_KV3Encoding_BinaryLZ4 	= { "binary_lz4", 0x4F5C63A16847348Aull, 0x19B1D96F805397A1ull };
@@ -69,6 +72,8 @@ const KV3ID_t g_KV3Encoding_BinaryAuto 	= { "binary_auto", 0x45836B856EB109E6ull
 
 // formats
 const KV3ID_t g_KV3Format_Generic = { "generic", 0x469806E97412167Cull, 0xE73790B53EE6F2AFull };
+// Passed as the format to LoadKV3, binary and old schema text data load in their own format without conversion; SaveKV3 refuses it
+const KV3ID_t KV3_FORMAT_LOAD_WITH_NO_UPCONVERSION = { "", 0x41B818518343427Eull, 0xB5F447C23C0CDF8Cull };
 
 enum KV1TextEscapeBehavior_t
 {
@@ -76,22 +81,33 @@ enum KV1TextEscapeBehavior_t
 	KV1_HAS_ESCAPE_SEQUENCES = 1,
 };
 
-// Only LoadKV3FromOldSchemaText reads these, which LoadKV3 calls for old schema text
+// LoadKV3FromOldSchemaText reads these, which LoadKV3 calls for old schema text; LoadKV3 also reads KV3_LOAD_TEXT_UNK001 for binary data
 enum KV3LoadTextFlags_t
 {
 	KV3_LOAD_TEXT_NONE = 0,
 	KV3_LOAD_TEXT_OBJECT_REFERENCES_AS_STRINGS = (1 << 0), // keeps "&name" and NULL object references as strings instead of resolving them
+	// AMNOTE: Binary data: string values and member names are added to the owning arena's symbol table and stored as symbols. Ignored when the kv has no arena
+	KV3_LOAD_TEXT_UNK001 = (1 << 1),
 };
 
 enum KV3SaveTextFlags_t
 {
 	KV3_SAVE_TEXT_NONE = 0,
 	KV3_SAVE_TEXT_TAGGED = (1 << 0), // adds subtype name before value
+	// AMNOTE: Binary encodings: the string table starts with every symbol of the owning arena in id order, and symbol strings and member names are written by symbol id
+	KV3_SAVE_TEXT_UNK001 = (1 << 1),
 };
 
 PLATFORM_OVERLOAD void DebugPrintKV3( const KeyValues3* kv );
 
 // When using some LoadKV3/SaveKV3 functions, KV3ID_t structures must be filled in, which specify the format or encoding of the data.
+
+// IsKV3Data to LooksLikeOldSchemaText detect KV3 data and fill format; text data also copies its format name into format_name
+PLATFORM_OVERLOAD bool IsKV3Data( const CUtlBuffer* input, KV3ID_t* format, char* format_name, int format_name_size );
+PLATFORM_OVERLOAD bool IsKV3Data( const void* data, int size, KV3ID_t* format, char* format_name, int format_name_size );
+PLATFORM_OVERLOAD bool LooksLikeKV3BinaryData( const void* data, int size, KV3ID_t* format );
+PLATFORM_OVERLOAD bool LooksLikeKV3TextData( const void* data, int size, KV3ID_t* format, char* format_name, int format_name_size );
+PLATFORM_OVERLOAD bool LooksLikeOldSchemaText( const void* data, int size, KV3ID_t* format );
 
 PLATFORM_OVERLOAD bool LoadKV3( CKV3Arena* context, CUtlString* error, CUtlBuffer* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 PLATFORM_OVERLOAD bool LoadKV3( KeyValues3* kv, CUtlString* error, CUtlBuffer* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
@@ -107,6 +123,16 @@ PLATFORM_OVERLOAD bool LoadKV3FromKV3OrKV1( KeyValues3* kv, CUtlString* error, C
 PLATFORM_OVERLOAD bool LoadKV3FromOldSchemaText( KeyValues3* kv, CUtlString* error, CUtlBuffer* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 PLATFORM_OVERLOAD bool LoadKV3Text_NoHeader( KeyValues3* kv, CUtlString* error, const char* input, const KV3ID_t& format, const char* kv_name, uint loadFlags = KV3_LOAD_TEXT_NONE );
 
+// Returns the generic format when no format is registered for the extension.
+// AMNOTE: When a format is found and unk isn't null, *unk receives a flag stored with that format
+PLATFORM_OVERLOAD KV3ID_t GetCurrentKV3FormatVersionForExtension( const char* ext, bool* unk );
+// error can be null
+PLATFORM_INTERFACE bool ConvertKV3Format( KeyValues3* kv, const KV3ID_t& from_format, const KV3ID_t& to_format, CUtlString* error );
+// Splits "Name{ args }" into the name and the text between the braces loaded as KV3 text without a header
+PLATFORM_INTERFACE bool SplitNameAndKV3Args( const char* input, CBufferString* name, KeyValues3* args, CUtlString* error );
+
+// The text encoding needs a text mode output buffer and the binary encodings a binary one.
+// The binary encodings fail for a value with subtype KV3_SUBTYPE_POINTER or KV3_SUBTYPE_EHANDLE.
 PLATFORM_OVERLOAD bool SaveKV3( const KV3ID_t& encoding, const KV3ID_t& format, const KeyValues3* kv, CUtlString* error, CUtlBuffer* output, uint flags = KV3_SAVE_TEXT_NONE );
 PLATFORM_OVERLOAD bool SaveKV3AsJSON( const KeyValues3* kv, CUtlString* error, CUtlBuffer* output );
 PLATFORM_OVERLOAD bool SaveKV3AsJSON( const KeyValues3* kv, CUtlString* error, CUtlString* output );
@@ -219,6 +245,8 @@ enum KV3TypeEx_t : uint8
 	KV3_TYPEEX_TABLE = KV3_TYPE_TABLE,
 };
 
+// Binary encodings store only the subtypes from KV3_SUBTYPE_RESOURCE to KV3_SUBTYPE_LOCALIZE.
+// Other subtypes are dropped and read back as the default subtype of the value's type, such as KV3_SUBTYPE_INT64 for every int.
 enum KV3SubType_t : uint8
 {
 	KV3_SUBTYPE_INVALID = 0,

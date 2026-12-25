@@ -121,7 +121,7 @@ IAnimGraphEditorUtils *g_pAnimGraphEditorUtils;
 IExportSystem *g_pExportSystem;
 IServerToolsInfo *g_pServerToolsInfo;
 IClientToolsInfo *g_pClientToolsInfo;
-IVRAD3 *g_pVRAD3;
+IVrad3 *g_pVRAD3;
 INavSystem *g_pNavSystem;
 INavGameTest *g_pNavGameTest;
 ILocalServerClientAccess *g_pLocalServerClientAccess;
