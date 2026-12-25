@@ -54,7 +54,6 @@ struct PhysicsBodyDef_t;
 struct RnCapsule_t;
 struct RnCollisionAttr_t;
 struct RnCompound_t;
-struct RnHull_t;
 struct RnMesh_t;
 struct RnQueryAttr_t;
 struct RnQueryShapeAttr_t;
@@ -303,6 +302,47 @@ class CRegionSVM
 public:
 	CUtlVector< RnPlane_t > m_Planes;
 	CUtlVector< uint32 > m_Nodes;
+};
+
+//-----------------------------------------------------------------------------
+// A convex hull. Vertices and faces name one of their half edges, half edges name each other by index
+//-----------------------------------------------------------------------------
+struct RnVertex_t
+{
+	uint8 m_nEdge;
+};
+
+struct RnHalfEdge_t
+{
+	uint8 m_nNext;
+	uint8 m_nTwin;
+	uint8 m_nOrigin;
+	uint8 m_nFace;
+};
+
+struct RnFace_t
+{
+	uint8 m_nEdge;
+};
+
+struct RnHull_t
+{
+	Vector m_vCentroid;
+	float m_flMaxAngularRadius;
+	float m_flMinCentroidRadius;
+	AABB_t m_Bounds;
+	Vector m_vOrthographicAreas;
+	matrix3x4_t m_MassProperties;
+	float m_flVolume;
+	float m_flSurfaceArea;
+	CUtlVector< Vector > m_VertexPositions;
+	CUtlVector< RnPlane_t > m_FacePlanes;
+	uint32 m_nFlags;
+	// AMNOTE: NULL in the hulls CreateHull returns
+	CRegionSVM *m_pRegionSVM;
+	CUtlVector< RnVertex_t > m_Vertices;
+	CUtlVector< RnHalfEdge_t > m_Edges;
+	CUtlVector< RnFace_t > m_Faces;
 };
 
 //-----------------------------------------------------------------------------
