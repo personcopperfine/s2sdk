@@ -54,7 +54,6 @@ struct PhysicsBodyDef_t;
 struct RnCapsule_t;
 struct RnCollisionAttr_t;
 struct RnCompound_t;
-struct RnMesh_t;
 struct RnQueryAttr_t;
 struct RnQueryShapeAttr_t;
 struct RnSphere_t;
@@ -343,6 +342,43 @@ struct RnHull_t
 	CUtlVector< RnVertex_t > m_Vertices;
 	CUtlVector< RnHalfEdge_t > m_Edges;
 	CUtlVector< RnFace_t > m_Faces;
+};
+
+//-----------------------------------------------------------------------------
+// A triangle mesh with a bounding volume tree over its triangles
+//-----------------------------------------------------------------------------
+struct RnNode_t
+{
+	Vector m_vMin;
+	uint32 m_nChildren;
+	Vector m_vMax;
+	uint32 m_nTriangleOffset;
+};
+
+struct RnTriangle_t
+{
+	int32 m_nIndex[3];
+};
+
+struct RnWing_t
+{
+	int32 m_nIndex[3];
+};
+
+struct RnMesh_t
+{
+	Vector m_vMin;
+	Vector m_vMax;
+	CUtlVector< RnNode_t > m_Nodes;
+	CUtlVector< Vector > m_Vertices;
+	CUtlVector< RnTriangle_t > m_Triangles;
+	CUtlVector< RnWing_t > m_Wings;
+	CUtlVector< uint8 > m_TriangleEdgeFlags;
+	CUtlVector< uint8 > m_Materials;
+	Vector m_vOrthographicAreas;
+	uint32 m_nFlags;
+	uint32 m_nDebugFlags;
+	float m_flSurfaceArea;
 };
 
 //-----------------------------------------------------------------------------
