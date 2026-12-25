@@ -426,6 +426,15 @@ struct PhysicsSweep_t
 	Vector4D m_vEndRotation;
 };
 
+struct CSweepResult
+{
+	IPhysicsBody *m_pBody = NULL;
+	IPhysicsShape *m_pShape = NULL;
+	float m_flFraction = 1.0f;
+	int m_nCompoundId = -1;
+	int m_nTriangle = -1;
+};
+
 struct PhysicsMassProperties_t
 {
 	float m_flInertia[3][4];
@@ -1382,7 +1391,9 @@ public:
 	virtual void unk1001() = 0;
 	virtual void unk1002() = 0;
 	virtual void unk1003() = 0;
-	virtual void unk1004() = 0;
+	// AMNOTE: Sweeps a sphere, capsule or mesh between two transforms (nothing is hit by other types) and returns the closest
+	// hit; bUnk skips the shapes it overlaps at the start
+	virtual CSweepResult unk1004( const CTransform &start, const CTransform &end, const Ray_t &shape, const RnQueryAttr_t &attr, bool bUnk ) = 0;
 	virtual void unk1005() = 0;
 	virtual void unk1006() = 0;
 	virtual void unk1007() = 0;
