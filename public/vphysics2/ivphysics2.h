@@ -56,7 +56,6 @@ struct RnCollisionAttr_t;
 struct RnCompound_t;
 struct RnHull_t;
 struct RnMesh_t;
-struct RnPlane_t;
 struct RnQueryAttr_t;
 struct RnQueryShapeAttr_t;
 struct RnSphere_t;
@@ -288,6 +287,22 @@ struct PhysicsMeshSource_t
 	// AMNOTE: Not read by CreateHull and CreateMesh
 	int m_unk201;
 	int m_nIndexCount;
+};
+
+//-----------------------------------------------------------------------------
+// Part of a hull, made by the model compiler and not by CreateHull
+//-----------------------------------------------------------------------------
+struct RnPlane_t
+{
+	Vector m_vNormal;
+	float m_flOffset;
+};
+
+class CRegionSVM
+{
+public:
+	CUtlVector< RnPlane_t > m_Planes;
+	CUtlVector< uint32 > m_Nodes;
 };
 
 //-----------------------------------------------------------------------------
